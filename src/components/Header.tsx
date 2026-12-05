@@ -11,7 +11,18 @@ interface HeaderProps {
 }
 
 export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
-  const { searchQuery, setSearchQuery, theme, setTheme, userRole, syncStatus, refreshFromSupabase } = useKreno();
+  const {
+    searchQuery,
+    setSearchQuery,
+    theme,
+    setTheme,
+    userRole,
+    syncStatus,
+    pendingSyncCount,
+    isOnline,
+    lastSyncedAt,
+    refreshFromSupabase,
+  } = useKreno();
   const isOwner = userRole === 'owner';
   const [isAuditOpen, setIsAuditOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -54,28 +65,38 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
 
         {/* Action Buttons & Theme Switcher */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Live Sync Status Pill */}
+          {/* Live Sync Status Pill (Auto + Manual Sync) */}
           <button
             onClick={() => refreshFromSupabase()}
-            title="État de synchronisation Supabase (cliquer pour actualiser)"
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition cursor-pointer ${
-              syncStatus === 'synced'
+            title="Cliquer pour synchroniser maintenant avec Supabase & Android"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition cursor-pointer ${
+              !isOnline
+                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                : syncStatus === 'synced' && pendingSyncCount === 0
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                 : syncStatus === 'syncing'
                 ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                : syncStatus === 'error'
+                : syncStatus === 'error' || pendingSyncCount > 0
                 ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                 : 'bg-slate-100 dark:bg-surface-elevated text-slate-500 border-border-subtle'
             }`}
           >
             <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-            <span>
-              {syncStatus === 'synced'
-                ? 'Synchronisé'
+            <span className="hidden sm:inline">
+              {!isOnline
+                ? pendingSyncCount > 0
+                  ? `Hors ligne (${pendingSyncCount} en attente)`
+                  : 'Hors ligne (local)'
                 : syncStatus === 'syncing'
                 ? 'Synchro...'
+                : pendingSyncCount > 0
+                ? `À synchro (${pendingSyncCount})`
+                : syncStatus === 'synced'
+                ? lastSyncedAt
+                  ? `Synchronisé • ${lastSyncedAt}`
+                  : 'Synchronisé'
                 : syncStatus === 'error'
-                ? 'Erreur synchro'
+                ? 'Réessayer synchro'
                 : 'Mode local'}
             </span>
           </button>

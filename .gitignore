@@ -19,6 +19,7 @@
 
 # production
 /build
+/dist-kreno-client/
 
 # misc
 .DS_Store

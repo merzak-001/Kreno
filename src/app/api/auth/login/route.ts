@@ -58,10 +58,11 @@ export async function POST(request: Request) {
         redirectTo: '/admin',
         user: { email: adminEmail, role: 'admin' },
       });
+      const isHttps = request.url.startsWith('https://');
       res.cookies.set('kreno_admin_session', '1', {
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: isHttps,
         path: '/',
       });
       return res;
@@ -92,8 +93,10 @@ export async function POST(request: Request) {
 
     const metaRole = data.user.app_metadata?.role || data.user.user_metadata?.role;
     const role = metaRole === 'secretary' ? 'secretary' : 'owner';
+    const schoolId = data.user.app_metadata?.school_id || data.user.user_metadata?.school_id || '';
+    const isHttps = request.url.startsWith('https://');
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       redirectTo: '/dashboard',
       user: {
         id: data.user.id,
@@ -101,6 +104,19 @@ export async function POST(request: Request) {
         role,
       },
     });
+    // Persistent local activation cookie so the PC stays logged in across restarts & offline use
+    res.cookies.set(
+      'kreno_local_session',
+      JSON.stringify({ email: data.user.email, role, schoolId }),
+      {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isHttps,
+        maxAge: 60 * 60 * 24 * 365,
+        path: '/',
+      }
+    );
+    return res;
   } catch {
     return NextResponse.json(
       { error: 'Erreur lors de la connexion.' },

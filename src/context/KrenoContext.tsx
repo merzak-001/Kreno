@@ -15,6 +15,11 @@ import {
   dbDeleteStudent,
   dbInsertAuditLog,
 } from '@/lib/supabase/krenoDb';
+import {
+  enqueueOutbox,
+  flushOutbox,
+  getOutboxCount,
+} from '@/lib/supabase/syncOutbox';
 import { 
   Student, 
   School, 
@@ -52,6 +57,9 @@ interface KrenoContextType {
   accountRole: UserRole;
   authEmail: string | null;
   syncStatus: 'local' | 'syncing' | 'synced' | 'error';
+  pendingSyncCount: number;
+  isOnline: boolean;
+  lastSyncedAt: string | null;
   refreshFromSupabase: () => Promise<void>;
   setUserRole: (role: UserRole) => void;
   school: School;
@@ -936,6 +944,9 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
   const [accountRole, setAccountRole] = useState<UserRole>('owner');
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<'local' | 'syncing' | 'synced' | 'error'>('local');
+  const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
+  const [isOnline, setIsOnline] = useState<boolean>(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const dbHydratedRef = useRef(false);
   const skipNextSchoolSyncRef = useRef(true);
   const prevStudentsRef = useRef<Map<string, Student>>(new Map());
@@ -944,8 +955,17 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
   const realtimeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadBundleForSchool = async (sid: string) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setIsOnline(false);
+      setPendingSyncCount(getOutboxCount());
+      setSyncStatus('local');
+      return;
+    }
     setSyncStatus('syncing');
     try {
+      const flushResult = await flushOutbox();
+      setPendingSyncCount(flushResult.remaining);
+
       const bundle = await fetchSchoolBundle(sid);
       if (bundle) {
         skipNextSchoolSyncRef.current = true;
@@ -962,12 +982,45 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
         setAuditLogs(bundle.auditLogs);
         prevStudentsRef.current = new Map(bundle.students.map(s => [s.id, s]));
         dbHydratedRef.current = true;
-        setSyncStatus('synced');
+        setLastSyncedAt(new Date().toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' }));
+        setSyncStatus(flushResult.remaining > 0 ? 'error' : 'synced');
       }
     } catch {
+      setPendingSyncCount(getOutboxCount());
       setSyncStatus('error');
     }
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    setIsOnline(navigator.onLine);
+    setPendingSyncCount(getOutboxCount());
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      if (activeSchoolIdRef.current && isUuid(activeSchoolIdRef.current)) {
+        loadBundleForSchool(activeSchoolIdRef.current);
+      }
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setSyncStatus('local');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    const interval = window.setInterval(() => {
+      if (navigator.onLine && activeSchoolIdRef.current && isUuid(activeSchoolIdRef.current)) {
+        loadBundleForSchool(activeSchoolIdRef.current);
+      }
+    }, 30000);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const refreshFromSupabase = async () => {
     if (activeSchoolIdRef.current && isUuid(activeSchoolIdRef.current)) {
@@ -1156,25 +1209,69 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Auto-sync changed students to Supabase Postgres
+  // Auto-sync changed students to Supabase Postgres (with offline Outbox fallback)
   useEffect(() => {
     if (!dbHydratedRef.current || !isUuid(school.id)) return;
     students.forEach(st => {
       if (prevStudentsRef.current.get(st.id) !== st) {
-        dbUpsertStudentFull(school.id, st);
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          const count = enqueueOutbox({
+            key: `student:${st.id}`,
+            kind: 'upsert_student',
+            schoolId: school.id,
+            payload: st,
+            queuedAt: Date.now(),
+          });
+          setPendingSyncCount(count);
+          setSyncStatus('local');
+        } else {
+          dbUpsertStudentFull(school.id, st).catch(() => {
+            const count = enqueueOutbox({
+              key: `student:${st.id}`,
+              kind: 'upsert_student',
+              schoolId: school.id,
+              payload: st,
+              queuedAt: Date.now(),
+            });
+            setPendingSyncCount(count);
+            setSyncStatus('error');
+          });
+        }
       }
     });
     prevStudentsRef.current = new Map(students.map(s => [s.id, s]));
   }, [students, school.id]);
 
-  // Auto-sync school profile & settings to Supabase Postgres
+  // Auto-sync school profile & settings to Supabase Postgres (with offline Outbox fallback)
   useEffect(() => {
     if (!dbHydratedRef.current || !isUuid(school.id)) return;
     if (skipNextSchoolSyncRef.current) {
       skipNextSchoolSyncRef.current = false;
       return;
     }
-    dbSaveSchoolAndSettings(school, settings);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const count = enqueueOutbox({
+        key: `school:${school.id}`,
+        kind: 'save_school',
+        schoolId: school.id,
+        payload: { school, settings },
+        queuedAt: Date.now(),
+      });
+      setPendingSyncCount(count);
+      setSyncStatus('local');
+    } else {
+      dbSaveSchoolAndSettings(school, settings).catch(() => {
+        const count = enqueueOutbox({
+          key: `school:${school.id}`,
+          kind: 'save_school',
+          schoolId: school.id,
+          payload: { school, settings },
+          queuedAt: Date.now(),
+        });
+        setPendingSyncCount(count);
+        setSyncStatus('error');
+      });
+    }
   }, [school, settings]);
 
   const addEngineer = (name: string, title?: string, phone?: string): Ingenieur => {
@@ -2687,6 +2784,9 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
         accountRole,
         authEmail,
         syncStatus,
+        pendingSyncCount,
+        isOnline,
+        lastSyncedAt,
         refreshFromSupabase,
         setUserRole,
         school,

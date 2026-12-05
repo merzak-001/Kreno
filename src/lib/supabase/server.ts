@@ -14,17 +14,15 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
+            const isHttps = process.env.NEXT_PUBLIC_SITE_URL?.startsWith('https://') ?? false;
             cookiesToSet.forEach(({ name, value, options }) => {
-              // Strip maxAge and expires so the cookie is a pure browser-session cookie
-              // (automatically cleared when the browser window is closed).
-              const sessionOptions = {
+              // Persist cookies across PC restarts (1 year default) and allow local HTTP (127.0.0.1)
+              cookieStore.set(name, value, {
                 ...options,
                 sameSite: 'lax' as const,
-                secure: process.env.NODE_ENV === 'production',
-              };
-              delete sessionOptions.maxAge;
-              delete sessionOptions.expires;
-              cookieStore.set(name, value, sessionOptions);
+                secure: isHttps,
+                maxAge: options?.maxAge ?? 60 * 60 * 24 * 365,
+              });
             })
           } catch {
             // The `setAll` method was called from a Server Component.

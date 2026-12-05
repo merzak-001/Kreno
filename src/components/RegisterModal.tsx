@@ -1,22 +1,38 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, AlertTriangle, UserPlus, Award } from 'lucide-react';
 import { Student, LicenseCategory, HeldLicense } from '@/types/kreno';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
 
+export interface ScannedIdPrefill {
+  id?: string;
+  nin?: string;
+  first_name?: string;
+  last_name?: string;
+  first_name_ar?: string;
+  last_name_ar?: string;
+  birth_date?: string;
+  gender?: 'Homme' | 'Femme';
+  birth_place?: string;
+  address?: string;
+}
+
 interface RegisterModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaveStudent: (student: Omit<Student, 'id' | 'exams' | 'schedule_slots' | 'payments'>) => void;
+  prefillData?: ScannedIdPrefill | null;
 }
 
-export function RegisterModal({ isOpen, onClose, onSaveStudent }: RegisterModalProps) {
+export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: RegisterModalProps) {
   const [nin, setNin] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [firstNameAr, setFirstNameAr] = useState('');
+  const [lastNameAr, setLastNameAr] = useState('');
   const [gender, setGender] = useState<'Homme' | 'Femme'>('Homme');
   const [birthDate, setBirthDate] = useState('2004-01-01');
   const [birthCommune, setBirthCommune] = useState('Beidha Bordj');
@@ -41,6 +57,20 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent }: RegisterModalP
   const [heldAuthority, setHeldAuthority] = useState('Wilaya de Sétif');
 
   useEscapeKey(isOpen, onClose);
+
+  useEffect(() => {
+    if (isOpen && prefillData) {
+      if (prefillData.nin) setNin(prefillData.nin);
+      if (prefillData.first_name) setFirstName(prefillData.first_name);
+      if (prefillData.last_name) setLastName(prefillData.last_name);
+      if (prefillData.first_name_ar) setFirstNameAr(prefillData.first_name_ar);
+      if (prefillData.last_name_ar) setLastNameAr(prefillData.last_name_ar);
+      if (prefillData.birth_date) setBirthDate(prefillData.birth_date);
+      if (prefillData.gender) setGender(prefillData.gender);
+      if (prefillData.birth_place) setBirthCommune(prefillData.birth_place);
+      if (prefillData.address) setAddressDetails(prefillData.address);
+    }
+  }, [isOpen, prefillData]);
 
   if (!isOpen) return null;
 
@@ -91,6 +121,8 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent }: RegisterModalP
       blood_type: bloodType,
       first_name: firstName,
       last_name: lastName,
+      first_name_ar: firstNameAr || undefined,
+      last_name_ar: lastNameAr || undefined,
       gender,
       birth_date: birthDate,
       birth_commune: birthCommune,

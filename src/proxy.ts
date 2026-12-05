@@ -13,28 +13,43 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
+          const isHttps = request.nextUrl.protocol === 'https:';
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) => {
-            // Session-only cookie: cleared when the browser window closes
-            const sessionOptions = {
+            supabaseResponse.cookies.set(name, value, {
               ...options,
               sameSite: 'lax' as const,
-              secure: process.env.NODE_ENV === 'production',
-            };
-            delete sessionOptions.maxAge;
-            delete sessionOptions.expires;
-            supabaseResponse.cookies.set(name, value, sessionOptions);
+              secure: isHttps,
+              maxAge: options?.maxAge ?? 60 * 60 * 24 * 365,
+            });
           });
         },
       },
     }
   );
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  let user = null;
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    user = session?.user ?? null;
+  } catch {
+    user = null;
+  }
+
+  // Fallback to persistent local activation cookie when offline after PC restart
+  let localSession: { email?: string; role?: string; schoolId?: string } | null = null;
+  const rawLocalCookie = request.cookies.get('kreno_local_session')?.value;
+  if (rawLocalCookie) {
+    try {
+      localSession = JSON.parse(rawLocalCookie);
+    } catch {
+      localSession = null;
+    }
+  }
+  const isAuthenticated = Boolean(user || localSession?.email);
 
   const { pathname } = request.nextUrl;
   const isAdminSession = request.cookies.get('kreno_admin_session')?.value === '1';
@@ -56,25 +71,25 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(adminUrl);
   }
 
-  if (!user && !isPublicRoute && !pathname.startsWith('/admin')) {
+  if (!isAuthenticated && !isPublicRoute && !pathname.startsWith('/admin')) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && pathname === '/login') {
+  if (isAuthenticated && pathname === '/login') {
     const dashUrl = request.nextUrl.clone();
     dashUrl.pathname = '/dashboard';
     return NextResponse.redirect(dashUrl);
   }
 
   // Server-side role guard: block secretary from owner-only routes
-  const metaRole = user?.app_metadata?.role || user?.user_metadata?.role;
+  const metaRole = user?.app_metadata?.role || user?.user_metadata?.role || localSession?.role;
   const isOwnerOnlyRoute =
     pathname.startsWith('/finances') ||
     pathname.startsWith('/settings') ||
     pathname.startsWith('/security');
-  if (user && metaRole === 'secretary' && isOwnerOnlyRoute) {
+  if (isAuthenticated && metaRole === 'secretary' && isOwnerOnlyRoute) {
     const dashUrl = request.nextUrl.clone();
     dashUrl.pathname = '/dashboard';
     return NextResponse.redirect(dashUrl);

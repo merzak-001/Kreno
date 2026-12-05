@@ -333,3 +333,114 @@ CREATE POLICY "audit_insert_school" ON public.audit_logs
 
 CREATE POLICY "audit_select_owner" ON public.audit_logs
   FOR SELECT USING (school_id = public.get_my_school_id() AND public.get_my_role() = 'owner');
+
+-- ============================================================================
+-- Conflict-Free Multi-Device Sync Triggers (Web + Android)
+-- ============================================================================
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.schedule_slots ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.exams ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.mentors ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_students_updated_at ON public.students;
+CREATE TRIGGER trg_students_updated_at BEFORE UPDATE ON public.students
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_schedule_slots_updated_at ON public.schedule_slots;
+CREATE TRIGGER trg_schedule_slots_updated_at BEFORE UPDATE ON public.schedule_slots
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_exams_updated_at ON public.exams;
+CREATE TRIGGER trg_exams_updated_at BEFORE UPDATE ON public.exams
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_vehicles_updated_at ON public.vehicles;
+CREATE TRIGGER trg_vehicles_updated_at BEFORE UPDATE ON public.vehicles
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_mentors_updated_at ON public.mentors;
+CREATE TRIGGER trg_mentors_updated_at BEFORE UPDATE ON public.mentors
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- Automatically recalculate students.amount_paid whenever payments change
+CREATE OR REPLACE FUNCTION public.recalculate_student_amount_paid()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  target_student_id uuid;
+BEGIN
+  target_student_id := COALESCE(NEW.student_id, OLD.student_id);
+  IF target_student_id IS NOT NULL THEN
+    UPDATE public.students
+    SET amount_paid = COALESCE((
+      SELECT SUM(amount)
+      FROM public.payments
+      WHERE student_id = target_student_id
+    ), 0)
+    WHERE id = target_student_id;
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_payments_recalc_student_paid ON public.payments;
+CREATE TRIGGER trg_payments_recalc_student_paid
+  AFTER INSERT OR UPDATE OR DELETE ON public.payments
+  FOR EACH ROW EXECUTE FUNCTION public.recalculate_student_amount_paid();
+
+-- ============================================================================
+-- 11. NFC Scan Drafts (Uploaded from Android CNIBE Scanner -> Completed on Web)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.scan_drafts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  school_id uuid NOT NULL REFERENCES public.schools(id) ON DELETE CASCADE,
+  nin text,
+  first_name text,
+  last_name text,
+  first_name_ar text,
+  last_name_ar text,
+  birth_date text,
+  gender text,
+  birth_place text,
+  address text,
+  status text NOT NULL CHECK (status IN ('pending', 'completed')) DEFAULT 'pending',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS first_name_ar text;
+ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS last_name_ar text;
+
+CREATE INDEX IF NOT EXISTS idx_scan_drafts_school_status ON public.scan_drafts(school_id, status, created_at DESC);
+
+ALTER TABLE public.scan_drafts ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "scan_drafts_select_school" ON public.scan_drafts;
+CREATE POLICY "scan_drafts_select_school" ON public.scan_drafts
+  FOR SELECT USING (school_id = public.get_my_school_id());
+
+DROP POLICY IF EXISTS "scan_drafts_insert_school" ON public.scan_drafts;
+CREATE POLICY "scan_drafts_insert_school" ON public.scan_drafts
+  FOR INSERT WITH CHECK (school_id = public.get_my_school_id());
+
+DROP POLICY IF EXISTS "scan_drafts_update_school" ON public.scan_drafts;
+CREATE POLICY "scan_drafts_update_school" ON public.scan_drafts
+  FOR UPDATE USING (school_id = public.get_my_school_id())
+  WITH CHECK (school_id = public.get_my_school_id());
+
+DROP POLICY IF EXISTS "scan_drafts_delete_school" ON public.scan_drafts;
+CREATE POLICY "scan_drafts_delete_school" ON public.scan_drafts
+  FOR DELETE USING (school_id = public.get_my_school_id());

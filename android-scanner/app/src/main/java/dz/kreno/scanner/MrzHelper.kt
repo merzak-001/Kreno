@@ -1,0 +1,113 @@
+package dz.kreno.scanner
+
+import java.util.Calendar
+
+data class MrzBacKey(
+    val documentNumber: String,
+    val birthDateYYMMDD: String,
+    val expiryDateYYMMDD: String,
+    val optionalNin: String = "",
+    val gender: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
+)
+
+object MrzHelper {
+    fun yyMmDdToIso(yyMmDd: String, isBirthDate: Boolean): String {
+        val clean = yyMmDd.filter { it.isDigit() }
+        if (clean.length != 6) return "2000-01-01"
+        val yy = clean.substring(0, 2).toInt()
+        val mm = clean.substring(2, 4)
+        val dd = clean.substring(4, 6)
+        val currentTwoDigitYear = Calendar.getInstance().get(Calendar.YEAR) % 100
+        val century = if (isBirthDate) {
+            if (yy > currentTwoDigitYear) 1900 else 2000
+        } else {
+            2000
+        }
+        return "${century + yy}-$mm-$dd"
+    }
+
+    private fun fixDigits(s: String): String {
+        return s.map { ch ->
+            when (ch) {
+                'O', 'Q', 'D' -> '0'
+                'I', 'L', '|' -> '1'
+                'Z' -> '2'
+                'S' -> '5'
+                'G' -> '6'
+                'B' -> '8'
+                else -> ch
+            }
+        }.joinToString("")
+    }
+
+    private fun isValidYyMmDd(s: String): Boolean {
+        if (s.length != 6 || !s.all { it.isDigit() }) return false
+        val mm = s.substring(2, 4).toIntOrNull() ?: return false
+        val dd = s.substring(4, 6).toIntOrNull() ?: return false
+        return mm in 1..12 && dd in 1..31
+    }
+
+    /**
+     * Parses TD1 3-line MRZ from live ML Kit OCR output on Algerian CNIBE:
+     * Line 1: IDDZA<docNum9><chk><optionalNin...>
+     * Line 2: <dob6><chk><sex1><exp6><chk>DZA...
+     * Line 3: LAST<<FIRST<<<
+     */
+    fun parseTd1FromOcr(rawText: String): MrzBacKey? {
+        val lines = rawText.uppercase()
+            .replace(" ", "")
+            .replace("«", "<")
+            .replace("‹", "<")
+            .replace("(", "<")
+            .replace("[", "<")
+            .lines()
+            .map { it.trim() }
+            .filter { it.length >= 16 }
+
+        val line2Regex = Regex("([0-9OQDILZSBG]{6})[0-9OQDILZSBG]([MF<])([0-9OQDILZSBG]{6})")
+
+        for (i in 0 until lines.size - 1) {
+            val l1 = lines[i]
+            val l2 = lines[i + 1]
+            val dzaIdx = l1.indexOf("DZA")
+            val startsId = l1.startsWith("ID") || l1.startsWith("I<") || l1.startsWith("1D") || (dzaIdx in 1..4)
+            if (startsId && l2.length >= 14) {
+                val docStart = if (dzaIdx in 1..4) dzaIdx + 3 else 5
+                val rawDoc = l1.substring(docStart, minOf(docStart + 9, l1.length)).replace("<", "").trim()
+                val docNum = fixDigits(rawDoc)
+
+                val m2 = line2Regex.find(l2)
+                val dob = fixDigits(m2?.groupValues?.get(1) ?: l2.substring(0, 6))
+                val sexChar = m2?.groupValues?.get(2)?.firstOrNull() ?: l2.getOrNull(7) ?: 'M'
+                val exp = fixDigits(m2?.groupValues?.get(3) ?: l2.substring(8, 14))
+
+                if (docNum.length >= 6 && isValidYyMmDd(dob) && isValidYyMmDd(exp)) {
+                    val ninCandidate = fixDigits(l1.drop(docStart + 10).replace("<", "")).filter { it.isDigit() }
+                    val gender = if (sexChar == 'F') "Femme" else "Homme"
+
+                    var lastName = ""
+                    var firstName = ""
+                    val l3 = lines.getOrNull(i + 2)
+                    if (l3 != null && l3.contains("<<")) {
+                        val parts = l3.split("<<", limit = 2)
+                        lastName = parts[0].replace("<", " ").trim()
+                        firstName = parts.getOrNull(1)?.replace("<", " ")?.trim().orEmpty()
+                    }
+
+                    return MrzBacKey(
+                        documentNumber = docNum,
+                        birthDateYYMMDD = dob,
+                        expiryDateYYMMDD = exp,
+                        optionalNin = ninCandidate,
+                        gender = gender,
+                        firstName = firstName,
+                        lastName = lastName,
+                    )
+                }
+            }
+        }
+        return null
+    }
+}
