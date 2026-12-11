@@ -10,6 +10,7 @@ data class MrzBacKey(
     val gender: String = "",
     val firstName: String = "",
     val lastName: String = "",
+    val cardType: String = "cnibe",
 )
 
 object MrzHelper {
@@ -50,8 +51,8 @@ object MrzHelper {
     }
 
     /**
-     * Parses TD1 3-line MRZ from live ML Kit OCR output on Algerian CNIBE:
-     * Line 1: IDDZA<docNum9><chk><optionalNin...>
+     * Parses TD1 3-line MRZ from live ML Kit OCR output on Algerian CNIBE or Biometric Driving License:
+     * Line 1: IDDZA<docNum9><chk><optionalNin...> or D<DZA<docNum9><chk>... / DLDZA...
      * Line 2: <dob6><chk><sex1><exp6><chk>DZA...
      * Line 3: LAST<<FIRST<<<
      */
@@ -72,7 +73,10 @@ object MrzHelper {
             val l1 = lines[i]
             val l2 = lines[i + 1]
             val dzaIdx = l1.indexOf("DZA")
-            val startsId = l1.startsWith("ID") || l1.startsWith("I<") || l1.startsWith("1D") || (dzaIdx in 1..4)
+            val isDrivingLicense = l1.startsWith("DL") || l1.startsWith("D<") || l1.startsWith("DC") ||
+                l1.startsWith("D1") || l1.startsWith("D2") || l1.startsWith("DF")
+            val startsId = l1.startsWith("ID") || l1.startsWith("I<") || l1.startsWith("1D") ||
+                isDrivingLicense || (dzaIdx in 1..4)
             if (startsId && l2.length >= 14) {
                 val docStart = if (dzaIdx in 1..4) dzaIdx + 3 else 5
                 val rawDoc = l1.substring(docStart, minOf(docStart + 9, l1.length)).replace("<", "").trim()
@@ -104,6 +108,7 @@ object MrzHelper {
                         gender = gender,
                         firstName = firstName,
                         lastName = lastName,
+                        cardType = if (isDrivingLicense) "driving_license" else "cnibe",
                     )
                 }
             }

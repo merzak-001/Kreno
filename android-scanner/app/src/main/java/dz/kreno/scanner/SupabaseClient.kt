@@ -623,6 +623,21 @@ object SupabaseClient {
         }
     }
 
+    private fun heldLicensesToJsonArray(licenses: List<HeldLicenseDraft>): JSONArray {
+        val arr = JSONArray()
+        for (l in licenses) {
+            if (l.category.isBlank()) continue
+            val obj = JSONObject()
+                .put("category", l.category.trim())
+                .put("license_number", l.licenseNumber.trim())
+                .put("obtained_date", l.obtainedDate.trim())
+            if (l.expiryDate.isNotBlank()) obj.put("expiry_date", l.expiryDate.trim())
+            if (l.issuingAuthority.isNotBlank()) obj.put("issuing_authority", l.issuingAuthority.trim())
+            arr.put(obj)
+        }
+        return arr
+    }
+
     /**
      * Uploads a scan draft to Supabase scan_drafts.
      * Returns true if a new draft was created, or false if an identical pending draft already exists (no duplicate).
@@ -631,6 +646,7 @@ object SupabaseClient {
         return try {
             val sid = enc(session.schoolId)
             val ninClean = candidate.nin.trim()
+            val heldArr = heldLicensesToJsonArray(candidate.heldLicenses)
             if (ninClean.isNotEmpty()) {
                 val existing = getArray(
                     session,
@@ -647,6 +663,7 @@ object SupabaseClient {
                         .put("gender", candidate.gender)
                         .put("birth_place", candidate.birthPlace)
                         .put("address", candidate.address)
+                        .put("held_licenses", heldArr)
                     request(
                         "PATCH",
                         "/rest/v1/scan_drafts?id=eq.${enc(existingId)}&school_id=eq.$sid",
@@ -668,6 +685,7 @@ object SupabaseClient {
                 .put("gender", candidate.gender)
                 .put("birth_place", candidate.birthPlace)
                 .put("address", candidate.address)
+                .put("held_licenses", heldArr)
                 .put("status", "pending")
             val (code, text) = request("POST", "/rest/v1/scan_drafts", session.accessToken, body.toString())
             if (code !in 200..299) {
@@ -692,6 +710,7 @@ object SupabaseClient {
                 .put("gender", candidate.gender)
                 .put("birth_place", candidate.birthPlace)
                 .put("address", candidate.address)
+                .put("held_licenses", heldLicensesToJsonArray(candidate.heldLicenses))
 
             val message = JSONObject()
                 .put("topic", "nfc-scan-${session.schoolId}")

@@ -8,6 +8,14 @@ data class SupabaseSession(
     val role: String = "owner",
 )
 
+data class HeldLicenseDraft(
+    val category: String,
+    val licenseNumber: String = "",
+    val obtainedDate: String = "",
+    val expiryDate: String = "",
+    val issuingAuthority: String = "",
+)
+
 data class ScannedCandidate(
     val nin: String,
     val firstName: String,
@@ -18,6 +26,8 @@ data class ScannedCandidate(
     val gender: String,
     val birthPlace: String = "",
     val address: String = "",
+    val cardType: String = "cnibe",
+    val heldLicenses: List<HeldLicenseDraft> = emptyList(),
 )
 
 data class SchoolInfo(

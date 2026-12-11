@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, AlertTriangle, UserPlus, Award } from 'lucide-react';
+import { X, CheckCircle, AlertTriangle, UserPlus } from 'lucide-react';
 import { Student, LicenseCategory, HeldLicense } from '@/types/kreno';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
+import { HeldLicensesEditor } from '@/components/HeldLicensesEditor';
 
 export interface ScannedIdPrefill {
   id?: string;
@@ -18,6 +19,7 @@ export interface ScannedIdPrefill {
   gender?: 'Homme' | 'Femme';
   birth_place?: string;
   address?: string;
+  held_licenses?: HeldLicense[];
 }
 
 interface RegisterModalProps {
@@ -50,11 +52,7 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
   const [totalPackagePrice, setTotalPackagePrice] = useState(40000);
   const [amountPaid, setAmountPaid] = useState(15000);
 
-  // Prerequisite held license fields (shown dynamically when category requires another license)
-  const [heldNumber, setHeldNumber] = useState('');
-  const [heldObtainedDate, setHeldObtainedDate] = useState('');
-  const [heldExpiryDate, setHeldExpiryDate] = useState('');
-  const [heldAuthority, setHeldAuthority] = useState('Wilaya de Sétif');
+  const [heldLicenses, setHeldLicenses] = useState<HeldLicense[]>([]);
 
   useEscapeKey(isOpen, onClose);
 
@@ -69,6 +67,11 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
       if (prefillData.gender) setGender(prefillData.gender);
       if (prefillData.birth_place) setBirthCommune(prefillData.birth_place);
       if (prefillData.address) setAddressDetails(prefillData.address);
+      if (Array.isArray(prefillData.held_licenses) && prefillData.held_licenses.length > 0) {
+        setHeldLicenses(prefillData.held_licenses);
+      }
+    } else if (isOpen && !prefillData) {
+      setHeldLicenses([]);
     }
   }, [isOpen, prefillData]);
 
@@ -84,18 +87,10 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
   };
 
   const rule = LICENSE_RULES[requestedCategory];
-  const heldLicensesDraft: HeldLicense[] =
-    rule.prerequisite && heldObtainedDate
-      ? [
-          {
-            category: rule.prerequisite,
-            license_number: heldNumber.trim(),
-            obtained_date: heldObtainedDate,
-            expiry_date: heldExpiryDate || undefined,
-            issuing_authority: heldAuthority.trim() || undefined,
-          },
-        ]
-      : [];
+  const heldLicensesDraft: HeldLicense[] = heldLicenses.filter((l) => l.category);
+  const heldObtainedDate = rule.prerequisite
+    ? heldLicensesDraft.find((l) => l.category === rule.prerequisite)?.obtained_date || ''
+    : '';
 
   const eligibility = checkCirculationEligibility({
     requestedCategory,
@@ -396,95 +391,12 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               </div>
             </div>
 
-            {/* Dynamic Prerequisite License Box */}
-            {rule.prerequisite && (
-              <div className={`mt-4 p-4 rounded-xl border space-y-3 transition-colors ${
-                heldObtainedDate
-                  ? eligibility.seniorityMet
-                    ? 'border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30'
-                    : 'border-amber-300 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30'
-                  : 'border-blue-200 dark:border-blue-800/60 bg-blue-50/60 dark:bg-blue-950/30'
-              }`}>
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className={`flex items-center gap-2 text-xs font-bold ${
-                    heldObtainedDate
-                      ? eligibility.seniorityMet
-                        ? 'text-emerald-900 dark:text-emerald-200'
-                        : 'text-amber-900 dark:text-amber-200'
-                      : 'text-blue-900 dark:text-blue-200'
-                  }`}>
-                    <Award className={`w-4 h-4 ${
-                      heldObtainedDate
-                        ? eligibility.seniorityMet
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-amber-600 dark:text-amber-400'
-                        : 'text-blue-600 dark:text-blue-400'
-                    }`} />
-                    <span>
-                      Permis Prérequis Obligatoire : Catégorie {rule.prerequisite} (+ {rule.minSeniorityYears} ans d&apos;ancienneté)
-                    </span>
-                  </div>
-                  {heldObtainedDate && (
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                      eligibility.seniorityMet
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                    }`}>
-                      {eligibility.seniorityMet
-                        ? `Ancienneté ${rule.minSeniorityYears} ans validée`
-                        : `2 ans atteints le ${formatDateFR(eligibility.seniorityUnlockDate || '')}`}
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      N° du Permis {rule.prerequisite}
-                    </label>
-                    <input
-                      type="text"
-                      value={heldNumber}
-                      onChange={(e) => setHeldNumber(e.target.value)}
-                      placeholder="ex: 19/124578"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-border-subtle rounded-lg text-xs font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Date d&apos;obtention *
-                    </label>
-                    <DateInput
-                      value={heldObtainedDate}
-                      onChange={setHeldObtainedDate}
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-border-subtle rounded-lg text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Date d&apos;expiration
-                    </label>
-                    <DateInput
-                      value={heldExpiryDate}
-                      onChange={setHeldExpiryDate}
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-border-subtle rounded-lg text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Autorité (Wilaya)
-                    </label>
-                    <input
-                      type="text"
-                      value={heldAuthority}
-                      onChange={(e) => setHeldAuthority(e.target.value)}
-                      placeholder="Wilaya de Sétif"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-border-subtle rounded-lg text-xs"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
+            <HeldLicensesEditor
+              heldLicenses={heldLicenses}
+              onChange={setHeldLicenses}
+              requestedCategory={requestedCategory}
+              birthDate={birthDate}
+            />
           </div>
 
           {/* Footer Submit */}

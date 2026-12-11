@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     // Scanner state for NewCandidateScreen
     private var mrzBacKey: MrzBacKey? = null
+    private var selectedCardTypeState = mutableStateOf("cnibe")
     private var isNfcArmedState = mutableStateOf(false)
     private var scanStatusState = mutableStateOf("En attente : scannez en direct la zone MRZ (verso).")
     private var scannedCandidateState = mutableStateOf<ScannedCandidate?>(null)
@@ -121,15 +122,32 @@ class MainActivity : ComponentActivity() {
                             LiveMrzScannerScreen(
                                 onMrzDetected = { parsed ->
                                     mrzBacKey = parsed
+                                    if (parsed.cardType == "driving_license") {
+                                        selectedCardTypeState.value = "driving_license"
+                                    }
+                                    val effectiveType = if (parsed.cardType == "driving_license") "driving_license" else selectedCardTypeState.value
                                     isNfcArmedState.value = true
+                                    val existingHeld = scannedCandidateState.value?.heldLicenses.orEmpty()
+                                    val seededHeld = if (effectiveType == "driving_license" && existingHeld.isEmpty()) {
+                                        listOf(
+                                            HeldLicenseDraft(
+                                                category = "B",
+                                                licenseNumber = parsed.documentNumber,
+                                                expiryDate = MrzHelper.yyMmDdToIso(parsed.expiryDateYYMMDD, isBirthDate = false),
+                                            )
+                                        )
+                                    } else existingHeld
                                     scannedCandidateState.value = ScannedCandidate(
                                         nin = parsed.optionalNin,
                                         firstName = parsed.firstName,
                                         lastName = parsed.lastName,
                                         birthDate = MrzHelper.yyMmDdToIso(parsed.birthDateYYMMDD, isBirthDate = true),
                                         gender = parsed.gender,
+                                        cardType = effectiveType,
+                                        heldLicenses = seededHeld,
                                     )
-                                    scanStatusState.value = "MRZ détectée (Doc ${parsed.documentNumber}) ! Posez maintenant la carte sur le capteur NFC."
+                                    val cardLabel = if (effectiveType == "driving_license") "Permis" else "Doc"
+                                    scanStatusState.value = "MRZ détectée ($cardLabel ${parsed.documentNumber}) ! Posez maintenant la carte sur le capteur NFC."
                                     subScreenState.value = SubScreen.NewCandidate
                                 },
                                 onClose = { subScreenState.value = SubScreen.NewCandidate },
@@ -139,9 +157,20 @@ class MainActivity : ComponentActivity() {
                         SubScreen.NewCandidate -> {
                             NewCandidateScreen(
                                 scannedCandidate = scannedCandidateState.value,
+                                selectedCardType = selectedCardTypeState.value,
                                 scanStatusText = scanStatusState.value,
                                 isNfcArmed = isNfcArmedState.value,
                                 isBusy = isBusy,
+                                onSelectCardType = { type ->
+                                    selectedCardTypeState.value = type
+                                    if (!isNfcArmedState.value) {
+                                        scanStatusState.value = if (type == "driving_license") {
+                                            "Mode Permis : scannez la zone MRZ du permis ou saisissez manuellement."
+                                        } else {
+                                            "En attente : scannez en direct la zone MRZ (verso)."
+                                        }
+                                    }
+                                },
                                 onStartLiveMrz = { launchCameraForMrz() },
                                 onBack = { subScreenState.value = SubScreen.None },
                                 onSendToWeb = { candidate ->
@@ -296,6 +325,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openNewCandidate() {
         mrzBacKey = null
+        selectedCardTypeState.value = "cnibe"
         isNfcArmedState.value = false
         scannedCandidateState.value = null
         scanStatusState.value = "En attente : scannez en direct la zone MRZ (verso)."
@@ -342,17 +372,38 @@ class MainActivity : ComponentActivity() {
         }
         if (tag == null) return
 
-        scanStatusState.value = "Lecture de la puce CNIBE en cours... ne bougez pas."
+        val effectiveType = selectedCardTypeState.value
+        scanStatusState.value = if (effectiveType == "driving_license") {
+            "Lecture de la puce du Permis en cours... ne bougez pas."
+        } else {
+            "Lecture de la puce CNIBE en cours... ne bougez pas."
+        }
         executor.execute {
-            val res = NfcReaderHelper.readCnibeTag(tag, key)
+            val res = NfcReaderHelper.readCardTag(tag, key, effectiveType)
             runOnUiThread {
                 res.onSuccess { candidate ->
-                    scannedCandidateState.value = candidate
+                    val prev = scannedCandidateState.value
+                    val merged = if (prev != null) {
+                        ScannedCandidate(
+                            nin = candidate.nin.ifBlank { prev.nin },
+                            firstName = candidate.firstName.ifBlank { prev.firstName },
+                            lastName = candidate.lastName.ifBlank { prev.lastName },
+                            firstNameAr = candidate.firstNameAr.ifBlank { prev.firstNameAr },
+                            lastNameAr = candidate.lastNameAr.ifBlank { prev.lastNameAr },
+                            birthDate = candidate.birthDate.ifBlank { prev.birthDate },
+                            gender = candidate.gender.ifBlank { prev.gender },
+                            birthPlace = candidate.birthPlace.ifBlank { prev.birthPlace },
+                            address = candidate.address.ifBlank { prev.address },
+                            cardType = candidate.cardType,
+                            heldLicenses = if (candidate.heldLicenses.isNotEmpty()) candidate.heldLicenses else prev.heldLicenses,
+                        )
+                    } else candidate
+                    scannedCandidateState.value = merged
                     val session = sessionState.value
                     if (session != null) {
-                        sendDraftToWeb(session, candidate)
+                        sendDraftToWeb(session, merged)
                     } else {
-                        scanStatusState.value = "Lecture NFC réussie : ${candidate.firstName} ${candidate.lastName} !"
+                        scanStatusState.value = "Lecture NFC réussie : ${merged.firstName} ${merged.lastName} !"
                     }
                 }.onFailure { err ->
                     scanStatusState.value = "Erreur NFC : ${err.message}. Maintenez la carte immobile et réessayez."

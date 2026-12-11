@@ -1,0 +1,202 @@
+'use client';
+
+import React from 'react';
+import { Award, Plus, Trash2 } from 'lucide-react';
+import { HeldLicense, LicenseCategory } from '@/types/kreno';
+import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
+import { DateInput } from '@/components/DateInput';
+
+const ALL_CATEGORIES: LicenseCategory[] = [
+  'A1', 'A', 'B', 'BE', 'C1', 'C1E', 'C', 'CE', 'D', 'DE', 'F',
+];
+
+interface HeldLicensesEditorProps {
+  heldLicenses: HeldLicense[];
+  onChange: (next: HeldLicense[]) => void;
+  requestedCategory: LicenseCategory;
+  birthDate: string;
+  defaultAuthority?: string;
+}
+
+export function HeldLicensesEditor({
+  heldLicenses,
+  onChange,
+  requestedCategory,
+  birthDate,
+  defaultAuthority = 'Wilaya de Sétif',
+}: HeldLicensesEditorProps) {
+  const rule = LICENSE_RULES[requestedCategory];
+  const eligibility = checkCirculationEligibility({
+    requestedCategory,
+    birthDate,
+    heldLicenses,
+  });
+
+  const handleAdd = (categoryOverride?: LicenseCategory) => {
+    const used = new Set(heldLicenses.map((l) => l.category));
+    const fallback = ALL_CATEGORIES.find((c) => !used.has(c)) || 'B';
+    const cat = categoryOverride || (rule.prerequisite && !used.has(rule.prerequisite) ? rule.prerequisite : fallback);
+    const first = heldLicenses[0];
+    onChange([
+      ...heldLicenses,
+      {
+        category: cat,
+        license_number: first?.license_number || '',
+        obtained_date: '',
+        expiry_date: first?.expiry_date || undefined,
+        issuing_authority: first?.issuing_authority || defaultAuthority,
+      },
+    ]);
+  };
+
+  const updateAt = (idx: number, patch: Partial<HeldLicense>) => {
+    onChange(heldLicenses.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+  };
+
+  const removeAt = (idx: number) => {
+    onChange(heldLicenses.filter((_, i) => i !== idx));
+  };
+
+  const prereqEntry = rule.prerequisite
+    ? heldLicenses.find((l) => l.category === rule.prerequisite)
+    : undefined;
+
+  return (
+    <div className="mt-4 p-4 rounded-xl border border-border-subtle bg-slate-50/70 dark:bg-slate-900/40 space-y-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+          <Award className="w-4 h-4 text-primary" />
+          <span>Permis déjà obtenus (الأصناف المتحصل عليها من قبل)</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {rule.prerequisite && prereqEntry?.obtained_date && (
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                eligibility.seniorityMet
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                  : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+              }`}
+            >
+              {eligibility.seniorityMet
+                ? `Ancienneté ${rule.prerequisite} (${rule.minSeniorityYears} ans) validée`
+                : `2 ans atteints le ${formatDateFR(eligibility.seniorityUnlockDate || '')}`}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => handleAdd()}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-subtle text-primary border border-primary-subtle-border text-[11px] font-semibold hover:opacity-90 transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Ajouter un permis</span>
+          </button>
+        </div>
+      </div>
+
+      {rule.prerequisite && !prereqEntry && (
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-[11px] text-blue-900 dark:text-blue-200">
+          <span>
+            Prérequis pour <strong>{requestedCategory}</strong> : Catégorie <strong>{rule.prerequisite}</strong> (+ {rule.minSeniorityYears} ans d&apos;ancienneté).
+          </span>
+          <button
+            type="button"
+            onClick={() => handleAdd(rule.prerequisite)}
+            className="shrink-0 px-2 py-0.5 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 cursor-pointer"
+          >
+            + Ajouter {rule.prerequisite}
+          </button>
+        </div>
+      )}
+
+      {heldLicenses.length === 0 ? (
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          Aucun permis antérieur renseigné. Rempli automatiquement par scan NFC du permis, ou cliquez sur « Ajouter un permis » pour saisir manuellement (copie / carte ID seule).
+        </p>
+      ) : (
+        <div className="space-y-2.5">
+          {heldLicenses.map((item, idx) => (
+            <div
+              key={`${item.category}-${idx}`}
+              className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-border-subtle grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs"
+            >
+              <div className="sm:col-span-2">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Catégorie
+                </label>
+                <select
+                  value={item.category}
+                  onChange={(e) => updateAt(idx, { category: e.target.value as LicenseCategory })}
+                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-bold"
+                >
+                  {ALL_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-3">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  N° Permis (الرقم)
+                </label>
+                <input
+                  type="text"
+                  value={item.license_number}
+                  onChange={(e) => updateAt(idx, { license_number: e.target.value })}
+                  placeholder="ex: 19/124578"
+                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-mono"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Date (التاريخ)
+                </label>
+                <DateInput
+                  value={item.obtained_date}
+                  onChange={(v) => updateAt(idx, { obtained_date: v })}
+                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Expiration
+                </label>
+                <DateInput
+                  value={item.expiry_date || ''}
+                  onChange={(v) => updateAt(idx, { expiry_date: v || undefined })}
+                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Autorité (هيئة الإصدار)
+                </label>
+                <input
+                  type="text"
+                  value={item.issuing_authority || ''}
+                  onChange={(e) => updateAt(idx, { issuing_authority: e.target.value })}
+                  placeholder="Wilaya de Sétif"
+                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                />
+              </div>
+
+              <div className="sm:col-span-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => removeAt(idx)}
+                  title="Supprimer cette catégorie"
+                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

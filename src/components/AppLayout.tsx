@@ -34,7 +34,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('scan_drafts')
-        .select('id, nin, first_name, last_name, first_name_ar, last_name_ar, birth_date, gender, birth_place, address, created_at')
+        .select('id, nin, first_name, last_name, first_name_ar, last_name_ar, birth_date, gender, birth_place, address, held_licenses, created_at')
         .eq('school_id', schoolId)
         .eq('status', 'pending')
         .order('created_at', { ascending: false })

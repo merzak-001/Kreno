@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, User, Save, FileText, ChevronDown, ChevronUp, Award, AlertTriangle } from 'lucide-react';
+import { X, User, Save, FileText, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 import { Student, LicenseCategory, ContractDetails, HeldLicense } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
+import { checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
+import { HeldLicensesEditor } from '@/components/HeldLicensesEditor';
 
 interface EditStudentModalProps {
   isOpen: boolean;
@@ -49,10 +50,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
     guardian_phone: '',
   });
 
-  const [heldNumber, setHeldNumber] = useState('');
-  const [heldObtainedDate, setHeldObtainedDate] = useState('');
-  const [heldExpiryDate, setHeldExpiryDate] = useState('');
-  const [heldAuthority, setHeldAuthority] = useState('Wilaya de Sétif');
+  const [heldLicenses, setHeldLicenses] = useState<HeldLicense[]>([]);
 
   useEffect(() => {
     if (student) {
@@ -72,11 +70,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
         total_package_price: student.total_package_price || 40000,
       });
 
-      const firstHeld = student.held_licenses?.[0];
-      setHeldNumber(firstHeld?.license_number || '');
-      setHeldObtainedDate(firstHeld?.obtained_date || '');
-      setHeldExpiryDate(firstHeld?.expiry_date || '');
-      setHeldAuthority(firstHeld?.issuing_authority || 'Wilaya de Sétif');
+      setHeldLicenses(student.held_licenses || []);
 
       setContractData({
         theory_hours: student.contract_details?.theory_hours ?? 15,
@@ -99,19 +93,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
 
   if (!isOpen || !student) return null;
 
-  const rule = LICENSE_RULES[formData.requested_category];
-  const heldLicensesDraft: HeldLicense[] =
-    rule.prerequisite && heldObtainedDate
-      ? [
-          {
-            category: rule.prerequisite,
-            license_number: heldNumber.trim(),
-            obtained_date: heldObtainedDate,
-            expiry_date: heldExpiryDate || undefined,
-            issuing_authority: heldAuthority.trim() || undefined,
-          },
-        ]
-      : [];
+  const heldLicensesDraft: HeldLicense[] = heldLicenses.filter((l) => l.category);
 
   const eligibility = checkCirculationEligibility({
     requestedCategory: formData.requested_category,
@@ -278,75 +260,12 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
             </div>
           </div>
 
-          {rule.prerequisite && (
-            <div className={`p-3.5 rounded-xl border space-y-2.5 transition-colors ${
-              heldObtainedDate
-                ? eligibility.seniorityMet
-                  ? 'border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30'
-                  : 'border-amber-300 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30'
-                : 'border-blue-200 dark:border-blue-800/60 bg-blue-50/60 dark:bg-blue-950/30'
-            }`}>
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className={`flex items-center gap-2 text-xs font-bold ${
-                  heldObtainedDate
-                    ? eligibility.seniorityMet
-                      ? 'text-emerald-900 dark:text-emerald-200'
-                      : 'text-amber-900 dark:text-amber-200'
-                    : 'text-blue-900 dark:text-blue-200'
-                }`}>
-                  <Award className={`w-4 h-4 ${
-                    heldObtainedDate
-                      ? eligibility.seniorityMet
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-amber-600 dark:text-amber-400'
-                      : 'text-blue-600 dark:text-blue-400'
-                  }`} />
-                  <span>
-                    Permis Prérequis : Catégorie {rule.prerequisite} (+ {rule.minSeniorityYears} ans)
-                  </span>
-                </div>
-                {heldObtainedDate && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                    eligibility.seniorityMet
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200'
-                      : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200'
-                  }`}>
-                    {eligibility.seniorityMet
-                      ? `Ancienneté ${rule.minSeniorityYears} ans OK`
-                      : `2 ans le ${formatDateFR(eligibility.seniorityUnlockDate || '')}`}
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <input
-                  type="text"
-                  value={heldNumber}
-                  onChange={e => setHeldNumber(e.target.value)}
-                  placeholder={`N° Permis ${rule.prerequisite}`}
-                  className="px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white dark:bg-slate-900 text-xs font-mono"
-                />
-                <DateInput
-                  value={heldObtainedDate}
-                  onChange={setHeldObtainedDate}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white dark:bg-slate-900 text-xs"
-                  title="Date d'obtention"
-                />
-                <DateInput
-                  value={heldExpiryDate}
-                  onChange={setHeldExpiryDate}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white dark:bg-slate-900 text-xs"
-                  title="Date d'expiration"
-                />
-                <input
-                  type="text"
-                  value={heldAuthority}
-                  onChange={e => setHeldAuthority(e.target.value)}
-                  placeholder="Wilaya"
-                  className="px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white dark:bg-slate-900 text-xs"
-                />
-              </div>
-            </div>
-          )}
+          <HeldLicensesEditor
+            heldLicenses={heldLicenses}
+            onChange={setHeldLicenses}
+            requestedCategory={formData.requested_category}
+            birthDate={formData.birth_date}
+          />
 
           {!eligibility.circulationEligible && (
             <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-300 text-[11px] flex items-center gap-2 font-medium">

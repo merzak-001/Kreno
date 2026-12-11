@@ -417,12 +417,14 @@ CREATE TABLE IF NOT EXISTS public.scan_drafts (
   gender text,
   birth_place text,
   address text,
+  held_licenses jsonb NOT NULL DEFAULT '[]'::jsonb,
   status text NOT NULL CHECK (status IN ('pending', 'completed')) DEFAULT 'pending',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS first_name_ar text;
 ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS last_name_ar text;
+ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS held_licenses jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_scan_drafts_school_status ON public.scan_drafts(school_id, status, created_at DESC);
 
