@@ -39,17 +39,17 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
       case 'cancel_payment':
       case 'delete':
       case 'delete_session':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Suppression / Annulation</span>;
+        return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Suppression / Annulation</span>;
       case 'add_payment':
       case 'create':
       case 'create_session':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-900">Création / Ajout</span>;
+        return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-900">Création / Ajout</span>;
       case 'update':
       case 'record_result':
       case 'toggle_fee':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Modification</span>;
+        return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Modification</span>;
       default:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">Action</span>;
+        return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300">Action</span>;
     }
   };
 
@@ -60,11 +60,11 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
         {/* Topbar */}
         <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center font-semibold">
               <History className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-200">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-200">
                 Journal d&apos;Audit & Historique des Modifications
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -89,8 +89,8 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher par candidat, montant, détail..."
-              className="w-full pl-9 pr-3 py-1.5 bg-surface border border-border-subtle rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 dark:text-slate-100"
+              placeholder="Rechercher"
+              className="w-full pl-9 pr-3 py-1.5 bg-surface border border-border-subtle rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-slate-800 dark:text-slate-100"
             />
           </div>
 
@@ -98,7 +98,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
             <select
               value={filterRole}
               onChange={(e) => setFilterRole(e.target.value as any)}
-              className="px-3 py-1.5 bg-surface border border-border-subtle rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="px-3 py-1.5 bg-surface border border-border-subtle rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300"
             >
               <option value="all">Tous les rôles</option>
               <option value="owner">Propriétaire (Gérant)</option>
@@ -108,7 +108,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
             <select
               value={filterAction}
               onChange={(e) => setFilterAction(e.target.value)}
-              className="px-3 py-1.5 bg-surface border border-border-subtle rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300"
+              className="px-3 py-1.5 bg-surface border border-border-subtle rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300"
             >
               <option value="all">Toutes les actions</option>
               <option value="cancel_payment">Annulation paiement</option>
@@ -131,7 +131,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
               <p className="text-xs font-medium">Aucun événement ne correspond à vos filtres.</p>
             </div>
           ) : (
-            <div className="border border-border-subtle rounded-xl overflow-hidden divide-y divide-border-subtle bg-surface">
+            <div className="border border-border-subtle rounded-lg overflow-hidden divide-y divide-border-subtle bg-surface">
               {filteredLogs.map(log => (
                 <div key={log.id} className="p-3.5 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition flex items-start justify-between gap-4 text-xs">
                   
@@ -139,7 +139,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
                     <div className="flex items-center gap-2 flex-wrap">
                       {getActionBadge(log.action)}
                       
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                         log.user_role === 'owner' 
                           ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400' 
                           : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400'
@@ -148,10 +148,10 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
                         <span>{log.user_role === 'owner' ? 'Gérant' : 'Secrétaire'}</span>
                       </span>
 
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {log.target_name}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[11px] text-slate-400">
                         ({log.target_type})
                       </span>
                     </div>
@@ -163,7 +163,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
 
                   <div className="text-right text-[11px] text-slate-400 shrink-0 font-mono">
                     <div>{log.timestamp.split('T')[0]}</div>
-                    <div className="text-[10px] text-slate-500">{log.timestamp.split('T')[1]?.substring(0, 5) || ''}</div>
+                    <div className="text-[11px] text-slate-500">{log.timestamp.split('T')[1]?.substring(0, 5) || ''}</div>
                   </div>
 
                 </div>
@@ -177,7 +177,7 @@ export function AuditLogModal({ isOpen, onClose }: AuditLogModalProps) {
           <span>Total : {filteredLogs.length} action(s) consignée(s)</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-lg font-bold text-xs transition cursor-pointer"
+            className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-lg font-semibold text-xs transition cursor-pointer"
           >
             Fermer
           </button>

@@ -97,7 +97,7 @@ function CandidateProfileContent() {
       <div className="bg-surface p-12 rounded-2xl border border-border-subtle text-center space-y-4">
         <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">Candidat Introuvable</h3>
         <p className="text-xs text-slate-500">Le dossier demandé n&apos;existe pas ou a été supprimé.</p>
-        <Link href="/candidates" className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-medium inline-flex items-center gap-2">
+        <Link href="/candidates" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium inline-flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" /> Retour au Registre des Candidats
         </Link>
       </div>
@@ -177,7 +177,7 @@ function CandidateProfileContent() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <Link 
           href="/candidates"
-          className="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-700 dark:text-slate-200 rounded-xl text-xs font-medium transition border border-border-subtle shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 bg-surface hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition border border-border-subtle shadow-xs cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-blue-600" />
           <span>Registre des candidats</span>
@@ -186,7 +186,7 @@ function CandidateProfileContent() {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-700 dark:text-slate-200 rounded-xl text-xs font-medium transition shadow-xs cursor-pointer border border-border-subtle"
+            className="flex items-center gap-1.5 px-3 py-2 bg-surface hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition shadow-xs cursor-pointer border border-border-subtle"
             title="Modifier l'état civil ou les informations"
           >
             <Edit2 className="w-3.5 h-3.5 text-slate-500" />
@@ -195,7 +195,7 @@ function CandidateProfileContent() {
 
           <button
             onClick={() => setIsPaymentModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-medium transition shadow-xs shadow-emerald-600/20 cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
           >
             <CreditCard className="w-3.5 h-3.5" />
             <span>Encaisser</span>
@@ -203,7 +203,7 @@ function CandidateProfileContent() {
 
           <button
             onClick={() => setIsExamModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-medium transition shadow-xs shadow-blue-600/20 cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
           >
             <Award className="w-3.5 h-3.5" />
             <span>Programmer Examen</span>
@@ -211,7 +211,7 @@ function CandidateProfileContent() {
 
           <button
             onClick={() => setIsPrintModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-medium transition shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Imprimer Dossier A4</span>
@@ -233,7 +233,7 @@ function CandidateProfileContent() {
                   },
                 });
               }}
-              className="p-2 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-xl transition cursor-pointer border border-transparent hover:border-rose-200"
+              className="p-2 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg transition cursor-pointer border border-transparent hover:border-rose-200"
               title="Supprimer définitivement"
             >
               <Trash2 className="w-4 h-4" />
@@ -246,9 +246,18 @@ function CandidateProfileContent() {
       <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs">
         <div className="flex items-center justify-between flex-wrap gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white flex items-center justify-center text-xl font-semibold shadow-md shadow-blue-700/20 shrink-0">
-              {candidate.first_name[0]}{candidate.last_name[0]}
-            </div>
+            {candidate.photo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={candidate.photo_url}
+                alt={`${candidate.first_name} ${candidate.last_name}`}
+                className="w-16 h-16 rounded-2xl object-cover border border-border-subtle shrink-0"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl font-semibold shrink-0">
+                {candidate.first_name[0]}{candidate.last_name[0]}
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <span className={`px-2.5 py-0.5 rounded-md font-medium text-xs border ${getCategoryBadgeClass(candidate.requested_category)}`}>
@@ -276,15 +285,15 @@ function CandidateProfileContent() {
                 <span>•</span>
                 <span>Né(e) le {candidate.birth_date} à {candidate.birth_commune} ({candidate.birth_wilaya})</span>
                 <span>•</span>
-                <span className="font-mono font-medium text-blue-600 dark:text-blue-400">Groupe {candidate.blood_type || 'O+'}</span>
+                <span className="font-mono font-medium text-blue-600 dark:text-blue-400">Groupe {candidate.blood_type || 'Non renseigné'}</span>
               </p>
             </div>
           </div>
 
           {/* Quick Metrics Cards */}
           <div className="flex items-center gap-4 text-xs">
-            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle text-right">
-              <span className="text-[10px] text-slate-400 block uppercase tracking-wider font-medium">Épreuve en cours</span>
+            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle text-right">
+              <span className="text-[11px] text-slate-400 block font-medium">Épreuve en cours</span>
               {circulationPassed ? (
                 <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Permis Obtenu
@@ -304,15 +313,15 @@ function CandidateProfileContent() {
               )}
             </div>
 
-            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle text-right font-mono">
-              <span className="text-[10px] text-slate-400 block font-sans uppercase tracking-wider font-medium">Formation (30h)</span>
+            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle text-right font-mono">
+              <span className="text-[11px] text-slate-400 block font-sans font-medium">Formation (30h)</span>
               <span className="text-slate-900 dark:text-white font-medium text-xs">
                 {completedSlots.length} / {allSlots.length || 30}h faites
               </span>
             </div>
 
-            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle text-right font-mono">
-              <span className="text-[10px] text-slate-400 block font-sans uppercase tracking-wider font-medium">État Forfait</span>
+            <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle text-right font-mono">
+              <span className="text-[11px] text-slate-400 block font-sans font-medium">État Forfait</span>
               {balanceRemaining === 0 ? (
                 <span className="text-emerald-600 dark:text-emerald-400 font-medium text-xs">Soldé (100%)</span>
               ) : (
@@ -329,7 +338,7 @@ function CandidateProfileContent() {
       <section className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border-subtle pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
               <User className="w-4 h-4" />
             </div>
             <div>
@@ -346,41 +355,41 @@ function CandidateProfileContent() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">N° Identité Nationale (NIN) :</span>
             <strong className="font-mono text-slate-900 dark:text-white font-medium">{candidate.nin}</strong>
           </div>
 
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Téléphone :</span>
             <strong className="font-mono text-slate-900 dark:text-white font-medium">{candidate.phone_number}</strong>
           </div>
 
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Date et Lieu de Naissance :</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">
               {candidate.birth_date} • {candidate.birth_commune} ({candidate.birth_wilaya})
             </span>
           </div>
 
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Groupe Sanguin & Situation :</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">
               <span className="font-mono text-blue-600 dark:text-blue-400 font-semibold">{candidate.blood_type || 'O+'}</span> • {candidate.marital_status || 'Célibataire'}
             </span>
           </div>
 
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Prénom du Père :</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">{candidate.father_name || 'Non renseigné'}</span>
           </div>
 
-          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Nom & Prénom de la Mère :</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">{candidate.mother_full_name || 'Non renseignée'}</span>
           </div>
 
-          <div className="sm:col-span-2 p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-xl border border-border-subtle">
+          <div className="sm:col-span-2 p-3 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
             <span className="text-slate-400 block text-[11px] mb-0.5">Adresse de Résidence :</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">
               {candidate.address_details || 'Cité principale'}, {candidate.address_commune || candidate.birth_commune} ({candidate.address_wilaya || candidate.birth_wilaya})
@@ -393,7 +402,7 @@ function CandidateProfileContent() {
       <section className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border-subtle pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
               <Award className="w-4 h-4" />
             </div>
             <div>
@@ -403,7 +412,7 @@ function CandidateProfileContent() {
           </div>
           <button
             onClick={() => setIsExamModalOpen(true)}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Programmer un Examen</span>
@@ -413,13 +422,13 @@ function CandidateProfileContent() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           
           {/* 1. Code */}
-          <div className={`p-4 rounded-xl border transition-all ${
+          <div className={`p-4 rounded-lg border transition-colors ${
             codePassed 
               ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60' 
               : 'bg-slate-50/70 dark:bg-surface-elevated border-border-subtle'
           }`}>
             <div className="flex justify-between items-start mb-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
+              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
                 Étape 1 : Théorie
               </span>
               {codePassed ? (
@@ -440,12 +449,12 @@ function CandidateProfileContent() {
                 <strong className="font-mono text-slate-900 dark:text-white font-medium">{codeAttempts.length} / 15</strong>
               </div>
               {codeAttempts.map(a => (
-                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-xl border border-border-subtle">
+                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-lg border border-border-subtle">
                   <div>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">Tentative #{a.attempt_number}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
+                    <span className="text-[11px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded font-medium text-[10px] ${
+                  <span className={`px-2 py-0.5 rounded font-medium text-[11px] ${
                     a.result === 'passed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
                     a.result === 'failed' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' :
                     'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -458,13 +467,13 @@ function CandidateProfileContent() {
           </div>
 
           {/* 2. Créneau */}
-          <div className={`p-4 rounded-xl border transition-all ${
+          <div className={`p-4 rounded-lg border transition-colors ${
             creneauPassed 
               ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60' 
               : 'bg-slate-50/70 dark:bg-surface-elevated border-border-subtle'
           }`}>
             <div className="flex justify-between items-start mb-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
+              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
                 Étape 2 : Manœuvres
               </span>
               {creneauPassed ? (
@@ -487,12 +496,12 @@ function CandidateProfileContent() {
                 <strong className="font-mono text-slate-900 dark:text-white font-medium">{creneauAttempts.length} / 15</strong>
               </div>
               {creneauAttempts.map(a => (
-                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-xl border border-border-subtle">
+                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-lg border border-border-subtle">
                   <div>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">Tentative #{a.attempt_number}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
+                    <span className="text-[11px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded font-medium text-[10px] ${
+                  <span className={`px-2 py-0.5 rounded font-medium text-[11px] ${
                     a.result === 'passed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
                     a.result === 'failed' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' :
                     'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -510,13 +519,13 @@ function CandidateProfileContent() {
           </div>
 
           {/* 3. Circulation */}
-          <div className={`p-4 rounded-xl border transition-all ${
+          <div className={`p-4 rounded-lg border transition-colors ${
             circulationPassed 
               ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60' 
               : 'bg-slate-50/70 dark:bg-surface-elevated border-border-subtle'
           }`}>
             <div className="flex justify-between items-start mb-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                 Étape 3 : Conduite
               </span>
               {circulationPassed ? (
@@ -539,12 +548,12 @@ function CandidateProfileContent() {
                 <strong className="font-mono text-slate-900 dark:text-white font-medium">{circulationAttempts.length} / 15</strong>
               </div>
               {circulationAttempts.map(a => (
-                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-xl border border-border-subtle">
+                <div key={a.id} className="flex justify-between items-center text-[11px] bg-white dark:bg-surface p-2 rounded-lg border border-border-subtle">
                   <div>
                     <span className="font-medium text-slate-800 dark:text-slate-200 block">Tentative #{a.attempt_number}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
+                    <span className="text-[11px] text-slate-400 font-mono">{a.exam_date || 'Date non fixée'}</span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded font-medium text-[10px] ${
+                  <span className={`px-2 py-0.5 rounded font-medium text-[11px] ${
                     a.result === 'passed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
                     a.result === 'failed' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300' :
                     'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -568,7 +577,7 @@ function CandidateProfileContent() {
       <section className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border-subtle pb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-medium">
               <CalendarDays className="w-4 h-4" />
             </div>
             <div>
@@ -580,14 +589,14 @@ function CandidateProfileContent() {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setIsAvailabilityModalOpen(true)}
-              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Modifier Disponibilités (Reflow 30h)</span>
             </button>
             <button
               onClick={() => setShowAddSessionForm(!showAddSessionForm)}
-              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 rounded-xl text-xs font-medium transition flex items-center gap-1 cursor-pointer border border-border-subtle"
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer border border-border-subtle"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Ajouter 1h manuelle</span>
@@ -602,56 +611,56 @@ function CandidateProfileContent() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <button
             onClick={() => setTrainingFilter('all')}
-            className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+            className={`p-3 rounded-lg border text-left transition cursor-pointer ${
               trainingFilter === 'all'
                 ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 shadow-xs'
                 : 'border-border-subtle bg-slate-50/50 dark:bg-surface-elevated/40'
             }`}
           >
-            <span className="text-[10px] text-slate-400 block uppercase tracking-wider font-medium">Toutes les séances</span>
+            <span className="text-[11px] text-slate-400 block font-medium">Toutes les séances</span>
             <strong className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{allSlots.length} heures</strong>
           </button>
 
           <button
             onClick={() => setTrainingFilter('code')}
-            className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+            className={`p-3 rounded-lg border text-left transition cursor-pointer ${
               trainingFilter === 'code'
                 ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 shadow-xs'
                 : 'border-border-subtle bg-slate-50/50 dark:bg-surface-elevated/40'
             }`}
           >
-            <span className="text-[10px] text-blue-600 dark:text-blue-400 block uppercase tracking-wider font-medium">1. Code Théorique</span>
+            <span className="text-[11px] text-blue-600 dark:text-blue-400 block font-medium">1. Code Théorique</span>
             <strong className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{codeSlots.length} / 10h</strong>
           </button>
 
           <button
             onClick={() => setTrainingFilter('creneau')}
-            className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+            className={`p-3 rounded-lg border text-left transition cursor-pointer ${
               trainingFilter === 'creneau'
                 ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/40 shadow-xs'
                 : 'border-border-subtle bg-slate-50/50 dark:bg-surface-elevated/40'
             }`}
           >
-            <span className="text-[10px] text-purple-600 dark:text-purple-400 block uppercase tracking-wider font-medium">2. Créneau & Piste</span>
+            <span className="text-[11px] text-purple-600 dark:text-purple-400 block font-medium">2. Créneau & Piste</span>
             <strong className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{creneauSlots.length} / 10h</strong>
           </button>
 
           <button
             onClick={() => setTrainingFilter('circulation')}
-            className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+            className={`p-3 rounded-lg border text-left transition cursor-pointer ${
               trainingFilter === 'circulation'
                 ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/40 shadow-xs'
                 : 'border-border-subtle bg-slate-50/50 dark:bg-surface-elevated/40'
             }`}
           >
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block uppercase tracking-wider font-medium">3. Circulation</span>
+            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block font-medium">3. Circulation</span>
             <strong className="text-sm font-semibold text-slate-900 dark:text-white font-mono">{circulationSlots.length} / 10h</strong>
           </button>
         </div>
 
         {/* Quick 1h lesson form */}
         {showAddSessionForm && (
-          <form onSubmit={handleAddSession} className="bg-slate-50 dark:bg-surface-elevated p-4 rounded-xl border border-border-subtle space-y-3 text-xs animate-in fade-in duration-150">
+          <form onSubmit={handleAddSession} className="bg-slate-50 dark:bg-surface-elevated p-4 rounded-lg border border-border-subtle space-y-3 text-xs animate-in fade-in duration-150">
             <h4 className="font-semibold text-slate-900 dark:text-white">Enregistrer une heure de cours manuelle :</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
@@ -715,7 +724,7 @@ function CandidateProfileContent() {
             displayedSlots.map((slot, idx) => (
               <div 
                 key={slot.id} 
-                className="p-3 bg-slate-50/70 dark:bg-surface-elevated/70 rounded-xl border border-border-subtle flex items-center justify-between text-xs hover:border-blue-400/40 transition"
+                className="p-3 bg-slate-50/70 dark:bg-surface-elevated/70 rounded-lg border border-border-subtle flex items-center justify-between text-xs hover:border-blue-400/40 transition"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-mono font-medium flex items-center justify-center text-xs">
@@ -730,12 +739,12 @@ function CandidateProfileContent() {
                         {slot.time_start} - {slot.time_end} (1h)
                       </span>
                       {slot.billing_type === 'free_makeup' && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold border border-emerald-200 dark:border-emerald-800">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800">
                           Offerte (École)
                         </span>
                       )}
                       {slot.billing_type === 'paid_extra' && (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[10px] font-semibold border border-rose-200 dark:border-rose-800">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[11px] font-semibold border border-rose-200 dark:border-rose-800">
                           Payante (+{slot.extra_fee || 0} DZD)
                         </span>
                       )}
@@ -751,28 +760,28 @@ function CandidateProfileContent() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => resolveScheduleSlot(candidate.id, slot.id, 'completed')}
-                        className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-semibold cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold cursor-pointer"
                         title="Marquer Effectuée"
                       >
                         ✓ Fait
                       </button>
                       <button
                         onClick={() => resolveScheduleSlot(candidate.id, slot.id, 'absent_student')}
-                        className="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-semibold cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold cursor-pointer"
                         title="Absent candidat : compté sur lui + 1h payante ajoutée"
                       >
                         Absent
                       </button>
                       <button
                         onClick={() => resolveScheduleSlot(candidate.id, slot.id, 'cancelled_school')}
-                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-border-subtle text-[10px] font-semibold cursor-pointer"
+                        className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-border-subtle text-[11px] font-semibold cursor-pointer"
                         title="Annulée par l'école : +1h gratuite offerte"
                       >
                         École
                       </button>
                     </div>
                   )}
-                  <span className={`px-2.5 py-0.5 rounded-full font-medium text-[10px] border ${
+                  <span className={`px-2.5 py-0.5 rounded-full font-medium text-[11px] border ${
                     slot.status === 'completed'
                       ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
                       : slot.status === 'absent'
@@ -786,7 +795,7 @@ function CandidateProfileContent() {
                   {slot.status !== 'scheduled' && (
                     <button
                       onClick={() => resolveScheduleSlot(candidate.id, slot.id, 'scheduled')}
-                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-border-subtle text-[10px] font-medium cursor-pointer"
+                      className="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-border-subtle text-[11px] font-medium cursor-pointer"
                       title="Remettre en Programmée"
                     >
                       ↺
@@ -803,7 +812,7 @@ function CandidateProfileContent() {
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-400 py-6 text-center italic bg-slate-50/50 dark:bg-surface-elevated/40 rounded-xl border border-border-subtle">
+            <p className="text-xs text-slate-400 py-6 text-center italic bg-slate-50/50 dark:bg-surface-elevated/40 rounded-lg border border-border-subtle">
               Aucune séance trouvée pour ce filtre.
             </p>
           )}
@@ -812,7 +821,7 @@ function CandidateProfileContent() {
             <div className="text-center pt-2">
               <button
                 onClick={() => setShowAllLessons(!showAllLessons)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-surface-elevated hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-medium transition cursor-pointer border border-border-subtle"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-surface-elevated hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-medium transition cursor-pointer border border-border-subtle"
               >
                 <span>{showAllLessons ? 'Réduire la liste' : `Voir l'ensemble des 30 heures (${filteredSlots.length} leçons)`}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllLessons ? 'rotate-180' : ''}`} />
@@ -826,7 +835,7 @@ function CandidateProfileContent() {
       <section className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border-subtle pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
@@ -836,7 +845,7 @@ function CandidateProfileContent() {
           </div>
           <button
             onClick={() => setIsPaymentModalOpen(true)}
-            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nouveau Versement</span>
@@ -845,30 +854,30 @@ function CandidateProfileContent() {
 
         {/* Financial 3-box summary */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
-          <div className="p-4 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle">
-            <span className="text-[10px] text-slate-400 font-sans block font-medium uppercase tracking-wider">Prix Total Forfait</span>
+          <div className="p-4 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle">
+            <span className="text-[11px] text-slate-400 font-sans block font-medium ">Prix Total Forfait</span>
             <strong className="text-base font-semibold text-slate-900 dark:text-white">{totalContractPrice.toLocaleString()} DZD</strong>
           </div>
-          <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
-            <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-sans block font-medium uppercase tracking-wider">Total Encaissé</span>
+          <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/40 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
+            <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-sans block font-medium ">Total Encaissé</span>
             <strong className="text-base font-semibold text-emerald-700 dark:text-emerald-300">+{totalPaid.toLocaleString()} DZD</strong>
           </div>
-          <div className="p-4 bg-amber-50/60 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/60">
-            <span className="text-[10px] text-amber-800 dark:text-amber-300 font-sans block font-medium uppercase tracking-wider">Reste à Payer</span>
+          <div className="p-4 bg-amber-50/60 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-800/60">
+            <span className="text-[11px] text-amber-800 dark:text-amber-300 font-sans block font-medium ">Reste à Payer</span>
             <strong className="text-base font-semibold text-amber-700 dark:text-amber-300">{balanceRemaining.toLocaleString()} DZD</strong>
           </div>
         </div>
 
         {/* List of payments */}
         <div className="space-y-2 pt-1">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider block">Historique des Quittances / Reçus :</span>
+          <span className="text-[11px] font-medium text-slate-500 block">Historique des Quittances / Reçus :</span>
           {(candidate.payments || []).length > 0 ? (
             candidate.payments.map(p => (
-              <div key={p.id} className="p-3.5 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle flex items-center justify-between text-xs">
+              <div key={p.id} className="p-3.5 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle flex items-center justify-between text-xs">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-medium text-slate-900 dark:text-white">{p.receipt_number || 'Reçu'}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium capitalize">
+                    <span className="text-[11px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium capitalize">
                       {p.method}
                     </span>
                   </div>
@@ -904,7 +913,7 @@ function CandidateProfileContent() {
               </div>
             ))
           ) : (
-            <p className="text-xs text-slate-400 py-4 text-center italic bg-slate-50/50 dark:bg-surface-elevated/40 rounded-xl border border-border-subtle">
+            <p className="text-xs text-slate-400 py-4 text-center italic bg-slate-50/50 dark:bg-surface-elevated/40 rounded-lg border border-border-subtle">
               Aucun versement enregistré pour le moment.
             </p>
           )}
@@ -915,7 +924,7 @@ function CandidateProfileContent() {
       <section className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-border-subtle pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 flex items-center justify-center font-medium">
               <Printer className="w-4 h-4" />
             </div>
             <div>
@@ -934,7 +943,7 @@ function CandidateProfileContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div 
             onClick={() => setIsPrintModalOpen(true)}
-            className="p-4 rounded-xl border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-blue-500 cursor-pointer transition flex items-center justify-between group"
+            className="p-4 rounded-lg border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-blue-500 cursor-pointer transition flex items-center justify-between group"
           >
             <div>
               <strong className="text-slate-900 dark:text-white block group-hover:text-blue-600 font-medium text-xs mb-0.5">
@@ -947,7 +956,7 @@ function CandidateProfileContent() {
 
           <div 
             onClick={() => setIsPrintModalOpen(true)}
-            className="p-4 rounded-xl border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-emerald-500 cursor-pointer transition flex items-center justify-between group"
+            className="p-4 rounded-lg border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-emerald-500 cursor-pointer transition flex items-center justify-between group"
           >
             <div>
               <strong className="text-slate-900 dark:text-white block group-hover:text-emerald-600 font-medium text-xs mb-0.5">
@@ -960,7 +969,7 @@ function CandidateProfileContent() {
 
           <div 
             onClick={() => setIsPrintModalOpen(true)}
-            className="p-4 rounded-xl border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-amber-500 cursor-pointer transition flex items-center justify-between group"
+            className="p-4 rounded-lg border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-amber-500 cursor-pointer transition flex items-center justify-between group"
           >
             <div>
               <strong className="text-slate-900 dark:text-white block group-hover:text-amber-600 font-medium text-xs mb-0.5">
@@ -973,7 +982,7 @@ function CandidateProfileContent() {
 
           <div 
             onClick={() => setIsPrintModalOpen(true)}
-            className="p-4 rounded-xl border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-purple-500 cursor-pointer transition flex items-center justify-between group"
+            className="p-4 rounded-lg border border-border-subtle bg-slate-50/60 dark:bg-surface-elevated hover:border-purple-500 cursor-pointer transition flex items-center justify-between group"
           >
             <div>
               <strong className="text-slate-900 dark:text-white block group-hover:text-purple-600 font-medium text-xs mb-0.5">

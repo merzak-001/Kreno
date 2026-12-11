@@ -166,7 +166,7 @@ export default function PipelinePage() {
             setEditingSession(null);
             setIsNewSessionOpen(true);
           }}
-          className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-medium transition shadow-xs shadow-blue-600/20 cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Nouvelle Session d&apos;Examen</span>
@@ -183,7 +183,7 @@ export default function PipelinePage() {
             return (
               <div 
                 key={dateKey} 
-                className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden transition-all"
+                className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden transition-colors"
               >
                 {/* Session Header Card */}
                 <div 
@@ -191,7 +191,7 @@ export default function PipelinePage() {
                   className="p-5 flex items-center justify-between flex-wrap gap-4 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-surface-elevated/50 transition border-b border-border-subtle"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 flex items-center justify-center font-mono font-semibold text-sm shrink-0 border border-blue-200/50 dark:border-blue-900/50">
+                    <div className="w-12 h-12 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 flex items-center justify-center font-mono font-semibold text-sm shrink-0 border border-blue-200/50 dark:border-blue-900/50">
                       {session.totalCandidates}
                     </div>
                     <div>
@@ -199,7 +199,7 @@ export default function PipelinePage() {
                         <span className="font-semibold text-sm text-slate-900 dark:text-white font-mono">
                           {session.date}
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${
                           session.isPast 
                             ? 'bg-slate-100 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle' 
                             : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
@@ -235,7 +235,7 @@ export default function PipelinePage() {
 
                     <button
                       onClick={() => handlePrintSession(session)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-medium transition cursor-pointer shadow-xs"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition cursor-pointer shadow-xs"
                       title="Imprimer le bordereau officiel A4"
                     >
                       <Printer className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ export default function PipelinePage() {
                 {isExpanded && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[10px] uppercase font-semibold tracking-wider">
+                      <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold ">
                         <tr>
                           <th className="py-2.5 px-4">Candidat</th>
                           <th className="py-2.5 px-4">Épreuve</th>
@@ -272,7 +272,7 @@ export default function PipelinePage() {
                             {/* Candidate info */}
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-2.5">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
+                                <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
                                   Cat. {student.requested_category}
                                 </span>
                                 <div>
@@ -305,7 +305,7 @@ export default function PipelinePage() {
                             <td className="py-3 px-4">
                               <button
                                 onClick={() => toggleExamFeePayment(student.id, exam.id, !exam.fee_paid)}
-                                className={`px-2.5 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer border ${
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer border ${
                                   exam.fee_paid
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                                     : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
@@ -320,7 +320,7 @@ export default function PipelinePage() {
                               <div className="flex items-center gap-1.5">
                                 <button
                                   onClick={() => updateExamResultById(student.id, exam.id, 'passed')}
-                                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer border ${
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer border ${
                                     exam.result === 'passed'
                                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                                       : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
@@ -331,7 +331,7 @@ export default function PipelinePage() {
 
                                 <button
                                   onClick={() => updateExamResultById(student.id, exam.id, 'failed')}
-                                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer border ${
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer border ${
                                     exam.result === 'failed'
                                       ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
                                       : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-rose-50 dark:hover:bg-rose-950/30'

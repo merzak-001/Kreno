@@ -1541,7 +1541,7 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
 
     // Separate conflict tracking per (date, time_start, instructor_name):
     // - A mentor at a given hour is locked to ONE vehicle/category & activity for practical lessons (creneau/circulation),
-    //   so they CANNOT teach 2 Cat.B + 1 Cat.C at the same hour, nor mix creneau & circulation.
+    // so they CANNOT teach 2 Cat.B + 1 Cat.C at the same hour, nor mix creneau & circulation.
     // - For Code, a mentor can teach a classroom group across categories up to the code limit.
     const slotMentorEntriesMap = new Map<string, Array<{ type: SessionDiscipline; category: LicenseCategory }>>();
     const mentorDayHoursMap = new Map<string, Set<string>>();
@@ -1791,17 +1791,26 @@ export function KrenoProvider({ children }: { children: React.ReactNode }) {
 
   const updateStudent = (id: string, updated: Partial<Student>) => {
     let studentName = 'Candidat';
+    let savedStudent: Student | null = null;
     setStudents(prev => {
       const updatedList = prev.map(s => {
         if (s.id === id) {
-          studentName = `${s.first_name} ${s.last_name}`;
-          return { ...s, ...updated };
+          const merged: Student = { ...s, ...updated };
+          studentName = `${merged.first_name} ${merged.last_name}`;
+          savedStudent = merged;
+          return merged;
         }
         return s;
       });
       localStorage.setItem('kreno_students', JSON.stringify(updatedList));
       return updatedList;
     });
+
+    if (savedStudent) {
+      dbUpsertStudentFull(school.id, savedStudent).catch(() => {
+        // Offline fallback: periodic auto-sync will retry when back online
+      });
+    }
 
     logAction(
       'update',

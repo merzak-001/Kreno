@@ -1,8 +1,12 @@
 package dz.kreno.scanner
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.nfc.Tag
 import android.nfc.tech.IsoDep
+import android.util.Base64
 import android.util.Log
+import com.gemalto.jp2.JP2Decoder
 import net.sf.scuba.smartcards.CardService
 import net.sf.scuba.smartcards.CommandAPDU
 import net.sf.scuba.smartcards.ResponseAPDU
@@ -11,7 +15,9 @@ import org.jmrtd.PACEKeySpec
 import org.jmrtd.PassportService
 import org.jmrtd.lds.CardAccessFile
 import org.jmrtd.lds.PACEInfo
+import org.jmrtd.lds.icao.DG11File
 import org.jmrtd.lds.icao.DG1File
+import org.jmrtd.lds.icao.DG2File
 import org.jmrtd.protocol.SecureMessagingWrapper
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -23,79 +29,229 @@ object NfcReaderHelper {
     private val win1256: Charset = Charset.forName("Windows-1256")
     private val iso88596: Charset = Charset.forName("ISO-8859-6")
 
+    private val arabicCharRegex = Regex("[\\u0600-\\u06FF]")
+
     /**
-     * Decodes DG11 text bytes:
-     * 1. Strict UTF-8 (standard ICAO 9303)
-     * 2. ISO-8859-6 (official ISO Arabic smartcard charset used by Algerian CNIBE)
-     * 3. Windows-1256 fallback only if CP1256-exclusive bytes (0x80..0x9F) are present.
+     * Decodes DG11 / ISO-18013 text bytes without ever producing U+FFFD replacement glyphs:
+     * 1. UTF-16BE / UTF-16LE (BOM or Arabic 0x06 high-byte pairs)
+     * 2. Strict UTF-8 (standard ICAO 9303)
+     * 3. Windows-1256 vs ISO-8859-6 smart selection based on valid Arabic byte ranges & zero U+FFFD.
      */
     private fun decodeSmartArabic(bytes: ByteArray): String {
         if (bytes.isEmpty()) return ""
-        return try {
+
+        // 1. UTF-16 BOM check
+        if (bytes.size >= 2) {
+            val b0 = bytes[0].toInt() and 0xFF
+            val b1 = bytes[1].toInt() and 0xFF
+            if (b0 == 0xFE && b1 == 0xFF) {
+                return sanitizeDecoded(String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE))
+            }
+            if (b0 == 0xFF && b1 == 0xFE) {
+                return sanitizeDecoded(String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE))
+            }
+            // Heuristic: UTF-16BE without BOM (even length with 0x06 Arabic high bytes)
+            if (bytes.size % 2 == 0) {
+                var utf16BeArabicPairs = 0
+                var i = 0
+                while (i + 1 < bytes.size) {
+                    val hi = bytes[i].toInt() and 0xFF
+                    if (hi == 0x06) utf16BeArabicPairs++
+                    i += 2
+                }
+                if (utf16BeArabicPairs >= 2) {
+                    return sanitizeDecoded(String(bytes, Charsets.UTF_16BE))
+                }
+            }
+        }
+
+        // 2. Strict UTF-8 (rejects invalid sequences instead of inserting U+FFFD)
+        val utf8 = runCatching {
             val decoder = Charsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
-            decoder.decode(ByteBuffer.wrap(bytes)).toString().trim()
-        } catch (_: Exception) {
-            val hasCp1256OnlyBytes = bytes.any { b ->
-                val u = b.toInt() and 0xFF
-                u in 0x80..0x9F || u in 0xDB..0xDF
-            }
-            val cs = if (hasCp1256OnlyBytes) win1256 else iso88596
-            String(bytes, cs).trim()
+            decoder.decode(ByteBuffer.wrap(bytes)).toString()
+        }.getOrNull()
+        if (utf8 != null && !utf8.contains('\uFFFD')) {
+            return sanitizeDecoded(utf8)
         }
+
+        // 3. Single-byte Arabic smartcard encodings: ISO-8859-6 vs Windows-1256 (CP1256)
+        // In ISO-8859-6, 0x80..0x9F, 0xDB..0xDF, 0xF3..0xFF are unassigned (produce U+FFFD),
+        // and 0xEB..0xF2 are harakat diacritics (whereas in CP1256 0xDD..0xDF & 0xEC..0xED are common letters ف ق ك ى ي).
+        val isoDecoded = String(bytes, iso88596)
+        val winDecoded = String(bytes, win1256)
+        val hasCp1256Indicators = bytes.any { b ->
+            val u = b.toInt() and 0xFF
+            u in 0x80..0x9F || u in 0xDB..0xDF || u in 0xEB..0xFF
+        }
+        val chosen = if (isoDecoded.contains('\uFFFD') || hasCp1256Indicators) winDecoded else isoDecoded
+        return sanitizeDecoded(chosen)
+    }
+
+    private fun sanitizeDecoded(raw: String): String {
+        return raw
+            .replace("\uFFFD", "")
+            .replace(Regex("[\\u0000-\\u001F]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
     }
 
     /**
-     * Minimal BER-TLV parser for ICAO 9303 DG11 (tag 0x6B):
-     * - 0x5F0E: Full name of holder
-     * - 0x5F10: Personal number (18-digit NIN)
-     * - 0x5F11: Place of birth
-     * - 0x5F42: Permanent address
+     * Recursively collects all primitive BER-TLV tag -> byte values inside constructed containers
+     * (handles 0x6B, 0x75, 0x61, 0x62, 0x7F61, 0xA0, etc.).
      */
-    private fun parseDg11RawTlv(data: ByteArray): Map<Int, MutableList<ByteArray>> {
+    private fun extractImageDataUrlFromRaw(rawBytes: ByteArray, trace: MutableList<String>): String {
+        if (rawBytes.isEmpty()) {
+            trace.add("IMG=EMPTY")
+            return ""
+        }
+        // 1. Try JMRTD DG2File (standard ICAO 9303 face container)
+        val dg2ImgBytes = runCatching {
+            val dg2 = DG2File(ByteArrayInputStream(rawBytes))
+            val faceInfo = dg2.faceInfos.firstOrNull()?.faceImageInfos?.firstOrNull()
+            faceInfo?.imageInputStream?.let { readAllBytes(it) }
+        }.onFailure { e ->
+            trace.add("DG2FileErr=${e.javaClass.simpleName}")
+        }.getOrNull()
+
+        val candidateBytes = if (dg2ImgBytes != null && dg2ImgBytes.isNotEmpty()) {
+            trace.add("DG2Img=${dg2ImgBytes.size}B")
+            dg2ImgBytes
+        } else {
+            val sliced = findImageSlice(rawBytes)
+            trace.add("Slice=${sliced?.size ?: 0}B")
+            sliced ?: rawBytes
+        }
+
+        val hdrHex = candidateBytes.take(8).joinToString("") { "%02X".format(it) }
+        trace.add("Hdr=$hdrHex")
+
+        var bitmap: Bitmap? = BitmapFactory.decodeByteArray(candidateBytes, 0, candidateBytes.size)
+        if (bitmap == null) {
+            bitmap = runCatching { JP2Decoder(candidateBytes).decode() }
+                .onFailure { e -> trace.add("JP2Err=${e.javaClass.simpleName}:${e.message?.take(25)}") }
+                .getOrNull()
+        }
+        if (bitmap == null) {
+            trace.add("Bmp=NULL")
+            return ""
+        }
+
+        val maxSide = 260
+        val ratio = minOf(maxSide.toFloat() / bitmap.width, maxSide.toFloat() / bitmap.height, 1f)
+        val scaled = if (ratio < 1f) {
+            Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * ratio).toInt().coerceAtLeast(1),
+                (bitmap.height * ratio).toInt().coerceAtLeast(1),
+                true,
+            )
+        } else {
+            bitmap
+        }
+
+        val out = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
+        val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        return "data:image/jpeg;base64,$b64"
+    }
+
+    private fun findImageSlice(data: ByteArray): ByteArray? {
+        for (i in 0 until data.size - 6) {
+            // JPEG: FF D8 FF
+            if ((data[i].toInt() and 0xFF) == 0xFF &&
+                (data[i + 1].toInt() and 0xFF) == 0xD8 &&
+                (data[i + 2].toInt() and 0xFF) == 0xFF
+            ) {
+                return data.copyOfRange(i, data.size)
+            }
+            // JP2 box: 00 00 00 0C 6A 50
+            if (data[i] == 0.toByte() && data[i + 1] == 0.toByte() && data[i + 2] == 0.toByte() &&
+                data[i + 3] == 0x0C.toByte() && data[i + 4] == 0x6A.toByte() && data[i + 5] == 0x50.toByte()
+            ) {
+                return data.copyOfRange(i, data.size)
+            }
+            // J2K codestream: FF 4F FF 51
+            if ((data[i].toInt() and 0xFF) == 0xFF &&
+                (data[i + 1].toInt() and 0xFF) == 0x4F &&
+                (data[i + 2].toInt() and 0xFF) == 0xFF &&
+                (data[i + 3].toInt() and 0xFF) == 0x51
+            ) {
+                return data.copyOfRange(i, data.size)
+            }
+        }
+        return null
+    }
+
+    private fun collectNestedTlv(data: ByteArray, depth: Int = 0): Map<Int, MutableList<ByteArray>> {
         val result = mutableMapOf<Int, MutableList<ByteArray>>()
+        if (depth > 4 || data.isEmpty()) return result
         var i = 0
 
         fun readLength(): Int {
-            if (i >= data.size) return 0
+            if (i >= data.size) return -1
             val first = data[i++].toInt() and 0xFF
+            if (first == 0x80) return -1
             if (first < 0x80) return first
             val numBytes = first and 0x7F
+            if (numBytes > 3 || i + numBytes > data.size) return -1
             var len = 0
             repeat(numBytes) {
-                if (i < data.size) {
-                    len = (len shl 8) or (data[i++].toInt() and 0xFF)
-                }
+                len = (len shl 8) or (data[i++].toInt() and 0xFF)
             }
             return len
         }
 
-        fun readTag(): Int {
-            if (i >= data.size) return 0
-            var tag = data[i++].toInt() and 0xFF
-            if ((tag and 0x1F) == 0x1F && i < data.size) {
-                tag = (tag shl 8) or (data[i++].toInt() and 0xFF)
+        fun readTag(): Pair<Int, Boolean> {
+            if (i >= data.size) return 0 to false
+            val firstByte = data[i++].toInt() and 0xFF
+            if (firstByte == 0x00 || firstByte == 0xFF) return 0 to false
+            val isConstructed = (firstByte and 0x20) != 0
+            var tag = firstByte
+            if ((firstByte and 0x1F) == 0x1F) {
+                while (i < data.size) {
+                    val next = data[i++].toInt() and 0xFF
+                    tag = (tag shl 8) or next
+                    if ((next and 0x80) == 0) break
+                }
             }
-            return tag
-        }
-
-        // Unwrap outer 0x6B container if present
-        if (i < data.size && (data[i].toInt() and 0xFF) == 0x6B) {
-            readTag()
-            readLength()
+            return tag to isConstructed
         }
 
         while (i < data.size) {
-            val tag = readTag()
-            if (tag == 0) break
+            val (tag, isConstructed) = readTag()
+            if (tag == 0) continue
             val len = readLength()
             if (len < 0 || i + len > data.size) break
             val value = data.copyOfRange(i, i + len)
             i += len
-            result.getOrPut(tag) { mutableListOf() }.add(value)
+            if (isConstructed) {
+                val nested = collectNestedTlv(value, depth + 1)
+                nested.forEach { (k, list) ->
+                    result.getOrPut(k) { mutableListOf() }.addAll(list)
+                }
+            } else {
+                result.getOrPut(tag) { mutableListOf() }.add(value)
+            }
         }
         return result
+    }
+
+    private val nin18Regex = Regex("[12]\\d{17}")
+
+    private fun extract18DigitNin(tlv: Map<Int, MutableList<ByteArray>>): String {
+        for (tag in listOf(0x5F10, 0x5F03, 0x82, 0x83, 0x86)) {
+            tlv[tag]?.forEach { bytes ->
+                val text = decodeSmartArabic(bytes).replace("<", "").trim()
+                nin18Regex.find(text)?.let { return it.value }
+            }
+        }
+        tlv.values.flatten().forEach { bytes ->
+            val text = decodeSmartArabic(bytes).replace("<", "").trim()
+            nin18Regex.find(text)?.let { return it.value }
+        }
+        return ""
     }
 
     private fun readAllBytes(stream: java.io.InputStream): ByteArray {
@@ -111,6 +267,7 @@ object NfcReaderHelper {
 
     private fun cleanSeparators(raw: String): String {
         return raw.replace("<", ", ")
+            .replace(";", ", ")
             .replace(Regex(",\\s*,+"), ", ")
             .trim(' ', ',')
     }
@@ -299,7 +456,7 @@ object NfcReaderHelper {
             out.write(hdr)
             var offset = hdr.size
             while (offset < totalLen) {
-                val chunk = minOf(200, totalLen - offset)
+                val chunk = minOf(120, totalLen - offset)
                 val p1 = (offset shr 8) and 0x7F
                 val p2 = offset and 0xFF
                 val r = transmitWrapped(
@@ -346,7 +503,7 @@ object NfcReaderHelper {
         return try {
             val isoDep = IsoDep.get(tag)
                 ?: return Result.failure(Exception("Carte non compatible IsoDep / NFC"))
-            isoDep.timeout = 8000
+            isoDep.timeout = 12000
 
             val cardService = CardService.getInstance(isoDep)
             cardService.open()
@@ -384,25 +541,28 @@ object NfcReaderHelper {
 
             val bacKey = BACKey(mrzKey.documentNumber, mrzKey.birthDateYYMMDD, mrzKey.expiryDateYYMMDD)
 
-            // Try PACE first if EF.CardAccess (0x011C) is present; otherwise use BAC
+            // Try PACE first on ICAO cards if EF.CardAccess (0x011C) is present; skip on ISO 18013-2 driving licenses (use BAC directly)
             var paceSucceeded = false
-            val paceErr = runCatching {
-                @Suppress("DEPRECATION")
-                val cardAccessStream = passportService.getInputStream(PassportService.EF_CARD_ACCESS)
-                val cardAccess = CardAccessFile(cardAccessStream)
-                val paceInfo = cardAccess.securityInfos.filterIsInstance<PACEInfo>().firstOrNull()
-                if (paceInfo != null) {
-                    val paceKey = PACEKeySpec.createMRZKey(bacKey)
-                    passportService.doPACE(
-                        paceKey,
-                        paceInfo.objectIdentifier,
-                        PACEInfo.toParameterSpec(paceInfo.parameterId),
-                        null,
-                    )
-                    paceSucceeded = true
-                }
-            }.exceptionOrNull()
-            trace.add("PACE=${if (paceSucceeded) "OK" else (paceErr?.javaClass?.simpleName ?: "NO_INFO")}")
+            var paceErr: Throwable? = null
+            if (selectedApplet == "ICAO") {
+                paceErr = runCatching {
+                    @Suppress("DEPRECATION")
+                    val cardAccessStream = passportService.getInputStream(PassportService.EF_CARD_ACCESS)
+                    val cardAccess = CardAccessFile(cardAccessStream)
+                    val paceInfo = cardAccess.securityInfos.filterIsInstance<PACEInfo>().firstOrNull()
+                    if (paceInfo != null) {
+                        val paceKey = PACEKeySpec.createMRZKey(bacKey)
+                        passportService.doPACE(
+                            paceKey,
+                            paceInfo.objectIdentifier,
+                            PACEInfo.toParameterSpec(paceInfo.parameterId),
+                            null,
+                        )
+                        paceSucceeded = true
+                    }
+                }.exceptionOrNull()
+            }
+            trace.add("PACE=${if (selectedApplet != "ICAO") "SKIP" else if (paceSucceeded) "OK" else (paceErr?.javaClass?.simpleName ?: "NO_INFO")}")
 
             if (!paceSucceeded) {
                 val bacRes = runCatching { passportService.doBAC(bacKey) }
@@ -425,9 +585,9 @@ object NfcReaderHelper {
             // Using readEfSecure() with passportService.wrapper ensures Secure Messaging is applied.
             val useDirectSecure = selectedApplet != "ICAO"
             val dg1Fids = if (useDirectSecure) {
-                listOf(0x0001.toShort() to "0001", PassportService.EF_DG1 to "0101")
+                listOf(0x0001.toShort() to "0001")
             } else {
-                listOf(PassportService.EF_DG1 to "0101", 0x0001.toShort() to "0001")
+                listOf(PassportService.EF_DG1 to "0101")
             }
             var rawDg1: ByteArray? = null
             var dg1Source = ""
@@ -458,7 +618,7 @@ object NfcReaderHelper {
 
             var firstName = mrzKey.firstName
             var lastName = mrzKey.lastName
-            var nin = mrzKey.optionalNin.ifEmpty { mrzKey.documentNumber }
+            var nin = if (mrzKey.optionalNin.length >= 14) mrzKey.optionalNin else ""
             var birthDate = MrzHelper.yyMmDdToIso(mrzKey.birthDateYYMMDD, isBirthDate = true)
             var gender = mrzKey.gender.ifEmpty { "Homme" }
             var licenseNumber = mrzKey.documentNumber
@@ -495,6 +655,9 @@ object NfcReaderHelper {
                         subTlv[0x5F0A]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { issuingAuthority = it }
                         subTlv[0x5F0E]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { licenseNumber = it }
                     }
+                    // Check for 18-digit NIN anywhere inside DG1 nested TLVs
+                    val dg1Nin = extract18DigitNin(dg1Fields)
+                    if (dg1Nin.isNotBlank()) nin = dg1Nin
                 }
 
                 // 2. Categories of vehicles (0x7F63 -> repeating 0x87 semicolon-separated blocks)
@@ -549,8 +712,13 @@ object NfcReaderHelper {
                 val mrz = dg1.mrzInfo
                 firstName = mrz.secondaryIdentifier?.replace("<", " ")?.trim().orEmpty().ifEmpty { firstName }
                 lastName = mrz.primaryIdentifier?.replace("<", " ")?.trim().orEmpty().ifEmpty { lastName }
-                nin = mrz.personalNumber?.replace("<", "")?.trim()?.ifEmpty { null }
-                    ?: mrz.documentNumber?.replace("<", "")?.trim().orEmpty().ifEmpty { nin }
+                val mrzPersonal = mrz.personalNumber?.replace("<", "")?.trim().orEmpty()
+                val mrzNin18 = nin18Regex.find(mrzPersonal)?.value
+                if (mrzNin18 != null) {
+                    nin = mrzNin18
+                } else if (mrzPersonal.length >= 14 && nin.isBlank()) {
+                    nin = mrzPersonal
+                }
                 val rawBirth = mrz.dateOfBirth.orEmpty()
                 if (rawBirth.length == 6) {
                     birthDate = MrzHelper.yyMmDdToIso(rawBirth, isBirthDate = true)
@@ -566,55 +734,138 @@ object NfcReaderHelper {
             }
 
             // Read optional holder info:
-            // - ISO 18013-2 EF.DG2 (0x0002, tag 0x6B): gender (0x80), birthPlace (0x84), address (0x85)
-            // - ICAO/ISO EF.DG11 (0x010B / 0x000B, tag 0x6B): NIN (0x5F10), birthPlace (0x5F11), address (0x5F42)
+            // - ISO 18013-2 EF.DG2 (0x0002) & EF.DG3 (0x0003): gender (0x80), birthPlace (0x84 / 0x5F11), address (0x85 / 0x5F42), NIN (0x5F10 / 0x5F03 / 0x82 / 0x83)
+            // - ICAO/ISO EF.DG11 (0x010B / 0x000B): NIN (0x5F10), birthPlace (0x5F11), address (0x5F42)
             var birthPlace = ""
             var address = ""
-            if (useDirectSecure) {
+            var firstNameAr = ""
+            var lastNameAr = ""
+            val probeFids = if (useDirectSecure) {
+                listOf(0x0002.toShort(), 0x000B.toShort())
+            } else {
+                listOf(PassportService.EF_DG11)
+            }
+
+            for (fid in probeFids) {
                 runCatching {
-                    val rawDg2 = tryReadEf(passportService, cardService, true, 0x0002.toShort())
-                        .getOrNull()?.takeIf { it.isNotEmpty() } ?: return@runCatching
-                    val tlv2 = parseDg11RawTlv(rawDg2)
-                    tlv2[0x80]?.firstOrNull()?.firstOrNull()?.toInt()?.let { g ->
-                        if (g == 1) gender = "Homme" else if (g == 2) gender = "Femme"
+                    val fidHex = "%04X".format(fid.toInt() and 0xFFFF)
+                    val efRes = tryReadEf(passportService, cardService, useDirectSecure, fid)
+                    val raw = efRes.getOrNull()?.takeIf { it.isNotEmpty() }
+                    if (raw == null) {
+                        trace.add("EF($fidHex)=ERR(${efRes.exceptionOrNull()?.message?.take(30)})")
+                        return@runCatching
                     }
-                    tlv2[0x84]?.firstOrNull()?.let { cleanSeparators(decodeSmartArabic(it)) }
-                        ?.takeIf { it.isNotBlank() }?.let { birthPlace = it }
-                    tlv2[0x85]?.firstOrNull()?.let { cleanSeparators(decodeSmartArabic(it)) }
-                        ?.takeIf { it.isNotBlank() }?.let { address = it }
+                    val tlv = collectNestedTlv(raw)
+                    val tagList = tlv.keys.joinToString(",") { "%X".format(it) }
+                    trace.add("EF($fidHex)=OK(${raw.size}B tags=$tagList)")
+
+                    // 1. Parse raw TLV with smart Arabic decoding FIRST (before JMRTD DG11File, which forces UTF-8 and produces U+FFFD on ISO-8859-6/CP1256)
+                    val foundNin = extract18DigitNin(tlv)
+                    if (foundNin.length == 18) {
+                        nin = foundNin
+                    } else if (nin.isBlank()) {
+                        val fallbackNin = tlv[0x5F10]?.firstOrNull()?.let { decodeSmartArabic(it) }
+                            ?.replace("<", "")?.trim().orEmpty()
+                        if (fallbackNin.length >= 14) nin = fallbackNin
+                    }
+
+                    // Extract Arabic full name from DG11 0x5F0E / 0x5F0F if present
+                    if (firstNameAr.isBlank() && lastNameAr.isBlank()) {
+                        for (nameTag in listOf(0x5F0E, 0x5F0F)) {
+                            val decoded = tlv[nameTag]?.firstOrNull()?.let { decodeSmartArabic(it) }.orEmpty()
+                            if (arabicCharRegex.containsMatchIn(decoded)) {
+                                if (decoded.contains("<<")) {
+                                    val parts = decoded.split("<<", limit = 2)
+                                    lastNameAr = parts[0].replace("<", " ").trim()
+                                    firstNameAr = parts.getOrElse(1) { "" }.replace("<", " ").trim()
+                                } else {
+                                    val tokens = decoded.replace("<", " ").trim().split(Regex("\\s+"))
+                                    if (tokens.size >= 2) {
+                                        lastNameAr = tokens.first()
+                                        firstNameAr = tokens.drop(1).joinToString(" ")
+                                    } else {
+                                        lastNameAr = decoded.replace("<", " ").trim()
+                                    }
+                                }
+                                break
+                            }
+                        }
+                    }
+
+                    tlv[0x80]?.firstOrNull()?.let { gBytes ->
+                        val gInt = gBytes.firstOrNull()?.toInt()
+                        val gStr = decodeSmartArabic(gBytes).uppercase()
+                        when {
+                            gInt == 1 || gStr == "M" || gStr == "1" -> gender = "Homme"
+                            gInt == 2 || gStr == "F" || gStr == "2" -> gender = "Femme"
+                        }
+                    }
+
+                    if (birthPlace.isBlank()) {
+                        for (bpTag in listOf(0x84, 0x5F11, 0x5F07, 0x5F08)) {
+                            val candidateBp = tlv[bpTag]
+                                ?.map { cleanSeparators(decodeSmartArabic(it)) }
+                                ?.filter { it.isNotBlank() }
+                                ?.joinToString(", ")
+                                .orEmpty()
+                            if (candidateBp.isNotBlank()) {
+                                birthPlace = candidateBp
+                                break
+                            }
+                        }
+                    }
+
+                    if (address.isBlank()) {
+                        for (addrTag in listOf(0x85, 0x5F42, 0x5F09)) {
+                            val candidateAddr = tlv[addrTag]
+                                ?.map { cleanSeparators(decodeSmartArabic(it)) }
+                                ?.filter { it.isNotBlank() }
+                                ?.joinToString(", ")
+                                .orEmpty()
+                            if (candidateAddr.isNotBlank()) {
+                                address = candidateAddr
+                                break
+                            }
+                        }
+                    }
+
+                    // 2. Fallback to standard JMRTD DG11File ONLY for fields still blank and without U+FFFD
+                    runCatching {
+                        val dg11 = DG11File(ByteArrayInputStream(raw))
+                        val jNin = dg11.personalNumber?.replace("<", "")?.trim().orEmpty()
+                        if (nin.length != 18 && jNin.length == 18) nin = jNin
+                        if (birthPlace.isBlank()) {
+                            val jBp = dg11.placeOfBirth?.filter { it.isNotBlank() && !it.contains('\uFFFD') }?.joinToString(", ").orEmpty()
+                            if (jBp.isNotBlank()) birthPlace = cleanSeparators(jBp)
+                        }
+                        if (address.isBlank()) {
+                            val jAddr = dg11.permanentAddress?.filter { it.isNotBlank() && !it.contains('\uFFFD') }?.joinToString(", ").orEmpty()
+                            if (jAddr.isNotBlank()) address = cleanSeparators(jAddr)
+                        }
+                    }
                 }
             }
-            runCatching {
-                val dg11Fids = if (dg1Source == "0001") {
-                    listOf(0x000B.toShort(), PassportService.EF_DG11)
-                } else {
-                    listOf(PassportService.EF_DG11, 0x000B.toShort())
-                }
-                val rawDg11 = dg11Fids.firstNotNullOfOrNull { fid ->
-                    tryReadEf(passportService, cardService, useDirectSecure, fid).getOrNull()?.takeIf { it.isNotEmpty() }
-                } ?: return@runCatching
-                val tlv = parseDg11RawTlv(rawDg11)
 
-                val dg11Nin = tlv[0x5F10]?.firstOrNull()?.let { decodeSmartArabic(it) }
-                    ?.replace("<", "")?.trim().orEmpty()
-                if (dg11Nin.length > nin.length) {
-                    nin = dg11Nin
+            // Read biometric face photo (ICAO EF.DG2 0x0102 or ISO 18013-2 EF.DG6 0x0006)
+            var photoBase64 = ""
+            val photoFids = if (useDirectSecure) {
+                listOf(0x0006.toShort())
+            } else {
+                listOf(PassportService.EF_DG2)
+            }
+            for (pfid in photoFids) {
+                val pfidHex = "%04X".format(pfid.toInt() and 0xFFFF)
+                val photoRes = tryReadEf(passportService, cardService, useDirectSecure, pfid)
+                val rawPhoto = photoRes.getOrNull()?.takeIf { it.isNotEmpty() }
+                if (rawPhoto == null) {
+                    trace.add("Photo($pfidHex)=ERR(${photoRes.exceptionOrNull()?.message?.take(30)})")
+                    continue
                 }
-
-                if (birthPlace.isBlank()) {
-                    birthPlace = tlv[0x5F11]
-                        ?.map { cleanSeparators(decodeSmartArabic(it)) }
-                        ?.filter { it.isNotBlank() }
-                        ?.joinToString(", ")
-                        .orEmpty()
-                }
-
-                if (address.isBlank()) {
-                    address = tlv[0x5F42]
-                        ?.map { cleanSeparators(decodeSmartArabic(it)) }
-                        ?.filter { it.isNotBlank() }
-                        ?.joinToString(", ")
-                        .orEmpty()
+                trace.add("Photo($pfidHex)=${rawPhoto.size}B")
+                val encoded = runCatching { extractImageDataUrlFromRaw(rawPhoto, trace) }.getOrDefault("")
+                if (encoded.isNotBlank()) {
+                    photoBase64 = encoded
+                    break
                 }
             }
 
@@ -632,9 +883,9 @@ object NfcReaderHelper {
                 )
             }
 
-            Log.d(
+            Log.w(
                 "KrenoNfc",
-                "Parsed ($selectedApplet): name=$firstName $lastName dob=$birthDate nin=$nin auth=$issuingAuthority cats=${heldLicenses.map { "${it.category}:${it.obtainedDate}" }}"
+                "Parsed ($selectedApplet): name=$firstName $lastName dob=$birthDate nin=$nin bp=$birthPlace photo=${photoBase64.length} | ${trace.joinToString(" | ")}"
             )
 
             runCatching { passportService.close() }
@@ -645,12 +896,15 @@ object NfcReaderHelper {
                     nin = nin,
                     firstName = firstName,
                     lastName = lastName,
+                    firstNameAr = firstNameAr,
+                    lastNameAr = lastNameAr,
                     birthDate = birthDate,
                     gender = gender,
                     birthPlace = birthPlace,
                     address = address,
                     cardType = expectedCardType,
                     heldLicenses = heldLicenses,
+                    photoBase64 = photoBase64,
                 )
             )
         } catch (e: Exception) {

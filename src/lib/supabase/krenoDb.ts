@@ -143,6 +143,7 @@ export async function fetchSchoolBundle(schoolId: string): Promise<SchoolBundle 
     contract_details: r.contract_details ?? undefined,
     held_licenses: r.held_licenses ?? undefined,
     availability: r.availability ?? undefined,
+    photo_url: r.photo_url ?? undefined,
     exams: examsByStudent.get(r.id) || [],
     payments: paymentsByStudent.get(r.id) || [],
     schedule_slots: slotsByStudent.get(r.id) || [],
@@ -327,6 +328,7 @@ export async function dbUpsertStudentFull(schoolId: string, st: Student) {
     contract_details: st.contract_details || {},
     held_licenses: st.held_licenses || [],
     availability: st.availability || {},
+    photo_url: st.photo_url || null,
   });
 
   const validSlots = st.schedule_slots.filter((s) => isUuid(s.id));

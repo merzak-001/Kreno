@@ -173,8 +173,13 @@ export function CandidateFolderPrint({ student, school }: CandidateFolderPrintPr
               </div>
             </div>
 
-            <div className="w-[28mm] h-[34mm] border border-black flex items-center justify-center text-[11px] font-bold shrink-0">
-              الصورة
+            <div className="w-[28mm] h-[34mm] border border-black flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden">
+              {student.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={student.photo_url} alt="Photo candidat" className="w-full h-full object-cover" />
+              ) : (
+                'الصورة'
+              )}
             </div>
           </div>
 

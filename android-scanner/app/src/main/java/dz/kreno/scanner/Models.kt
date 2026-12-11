@@ -28,6 +28,7 @@ data class ScannedCandidate(
     val address: String = "",
     val cardType: String = "cnibe",
     val heldLicenses: List<HeldLicenseDraft> = emptyList(),
+    val photoBase64: String = "",
 )
 
 data class SchoolInfo(

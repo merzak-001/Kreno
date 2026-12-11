@@ -80,11 +80,11 @@ export function ExamModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary-subtle-border flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary border border-primary-subtle-border flex items-center justify-center font-semibold">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-200">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-200">
                 {mode === 'program' ? 'Programmer une Épreuve d\'Examen' : 'Enregistrer le Résultat d\'Examen'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -102,7 +102,7 @@ export function ExamModal({
 
         {/* Mode Toggle Buttons */}
         <div className="p-6 pb-2 space-y-4">
-          <div className="flex p-1 bg-slate-100 dark:bg-slate-900/60 rounded-xl text-xs font-semibold">
+          <div className="flex p-1 bg-slate-100 dark:bg-slate-900/60 rounded-lg text-xs font-semibold">
             <button
               type="button"
               onClick={() => setMode('program')}
@@ -135,20 +135,20 @@ export function ExamModal({
                 <button
                   type="button"
                   onClick={() => setExamType('code')}
-                  className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center gap-0.5 cursor-pointer ${examType === 'code'
+                  className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex flex-col items-center gap-0.5 cursor-pointer ${examType === 'code'
                       ? 'border-primary bg-primary-subtle text-primary ring-1 ring-primary/20'
                       : 'border-border-subtle bg-surface text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span>1. Code</span>
-                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Théorique</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Théorique</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setExamType('creneau')}
                   disabled={!hasPassedCode}
-                  className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center gap-0.5 ${!hasPassedCode
+                  className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex flex-col items-center gap-0.5 ${!hasPassedCode
                       ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-900/30 border-border-subtle text-slate-400'
                       : examType === 'creneau'
                         ? 'border-primary bg-primary-subtle text-primary ring-1 ring-primary/20 cursor-pointer'
@@ -156,14 +156,14 @@ export function ExamModal({
                     }`}
                 >
                   <span>2. Créneau</span>
-                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Manoeuvres</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Manoeuvres</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setExamType('circulation')}
                   disabled={!hasPassedCreneau}
-                  className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex flex-col items-center gap-0.5 ${!hasPassedCreneau
+                  className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex flex-col items-center gap-0.5 ${!hasPassedCreneau
                       ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-900/30 border-border-subtle text-slate-400'
                       : examType === 'circulation'
                         ? 'border-primary bg-primary-subtle text-primary ring-1 ring-primary/20 cursor-pointer'
@@ -171,7 +171,7 @@ export function ExamModal({
                     }`}
                 >
                   <span>3. Conduite</span>
-                  <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Circulation</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Circulation</span>
                 </button>
               </div>
             </div>
@@ -185,7 +185,7 @@ export function ExamModal({
                 <DateInput
                   value={examDate}
                   onChange={setExamDate}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   required
                 />
               </div>
@@ -199,7 +199,7 @@ export function ExamModal({
                   value={examCenter}
                   onChange={(e) => setExamCenter(e.target.value)}
                   placeholder="ex: Centre Aïn Oulmene"
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   required
                 />
               </div>
@@ -215,14 +215,14 @@ export function ExamModal({
                 value={examinerName}
                 onChange={(e) => setExaminerName(e.target.value)}
                 placeholder="ex: Ing. Makhloufi"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
               />
             </div>
 
             {/* Mode-specific Fields */}
             {mode === 'program' ? (
               /* Program Fields: Fee and Fee Paid status */
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-border-subtle space-y-3">
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-border-subtle space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <DollarSign className="w-4 h-4 text-primary" />
@@ -233,9 +233,9 @@ export function ExamModal({
                       type="number"
                       value={feeAmount}
                       onChange={(e) => setFeeAmount(Number(e.target.value))}
-                      className="w-24 px-2 py-1 bg-surface border border-border-subtle rounded-lg font-mono text-xs font-bold text-right text-slate-900 dark:text-slate-200"
+                      className="w-24 px-2 py-1 bg-surface border border-border-subtle rounded-lg font-mono text-xs font-semibold text-right text-slate-900 dark:text-slate-200"
                     />
-                    <span className="text-xs font-bold text-slate-500">DZD</span>
+                    <span className="text-xs font-semibold text-slate-500">DZD</span>
                   </div>
                 </div>
 
@@ -262,7 +262,7 @@ export function ExamModal({
                     <button
                       type="button"
                       onClick={() => setResult('passed')}
-                      className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'passed'
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'passed'
                           ? 'border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/20'
                           : 'border-border-subtle bg-surface text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
@@ -273,7 +273,7 @@ export function ExamModal({
                     <button
                       type="button"
                       onClick={() => setResult('failed')}
-                      className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'failed'
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'failed'
                           ? 'border-rose-500/50 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/20'
                           : 'border-border-subtle bg-surface text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
@@ -284,7 +284,7 @@ export function ExamModal({
                     <button
                       type="button"
                       onClick={() => setResult('absent_unexcused')}
-                      className={`py-2 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'absent_unexcused'
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${result === 'absent_unexcused'
                           ? 'border-amber-500/50 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/20'
                           : 'border-border-subtle bg-surface text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                         }`}
@@ -304,7 +304,7 @@ export function ExamModal({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="ex: Faute de priorité au rond-point ou Manoeuvre réussie"
-                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -315,13 +315,13 @@ export function ExamModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle className="w-4 h-4" />
                 {mode === 'program' ? 'Valider la Programmation' : 'Enregistrer le Résultat'}

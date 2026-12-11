@@ -13,16 +13,26 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -43,6 +53,7 @@ private sealed interface SubScreen {
     data object None : SubScreen
     data object NewCandidate : SubScreen
     data object LiveMrzScanner : SubScreen
+    data object FrontCardScanner : SubScreen
     data class CandidateDetail(val studentId: String) : SubScreen
     data object FleetMentors : SubScreen
 }
@@ -68,15 +79,17 @@ class MainActivity : ComponentActivity() {
     private var isNfcArmedState = mutableStateOf(false)
     private var scanStatusState = mutableStateOf("En attente : scannez en direct la zone MRZ (verso).")
     private var scannedCandidateState = mutableStateOf<ScannedCandidate?>(null)
+    private var scanSessionKeyState = mutableStateOf(0)
     private var syncToWebState = mutableStateOf(true)
 
+    private var pendingCameraTarget: SubScreen = SubScreen.LiveMrzScanner
     private val requestCameraPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            subScreenState.value = SubScreen.LiveMrzScanner
+            subScreenState.value = pendingCameraTarget
         } else {
-            toast("Permission caméra requise pour lire la zone MRZ")
+            toast("Permission caméra requise pour scanner la carte")
         }
     }
 
@@ -106,10 +119,10 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (loadErr == null) {
-                                CircularProgressIndicator(color = KrenoEmerald)
-                                Text("Chargement des données Supabase...", color = KrenoMuted)
+                                CircularProgressIndicator(color = KrenoAccent)
+                                Text("Chargement des données", color = KrenoMuted)
                             } else {
-                                Text("Impossible de charger les données", fontWeight = FontWeight.Bold, color = KrenoRose)
+                                Text("Impossible de charger les données", fontWeight = FontWeight.SemiBold, color = KrenoRose)
                                 Text(loadErr, color = KrenoMuted, style = MaterialTheme.typography.bodySmall)
                                 Button(onClick = { refreshBundle() }) { Text("Réessayer") }
                             }
@@ -126,9 +139,10 @@ class MainActivity : ComponentActivity() {
                                         selectedCardTypeState.value = "driving_license"
                                     }
                                     val effectiveType = if (parsed.cardType == "driving_license") "driving_license" else selectedCardTypeState.value
-                                    isNfcArmedState.value = true
-                                    val existingHeld = scannedCandidateState.value?.heldLicenses.orEmpty()
-                                    val seededHeld = if (effectiveType == "driving_license" && existingHeld.isEmpty()) {
+                                    val hasNfc = nfcAdapter != null && nfcAdapter?.isEnabled == true
+                                    isNfcArmedState.value = hasNfc
+                                    val prev = scannedCandidateState.value
+                                    val seededHeld = if (effectiveType == "driving_license") {
                                         listOf(
                                             HeldLicenseDraft(
                                                 category = "B",
@@ -136,9 +150,9 @@ class MainActivity : ComponentActivity() {
                                                 expiryDate = MrzHelper.yyMmDdToIso(parsed.expiryDateYYMMDD, isBirthDate = false),
                                             )
                                         )
-                                    } else existingHeld
-                                    scannedCandidateState.value = ScannedCandidate(
-                                        nin = parsed.optionalNin,
+                                    } else emptyList()
+                                    val incomingMrz = ScannedCandidate(
+                                        nin = if (parsed.optionalNin.length >= 14) parsed.optionalNin else "",
                                         firstName = parsed.firstName,
                                         lastName = parsed.lastName,
                                         birthDate = MrzHelper.yyMmDdToIso(parsed.birthDateYYMMDD, isBirthDate = true),
@@ -146,8 +160,50 @@ class MainActivity : ComponentActivity() {
                                         cardType = effectiveType,
                                         heldLicenses = seededHeld,
                                     )
+                                    val (_, isNewPerson) = applyIncomingScan(
+                                        incoming = incomingMrz,
+                                        incomingIsNfc = false,
+                                    )
                                     val cardLabel = if (effectiveType == "driving_license") "Permis" else "Doc"
-                                    scanStatusState.value = "MRZ détectée ($cardLabel ${parsed.documentNumber}) ! Posez maintenant la carte sur le capteur NFC."
+                                    val resetPrefix = if (isNewPerson) "Nouveau candidat détecté — " else ""
+                                    scanStatusState.value = if (hasNfc) {
+                                        "${resetPrefix}MRZ détectée ($cardLabel ${parsed.documentNumber}). Posez la carte sur le NFC (ou scannez le Recto)."
+                                    } else {
+                                        "${resetPrefix}MRZ détectée ($cardLabel ${parsed.documentNumber}). Scannez maintenant le Recto (Photo + NIN)."
+                                    }
+                                    subScreenState.value = SubScreen.NewCandidate
+                                },
+                                onClose = { subScreenState.value = SubScreen.NewCandidate },
+                            )
+                        }
+
+                        SubScreen.FrontCardScanner -> {
+                            FrontCardScannerScreen(
+                                onCaptured = { front ->
+                                    val prev = scannedCandidateState.value
+                                    val incomingFront = ScannedCandidate(
+                                        nin = front.nin,
+                                        firstName = "",
+                                        lastName = "",
+                                        birthDate = "",
+                                        gender = "",
+                                        cardType = prev?.cardType ?: selectedCardTypeState.value,
+                                        photoBase64 = front.photoBase64,
+                                    )
+                                    val (_, isNewPerson) = applyIncomingScan(
+                                        incoming = incomingFront,
+                                        incomingIsNfc = false,
+                                    )
+                                    val got = buildList {
+                                        if (front.photoBase64.isNotBlank()) add("Photo")
+                                        if (front.nin.isNotBlank()) add("NIN")
+                                    }
+                                    val resetPrefix = if (isNewPerson) "Nouveau candidat (NIN différent) — " else ""
+                                    scanStatusState.value = if (got.isNotEmpty()) {
+                                        "${resetPrefix}Recto lu : ${got.joinToString(", ")}."
+                                    } else {
+                                        "Recto capturé. Vérifiez les champs ou réessayez avec un bon éclairage."
+                                    }
                                     subScreenState.value = SubScreen.NewCandidate
                                 },
                                 onClose = { subScreenState.value = SubScreen.NewCandidate },
@@ -156,10 +212,12 @@ class MainActivity : ComponentActivity() {
 
                         SubScreen.NewCandidate -> {
                             NewCandidateScreen(
+                                scanSessionKey = scanSessionKeyState.value,
                                 scannedCandidate = scannedCandidateState.value,
                                 selectedCardType = selectedCardTypeState.value,
                                 scanStatusText = scanStatusState.value,
                                 isNfcArmed = isNfcArmedState.value,
+                                hasNfcHardware = nfcAdapter != null && nfcAdapter?.isEnabled == true,
                                 isBusy = isBusy,
                                 onSelectCardType = { type ->
                                     selectedCardTypeState.value = type
@@ -171,7 +229,8 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 },
-                                onStartLiveMrz = { launchCameraForMrz() },
+                                onStartLiveMrz = { launchCameraScreen(SubScreen.LiveMrzScanner) },
+                                onStartFrontCamera = { launchCameraScreen(SubScreen.FrontCardScanner) },
                                 onBack = { subScreenState.value = SubScreen.None },
                                 onSendToWeb = { candidate ->
                                     sendDraftToWeb(session, candidate)
@@ -245,8 +304,12 @@ class MainActivity : ComponentActivity() {
                             MainScaffold(
                                 activeTab = activeTabState.value,
                                 schoolName = bundle.school.name,
+                                userEmail = session.email,
+                                userRole = session.role,
                                 isBusy = isBusy || isLoading,
                                 onSelectTab = { activeTabState.value = it },
+                                onNewCandidate = { openNewCandidate() },
+                                onOpenFleetMentors = { subScreenState.value = SubScreen.FleetMentors },
                                 onRefresh = { refreshBundle() },
                                 onLogout = { logout() },
                             ) { innerPadding ->
@@ -277,7 +340,7 @@ class MainActivity : ComponentActivity() {
                                                 }
                                                 if (nextExam != null) {
                                                     val attempt = bundle.exams.count { it.studentId == student.id && it.examType == nextExam } + 1
-                                                    runMutation("Étape validée !") {
+                                                    runMutation("Étape validée") {
                                                         SupabaseClient.createOrUpdateExam(
                                                             session,
                                                             student.id,
@@ -328,13 +391,15 @@ class MainActivity : ComponentActivity() {
         selectedCardTypeState.value = "cnibe"
         isNfcArmedState.value = false
         scannedCandidateState.value = null
+        scanSessionKeyState.value++
         scanStatusState.value = "En attente : scannez en direct la zone MRZ (verso)."
         subScreenState.value = SubScreen.NewCandidate
     }
 
-    private fun launchCameraForMrz() {
+    private fun launchCameraScreen(target: SubScreen) {
+        pendingCameraTarget = target
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            subScreenState.value = SubScreen.LiveMrzScanner
+            subScreenState.value = target
         } else {
             requestCameraPermission.launch(Manifest.permission.CAMERA)
         }
@@ -382,28 +447,18 @@ class MainActivity : ComponentActivity() {
             val res = NfcReaderHelper.readCardTag(tag, key, effectiveType)
             runOnUiThread {
                 res.onSuccess { candidate ->
-                    val prev = scannedCandidateState.value
-                    val merged = if (prev != null) {
-                        ScannedCandidate(
-                            nin = candidate.nin.ifBlank { prev.nin },
-                            firstName = candidate.firstName.ifBlank { prev.firstName },
-                            lastName = candidate.lastName.ifBlank { prev.lastName },
-                            firstNameAr = candidate.firstNameAr.ifBlank { prev.firstNameAr },
-                            lastNameAr = candidate.lastNameAr.ifBlank { prev.lastNameAr },
-                            birthDate = candidate.birthDate.ifBlank { prev.birthDate },
-                            gender = candidate.gender.ifBlank { prev.gender },
-                            birthPlace = candidate.birthPlace.ifBlank { prev.birthPlace },
-                            address = candidate.address.ifBlank { prev.address },
-                            cardType = candidate.cardType,
-                            heldLicenses = if (candidate.heldLicenses.isNotEmpty()) candidate.heldLicenses else prev.heldLicenses,
-                        )
-                    } else candidate
-                    scannedCandidateState.value = merged
+                    val (merged, isNewPerson) = applyIncomingScan(
+                        incoming = candidate,
+                        incomingIsNfc = true,
+                    )
+                    if (isNewPerson) {
+                        toast("Nouveau candidat détecté — formulaire réinitialisé")
+                    }
                     val session = sessionState.value
                     if (session != null) {
                         sendDraftToWeb(session, merged)
                     } else {
-                        scanStatusState.value = "Lecture NFC réussie : ${merged.firstName} ${merged.lastName} !"
+                        scanStatusState.value = "Lecture NFC réussie : ${merged.firstName} ${merged.lastName}"
                     }
                 }.onFailure { err ->
                     scanStatusState.value = "Erreur NFC : ${err.message}. Maintenez la carte immobile et réessayez."
@@ -412,23 +467,207 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val validNin18Regex = Regex("^[12]\\d{17}$")
+    private val validIsoDateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+
+    /**
+     * Determines whether an incoming scan belongs to a different person than the currently loaded candidate.
+     * Primary key: NIN (14+ digits). If both have NINs and they differ, it's a new person; if they match,
+     * it's the same person (e.g., CNIBE + Permis) so we merge/complete the info.
+     * Secondary fallback (when one scan has no NIN yet, e.g. Permis MRZ): compare birthDate and lastName.
+     */
+    private fun isDifferentPerson(existing: ScannedCandidate?, incoming: ScannedCandidate): Boolean {
+        if (existing == null) return false
+
+        val oldNin = existing.nin.trim()
+        val newNin = incoming.nin.trim()
+        if (oldNin.length >= 14 && newNin.length >= 14) {
+            return oldNin != newNin
+        }
+
+        val oldDob = existing.birthDate.trim()
+        val newDob = incoming.birthDate.trim()
+        if (validIsoDateRegex.matches(oldDob) && validIsoDateRegex.matches(newDob) && oldDob != newDob) {
+            return true
+        }
+
+        val oldLast = existing.lastName.trim().uppercase().replace(Regex("\\s+"), " ")
+        val newLast = incoming.lastName.trim().uppercase().replace(Regex("\\s+"), " ")
+        if (oldLast.isNotBlank() && newLast.isNotBlank()) {
+            val samePrefix = oldLast.startsWith(newLast) || newLast.startsWith(oldLast)
+            if (!samePrefix) return true
+        }
+
+        return false
+    }
+
+    private fun applyIncomingScan(
+        incoming: ScannedCandidate,
+        incomingIsNfc: Boolean,
+    ): Pair<ScannedCandidate, Boolean> {
+        val current = scannedCandidateState.value
+        if (isDifferentPerson(current, incoming)) {
+            scanSessionKeyState.value++
+            scannedCandidateState.value = incoming
+            return incoming to true
+        }
+        val merged = mergeScannedCandidates(current, incoming, incomingIsNfc)
+        scannedCandidateState.value = merged
+        return merged to false
+    }
+
+    /**
+     * Merges data from multiple scans (MRZ, NFC, Recto camera, CNIBE + Permis) so they
+     * complete and correct each other without ever wiping out already-captured valid fields.
+     */
+    private fun mergeScannedCandidates(
+        existing: ScannedCandidate?,
+        incoming: ScannedCandidate,
+        incomingIsNfc: Boolean,
+    ): ScannedCandidate {
+        if (existing == null) return incoming
+
+        fun isClean(s: String): Boolean = s.isNotBlank() && !s.contains('\uFFFD')
+
+        fun pickText(oldVal: String, newVal: String): String {
+            val oldClean = oldVal.trim()
+            val newClean = newVal.trim()
+            if (!isClean(newClean)) return oldClean
+            if (!isClean(oldClean)) return newClean
+            if (incomingIsNfc) return newClean
+            // Keep fuller text if incoming looks truncated (e.g. MRZ truncation)
+            if (oldClean.startsWith(newClean, ignoreCase = true) && oldClean.length > newClean.length) {
+                return oldClean
+            }
+            return newClean
+        }
+
+        val mergedNin = when {
+            validNin18Regex.matches(incoming.nin.trim()) -> incoming.nin.trim()
+            validNin18Regex.matches(existing.nin.trim()) -> existing.nin.trim()
+            incoming.nin.trim().length > existing.nin.trim().length -> incoming.nin.trim()
+            else -> existing.nin.trim()
+        }
+
+        val mergedBirthDate = when {
+            validIsoDateRegex.matches(incoming.birthDate.trim()) -> incoming.birthDate.trim()
+            validIsoDateRegex.matches(existing.birthDate.trim()) -> existing.birthDate.trim()
+            else -> incoming.birthDate.trim().ifBlank { existing.birthDate.trim() }
+        }
+
+        val mergedGender = when {
+            incoming.gender == "Homme" || incoming.gender == "Femme" -> incoming.gender
+            existing.gender == "Homme" || existing.gender == "Femme" -> existing.gender
+            else -> "Homme"
+        }
+
+        val mergedLicenses = mergeHeldLicenses(
+            existing = existing.heldLicenses,
+            incoming = incoming.heldLicenses,
+            incomingIsNfc = incomingIsNfc,
+        )
+
+        return ScannedCandidate(
+            nin = mergedNin,
+            firstName = pickText(existing.firstName, incoming.firstName),
+            lastName = pickText(existing.lastName, incoming.lastName),
+            firstNameAr = pickText(existing.firstNameAr, incoming.firstNameAr),
+            lastNameAr = pickText(existing.lastNameAr, incoming.lastNameAr),
+            birthDate = mergedBirthDate,
+            gender = mergedGender,
+            birthPlace = pickText(existing.birthPlace, incoming.birthPlace),
+            address = pickText(existing.address, incoming.address),
+            cardType = incoming.cardType.ifBlank { existing.cardType },
+            heldLicenses = mergedLicenses,
+            photoBase64 = incoming.photoBase64.ifBlank { existing.photoBase64 },
+        )
+    }
+
+    private fun mergeHeldLicenses(
+        existing: List<HeldLicenseDraft>,
+        incoming: List<HeldLicenseDraft>,
+        incomingIsNfc: Boolean,
+    ): List<HeldLicenseDraft> {
+        if (incoming.isEmpty()) return existing
+        if (existing.isEmpty()) return incoming
+
+        // If existing was only an MRZ-seeded placeholder (no obtainedDate & no issuingAuthority)
+        // and NFC returned real categories, replace placeholder with NFC categories while preserving licenseNumber/expiry.
+        val existingIsPlaceholder = existing.size == 1 &&
+            existing[0].obtainedDate.isBlank() &&
+            existing[0].issuingAuthority.isBlank()
+        if (incomingIsNfc && existingIsPlaceholder) {
+            val ph = existing[0]
+            return incoming.map { inc ->
+                inc.copy(
+                    licenseNumber = inc.licenseNumber.ifBlank { ph.licenseNumber },
+                    expiryDate = inc.expiryDate.ifBlank { ph.expiryDate },
+                )
+            }
+        }
+
+        // If incoming is just an MRZ-seeded placeholder and existing already has richer license data, enrich existing instead of duplicating.
+        val incomingIsPlaceholder = !incomingIsNfc && incoming.size == 1 &&
+            incoming[0].obtainedDate.isBlank() &&
+            incoming[0].issuingAuthority.isBlank()
+        if (incomingIsPlaceholder) {
+            val ph = incoming[0]
+            return existing.map { ex ->
+                ex.copy(
+                    licenseNumber = ex.licenseNumber.ifBlank { ph.licenseNumber },
+                    expiryDate = ex.expiryDate.ifBlank { ph.expiryDate },
+                )
+            }
+        }
+
+        val byCategory = LinkedHashMap<String, HeldLicenseDraft>()
+        for (ex in existing) {
+            val key = ex.category.trim().uppercase()
+            if (key.isNotBlank()) byCategory[key] = ex
+        }
+        for (inc in incoming) {
+            val key = inc.category.trim().uppercase()
+            if (key.isBlank()) continue
+            val prev = byCategory[key]
+            byCategory[key] = if (prev == null) {
+                inc
+            } else {
+                HeldLicenseDraft(
+                    category = inc.category.ifBlank { prev.category },
+                    licenseNumber = inc.licenseNumber.ifBlank { prev.licenseNumber },
+                    obtainedDate = inc.obtainedDate.ifBlank { prev.obtainedDate },
+                    expiryDate = inc.expiryDate.ifBlank { prev.expiryDate },
+                    issuingAuthority = inc.issuingAuthority.ifBlank { prev.issuingAuthority },
+                )
+            }
+        }
+        return byCategory.values.toList()
+    }
+
     private fun sendDraftToWeb(session: SupabaseSession, candidate: ScannedCandidate) {
         isBusyState.value = true
         scanStatusState.value = "Envoi vers le PC Web (${candidate.firstName} ${candidate.lastName})..."
         executor.execute {
             val draftRes = SupabaseClient.createScanDraft(session, candidate)
-            if (draftRes.isSuccess) {
+            if (draftRes.getOrNull() != null && draftRes.getOrNull() != SupabaseClient.DraftSyncStatus.UNCHANGED) {
                 SupabaseClient.broadcastScan(session, candidate)
             }
             runOnUiThread {
                 isBusyState.value = false
-                draftRes.onSuccess { createdNew ->
-                    if (createdNew) {
-                        scanStatusState.value = "Envoyé au PC Web (${candidate.firstName} ${candidate.lastName}) !"
-                        toast("Informations envoyées au PC Web")
-                    } else {
-                        scanStatusState.value = "Déjà envoyé au PC Web (${candidate.firstName} ${candidate.lastName}) — aucun doublon créé."
-                        toast("Déjà envoyé au PC Web")
+                draftRes.onSuccess { status ->
+                    when (status) {
+                        SupabaseClient.DraftSyncStatus.CREATED -> {
+                            scanStatusState.value = "Envoyé au PC Web (${candidate.firstName} ${candidate.lastName})"
+                            toast("Informations envoyées au PC Web")
+                        }
+                        SupabaseClient.DraftSyncStatus.UPDATED -> {
+                            scanStatusState.value = "Informations mises à jour sur le PC Web (${candidate.firstName} ${candidate.lastName})"
+                            toast("Informations mises à jour sur le PC Web")
+                        }
+                        SupabaseClient.DraftSyncStatus.UNCHANGED -> {
+                            scanStatusState.value = "Déjà envoyé au PC Web (${candidate.firstName} ${candidate.lastName}) — informations identiques."
+                            toast("Déjà envoyé (informations identiques)")
+                        }
                     }
                 }.onFailure { err ->
                     scanStatusState.value = "Lu (${candidate.firstName} ${candidate.lastName}), erreur envoi : ${err.message}"
@@ -559,60 +798,372 @@ class MainActivity : ComponentActivity() {
 private fun MainScaffold(
     activeTab: MainTab,
     schoolName: String,
+    userEmail: String,
+    userRole: String,
     isBusy: Boolean,
     onSelectTab: (MainTab) -> Unit,
+    onNewCandidate: () -> Unit,
+    onOpenFleetMentors: () -> Unit,
     onRefresh: () -> Unit,
     onLogout: () -> Unit,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        containerColor = KrenoBg,
-        topBar = {
-            TopAppBar(
-                title = {
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isWideScreen = maxWidth >= 700.dp
+
+        val scaffoldBody: @Composable (showMenuButton: Boolean) -> Unit = { showMenuButton ->
+            Scaffold(
+                containerColor = KrenoBg,
+                topBar = {
                     Column {
-                        Text(activeTab.label, fontWeight = FontWeight.Bold)
-                        Text(schoolName, style = MaterialTheme.typography.bodySmall, color = KrenoMuted)
+                        TopAppBar(
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = KrenoSurface,
+                                titleContentColor = KrenoSlate,
+                                navigationIconContentColor = KrenoSlate,
+                                actionIconContentColor = KrenoSlateMid,
+                            ),
+                            navigationIcon = {
+                                if (showMenuButton) {
+                                    IconButton(
+                                        onClick = { scope.launch { drawerState.open() } },
+                                        modifier = Modifier.size(48.dp),
+                                    ) {
+                                        Icon(Icons.Default.Menu, contentDescription = "Ouvrir le menu")
+                                    }
+                                }
+                            },
+                            title = {
+                                Column {
+                                    Text(
+                                        activeTab.label,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 17.sp,
+                                        color = KrenoSlate,
+                                    )
+                                    Text(
+                                        schoolName.ifBlank { "Kreno Auto-École" },
+                                        fontSize = 12.sp,
+                                        color = KrenoMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            },
+                            actions = {
+                                IconButton(
+                                    onClick = onNewCandidate,
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.AddCircle,
+                                        contentDescription = "Scanner une carte",
+                                        tint = KrenoAccent,
+                                    )
+                                }
+                                if (isBusy) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier
+                                            .padding(end = 14.dp)
+                                            .size(20.dp),
+                                        strokeWidth = 2.dp,
+                                        color = KrenoAccent,
+                                    )
+                                } else {
+                                    IconButton(
+                                        onClick = onRefresh,
+                                        modifier = Modifier.size(48.dp),
+                                    ) {
+                                        Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                                    }
+                                }
+                            },
+                        )
+                        HorizontalDivider(color = KrenoHairline, thickness = 1.dp)
                     }
                 },
-                actions = {
-                    if (isBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .padding(end = 12.dp)
-                                .size(18.dp),
-                            strokeWidth = 2.dp,
+                content = content,
+            )
+        }
+
+        if (isWideScreen) {
+            PermanentNavigationDrawer(
+                drawerContent = {
+                    PermanentDrawerSheet(
+                        modifier = Modifier.width(256.dp),
+                        drawerContainerColor = KrenoSidebarBg,
+                        drawerContentColor = Color.White,
+                    ) {
+                        KrenoSidebarContent(
+                            activeTab = activeTab,
+                            schoolName = schoolName,
+                            userEmail = userEmail,
+                            userRole = userRole,
+                            onSelectTab = onSelectTab,
+                            onNewCandidate = onNewCandidate,
+                            onOpenFleetMentors = onOpenFleetMentors,
+                            onLogout = onLogout,
                         )
-                    } else {
-                        IconButton(onClick = onRefresh) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                    }
+                },
+                content = { scaffoldBody(false) },
+            )
+        } else {
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                scrimColor = Color(0x99020617),
+                drawerContent = {
+                    ModalDrawerSheet(
+                        modifier = Modifier.width(288.dp),
+                        drawerContainerColor = KrenoSidebarBg,
+                        drawerContentColor = Color.White,
+                        drawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
+                    ) {
+                        KrenoSidebarContent(
+                            activeTab = activeTab,
+                            schoolName = schoolName,
+                            userEmail = userEmail,
+                            userRole = userRole,
+                            onSelectTab = { tab ->
+                                onSelectTab(tab)
+                                scope.launch { drawerState.close() }
+                            },
+                            onNewCandidate = {
+                                scope.launch { drawerState.close() }
+                                onNewCandidate()
+                            },
+                            onOpenFleetMentors = {
+                                scope.launch { drawerState.close() }
+                                onOpenFleetMentors()
+                            },
+                            onLogout = {
+                                scope.launch { drawerState.close() }
+                                onLogout()
+                            },
+                        )
+                    }
+                },
+                content = { scaffoldBody(true) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun KrenoSidebarContent(
+    activeTab: MainTab,
+    schoolName: String,
+    userEmail: String,
+    userRole: String,
+    onSelectTab: (MainTab) -> Unit,
+    onNewCandidate: () -> Unit,
+    onOpenFleetMentors: () -> Unit,
+    onLogout: () -> Unit,
+) {
+    val isOwner = userRole.equals("owner", ignoreCase = true)
+    val navItems = listOf(
+        MainTab.DASHBOARD to Icons.Default.Home,
+        MainTab.CANDIDATES to Icons.Default.Person,
+        MainTab.PIPELINE to Icons.AutoMirrored.Filled.List,
+        MainTab.SCHEDULE to Icons.Default.DateRange,
+        MainTab.FINANCES to Icons.Default.Star,
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Brand header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    color = KrenoAccent,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("K", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            schoolName.ifBlank { "Kreno" },
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Surface(
+                            color = KrenoAccent.copy(alpha = 0.22f),
+                            shape = RoundedCornerShape(5.dp),
+                            border = BorderStroke(1.dp, KrenoAccent.copy(alpha = 0.45f)),
+                        ) {
+                            Text(
+                                "DZ",
+                                color = Color(0xFF93C5FD),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                            )
                         }
                     }
-                    IconButton(onClick = onLogout) {
-                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Déconnexion")
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                val items = listOf(
-                    MainTab.DASHBOARD to Icons.Default.Home,
-                    MainTab.CANDIDATES to Icons.Default.Person,
-                    MainTab.PIPELINE to Icons.Default.List,
-                    MainTab.SCHEDULE to Icons.Default.DateRange,
-                    MainTab.FINANCES to Icons.Default.Star,
-                )
-                items.forEach { (tab, icon) ->
-                    NavigationBarItem(
-                        selected = activeTab == tab,
-                        onClick = { onSelectTab(tab) },
-                        icon = { Icon(icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
-                    )
+                    Text("Gestion Auto-École", color = KrenoSidebarMuted, fontSize = 12.sp)
                 }
             }
-        },
-        content = content,
-    )
+
+            HorizontalDivider(color = KrenoSidebarBorder, modifier = Modifier.padding(vertical = 4.dp))
+
+            // Primary Scanner CTA inside Sidebar
+            Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Button(
+                    onClick = onNewCandidate,
+                    colors = ButtonDefaults.buttonColors(containerColor = KrenoAccent),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Scanner une carte", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                }
+            }
+
+            Text(
+                "GESTION QUOTIDIENNE",
+                color = KrenoSidebarMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+            )
+
+            navItems.forEach { (tab, icon) ->
+                val selected = activeTab == tab
+                NavigationDrawerItem(
+                    selected = selected,
+                    onClick = { onSelectTab(tab) },
+                    icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                    label = {
+                        Text(
+                            tab.label,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            fontSize = 14.sp,
+                        )
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = KrenoAccent,
+                        selectedIconColor = Color.White,
+                        selectedTextColor = Color.White,
+                        unselectedContainerColor = Color.Transparent,
+                        unselectedIconColor = KrenoSidebarMuted,
+                        unselectedTextColor = Color(0xFFCBD5E1),
+                    ),
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
+            }
+
+            NavigationDrawerItem(
+                selected = false,
+                onClick = onOpenFleetMentors,
+                icon = { Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                label = { Text("Flotte & Moniteurs", fontWeight = FontWeight.Medium, fontSize = 14.sp) },
+                shape = RoundedCornerShape(12.dp),
+                colors = NavigationDrawerItemDefaults.colors(
+                    unselectedContainerColor = Color.Transparent,
+                    unselectedIconColor = KrenoSidebarMuted,
+                    unselectedTextColor = Color(0xFFCBD5E1),
+                ),
+                modifier = Modifier.padding(horizontal = 10.dp),
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        // Footer: Session & Logout
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            HorizontalDivider(color = KrenoSidebarBorder)
+            Surface(
+                color = KrenoSidebarSurface,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Color(0xFF334155)),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            userEmail.ifBlank { "Session active" },
+                            color = Color(0xFFCBD5E1),
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            color = if (isOwner) Color(0x26F59E0B) else Color(0x2610B981),
+                            shape = RoundedCornerShape(6.dp),
+                        ) {
+                            Text(
+                                if (isOwner) "Gérant" else "Secrétariat",
+                                color = if (isOwner) Color(0xFFFCD34D) else Color(0xFF6EE7B7),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onLogout,
+                        border = BorderStroke(1.dp, Color(0x4DF43F5E)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color(0x1AF43F5E),
+                            contentColor = Color(0xFFFDA4AF),
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ExitToApp,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Déconnexion", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+        }
+    }
 }

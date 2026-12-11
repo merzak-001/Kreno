@@ -146,7 +146,7 @@ export default function SettingsPage() {
         {/* 1. School Information Card */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-medium">
               <Building className="w-4 h-4" />
             </div>
             <div>
@@ -162,7 +162,7 @@ export default function SettingsPage() {
                 type="text" 
                 value={school.name}
                 onChange={(e) => setSchool(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
               />
             </div>
 
@@ -173,7 +173,7 @@ export default function SettingsPage() {
                   type="text" 
                   value={school.agrement_number}
                   onChange={(e) => setSchool(prev => ({ ...prev, agrement_number: e.target.value }))}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -181,7 +181,7 @@ export default function SettingsPage() {
                 <DateInput 
                   value={school.agrement_date || '2021-04-15'}
                   onChange={(val) => setSchool(prev => ({ ...prev, agrement_date: val }))}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -193,7 +193,7 @@ export default function SettingsPage() {
                   type="text" 
                   value={school.owner_name}
                   onChange={(e) => setSchool(prev => ({ ...prev, owner_name: e.target.value }))}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -202,7 +202,7 @@ export default function SettingsPage() {
                   type="text" 
                   value={school.phone}
                   onChange={(e) => setSchool(prev => ({ ...prev, phone: e.target.value }))}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function SettingsPage() {
                 type="text" 
                 value={school.address}
                 onChange={(e) => setSchool(prev => ({ ...prev, address: e.target.value }))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
               />
             </div>
 
@@ -227,7 +227,7 @@ export default function SettingsPage() {
                 value={settings.owner_pin ?? '1234'}
                 onChange={(e) => updateSettings({ owner_pin: e.target.value })}
                 placeholder="1234"
-                className="w-48 px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-bold text-slate-900 dark:text-white"
+                className="w-48 px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-semibold text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -236,7 +236,7 @@ export default function SettingsPage() {
         {/* 1b. Create Secretary Account (Owner Only) */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
@@ -257,7 +257,7 @@ export default function SettingsPage() {
                 value={secName}
                 onChange={(e) => setSecName(e.target.value)}
                 placeholder="Ex: Nadia Mansouri"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -269,7 +269,7 @@ export default function SettingsPage() {
                   value={secEmail}
                   onChange={(e) => setSecEmail(e.target.value)}
                   placeholder="secretaire@autoecole.dz"
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -281,14 +281,14 @@ export default function SettingsPage() {
                   value={secPassword}
                   onChange={(e) => setSecPassword(e.target.value)}
                   placeholder="••••••"
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-medium text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
                 />
               </div>
             </div>
 
             {secFeedback && (
               <div
-                className={`p-2.5 rounded-xl border text-[11px] font-semibold ${
+                className={`p-2.5 rounded-lg border text-[11px] font-semibold ${
                   secFeedback.ok
                     ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
                     : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
@@ -301,7 +301,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={secLoading}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>{secLoading ? 'Création...' : 'Créer le compte Secrétaire'}</span>
@@ -312,7 +312,7 @@ export default function SettingsPage() {
         {/* 2. Working Days Schedule */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-medium">
               <Calendar className="w-4 h-4" />
             </div>
             <div>
@@ -328,14 +328,14 @@ export default function SettingsPage() {
                 <div 
                   key={d.id}
                   onClick={() => toggleDay(d.id)}
-                  className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition ${
+                  className={`p-3 rounded-lg border flex items-center justify-between cursor-pointer transition ${
                     isOpen 
                       ? 'bg-blue-50/50 dark:bg-blue-950/30 border-blue-300 dark:border-blue-900' 
                       : 'bg-slate-50/50 dark:bg-surface-elevated border-border-subtle opacity-60'
                   }`}
                 >
                   <span className="font-medium text-slate-900 dark:text-white">{d.label}</span>
-                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-medium border ${
+                  <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium border ${
                     isOpen 
                       ? 'bg-blue-600 text-white border-blue-600' 
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500 border-transparent'
@@ -351,7 +351,7 @@ export default function SettingsPage() {
         {/* 2.5 Daily Planning Capacity (6h + 1h Libre) & Extra Hour Fees */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4 lg:col-span-2">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-medium">
               <Clock className="w-4 h-4" />
             </div>
             <div>
@@ -366,7 +366,7 @@ export default function SettingsPage() {
               <select
                 value={settings.libre_hour || ''}
                 onChange={(e) => updateSettings({ libre_hour: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               >
                 <option value="">Aucune (6h complètes)</option>
                 {['08:00', '09:00', '10:00', '11:00', '14:00', '15:00'].map((h) => (
@@ -382,7 +382,7 @@ export default function SettingsPage() {
                 max={6}
                 value={settings.max_hours_per_day ?? 6}
                 onChange={(e) => updateSettings({ max_hours_per_day: Math.max(1, Math.min(6, Number(e.target.value) || 6)) })}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               />
             </div>
             <div>
@@ -393,7 +393,7 @@ export default function SettingsPage() {
                 max={5}
                 value={settings.candidates_per_vehicle ?? 3}
                 onChange={(e) => updateSettings({ candidates_per_vehicle: Math.max(1, Math.min(5, Number(e.target.value) || 3)) })}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               />
             </div>
             <div>
@@ -404,7 +404,7 @@ export default function SettingsPage() {
                 step={100}
                 value={settings.extra_theory_hour_fee ?? 800}
                 onChange={(e) => updateSettings({ extra_theory_hour_fee: Number(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               />
             </div>
             <div>
@@ -415,7 +415,7 @@ export default function SettingsPage() {
                 step={100}
                 value={settings.extra_practical_hour_fee ?? 1500}
                 onChange={(e) => updateSettings({ extra_practical_hour_fee: Number(e.target.value) || 0 })}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl font-mono font-medium text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               />
             </div>
           </div>
@@ -424,7 +424,7 @@ export default function SettingsPage() {
         {/* 3. Exceptional Closures & Unavailable Days */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4 lg:col-span-2">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-medium">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-medium">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
@@ -434,7 +434,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Add Closure Form */}
-          <form onSubmit={handleAddUnavailable} className="bg-slate-50/70 dark:bg-surface-elevated/60 p-4 rounded-xl border border-border-subtle grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+          <form onSubmit={handleAddUnavailable} className="bg-slate-50/70 dark:bg-surface-elevated/60 p-4 rounded-lg border border-border-subtle grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
             <div>
               <label className="block text-slate-500 text-[11px] mb-1 font-medium">Date de fermeture :</label>
               <DateInput 
@@ -469,7 +469,7 @@ export default function SettingsPage() {
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg font-medium transition cursor-pointer text-xs"
+              className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg font-medium transition cursor-pointer text-xs"
             >
               Ajouter fermeture
             </button>
@@ -480,12 +480,12 @@ export default function SettingsPage() {
             {settings.unavailable_periods.map(period => (
               <div 
                 key={period.id}
-                className="p-3 bg-slate-50/70 dark:bg-surface-elevated rounded-xl border border-border-subtle flex items-center justify-between text-xs"
+                className="p-3 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle flex items-center justify-between text-xs"
               >
                 <div>
                   <span className="font-mono font-medium text-slate-900 dark:text-white mr-3">{period.date}</span>
                   <span className="text-slate-600 dark:text-slate-300">{period.reason}</span>
-                  <span className="text-[10px] text-slate-400 font-mono ml-2">({period.period})</span>
+                  <span className="text-[11px] text-slate-400 font-mono ml-2">({period.period})</span>
                 </div>
                 <button
                   onClick={() => removeUnavailablePeriod(period.id)}

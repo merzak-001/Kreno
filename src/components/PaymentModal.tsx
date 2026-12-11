@@ -57,11 +57,11 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
         {/* Header */}
         <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary-subtle-border flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-primary-subtle text-primary border border-primary-subtle-border flex items-center justify-center font-semibold">
               <DollarSign className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-200">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-200">
                 Encaisser un Versement / Règlement
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -79,18 +79,18 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
 
         {/* Financial Recap Box */}
         <div className="p-6 pb-2 space-y-4">
-          <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-border-subtle grid grid-cols-3 gap-3 text-center">
+          <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-border-subtle grid grid-cols-3 gap-3 text-center">
             <div>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold block">Total Forfait</span>
-              <strong className="text-xs font-mono font-bold text-slate-900 dark:text-slate-200">{totalPrice.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Total Forfait</span>
+              <strong className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-200">{totalPrice.toLocaleString()} DZD</strong>
             </div>
             <div>
-              <span className="text-[10px] text-primary uppercase font-semibold block">Déjà Encaissé</span>
-              <strong className="text-xs font-mono font-bold text-primary">{currentPaid.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-primary font-semibold block">Déjà Encaissé</span>
+              <strong className="text-xs font-mono font-semibold text-primary">{currentPaid.toLocaleString()} DZD</strong>
             </div>
             <div>
-              <span className="text-[10px] text-rose-600 dark:text-rose-400 uppercase font-semibold block">Reste Dû</span>
-              <strong className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">{remainingBefore.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block">Reste Dû</span>
+              <strong className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">{remainingBefore.toLocaleString()} DZD</strong>
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                     setType('installment');
                     if (remainingBefore > 0 && amount > remainingBefore) setAmount(remainingBefore);
                   }}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                  className={`py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                     type === 'installment'
                       ? 'bg-primary-subtle border-primary text-primary ring-1 ring-primary/20'
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -121,7 +121,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                     setType('exam_fee');
                     setAmount(2000);
                   }}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                  className={`py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                     type === 'exam_fee'
                       ? 'bg-primary-subtle border-primary text-primary ring-1 ring-primary/20'
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -132,7 +132,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                 <button
                   type="button"
                   onClick={() => setType('initial_deposit')}
-                  className={`py-2 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                  className={`py-2 px-3 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                     type === 'initial_deposit'
                       ? 'bg-primary-subtle border-primary text-primary ring-1 ring-primary/20'
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -156,10 +156,10 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                     step="500"
                     value={amount}
                     onChange={(e) => setAmount(Number(e.target.value))}
-                    className="w-full pl-3 pr-12 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl font-mono font-bold text-sm text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                    className="w-full pl-3 pr-12 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg font-mono font-semibold text-sm text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                     required
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">DZD</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">DZD</span>
                 </div>
               </div>
 
@@ -170,7 +170,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                 <DateInput
                   value={date}
                   onChange={setDate}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   required
                 />
               </div>
@@ -185,7 +185,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                 >
                   <option value="especes">Espèces (Cash)</option>
                   <option value="virement">Virement bancaire / CCP</option>
@@ -201,7 +201,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                   type="text"
                   value={receiptNumber}
                   onChange={(e) => setReceiptNumber(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl font-mono text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg font-mono text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   placeholder="ex: REC-542"
                   required
                 />
@@ -218,15 +218,15 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="ex: 2ème versement avant examen de créneau"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-xl text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
               />
             </div>
 
             {/* Dynamic Forecast info */}
             {type === 'installment' && (
-              <div className="p-3 bg-primary-subtle rounded-xl border border-primary-subtle-border text-xs text-primary dark:text-blue-300 flex items-center justify-between">
+              <div className="p-3 bg-primary-subtle rounded-lg border border-primary-subtle-border text-xs text-primary dark:text-blue-300 flex items-center justify-between">
                 <span>Nouveau solde restant après encaissement :</span>
-                <strong className="font-mono text-sm font-bold">{remainingAfter.toLocaleString()} DZD</strong>
+                <strong className="font-mono text-sm font-semibold">{remainingAfter.toLocaleString()} DZD</strong>
               </div>
             )}
 
@@ -235,13 +235,13 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-primary hover:bg-primary-hover active:scale-95 text-white rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-primary hover:bg-primary-hover active:scale-[0.98] text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 Valider l&apos;encaissement

@@ -252,11 +252,11 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
         {/* Header */}
         <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-slate-50 dark:bg-slate-900 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+            <div className="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center font-semibold shadow-sm">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                 {editSession ? `Modifier la Session d'Examen du ${editSession.date}` : "Programmer une Journée d'Examen Hebdomadaire"}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -279,17 +279,17 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
           <div className="p-6 overflow-y-auto space-y-6 flex-1">
             
             {/* Top Parameters Grid: Date, Centre (Searchable), Ingénieur (Searchable & Mandatory) */}
-            <div className="p-4 bg-slate-100/90 dark:bg-slate-850 rounded-xl border border-slate-300 dark:border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+            <div className="p-4 bg-slate-100/90 dark:bg-slate-850 rounded-lg border border-slate-300 dark:border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
               
               {/* 1. Date */}
               <div>
-                <label className="block text-slate-800 dark:text-slate-200 font-bold mb-1.5">
+                <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-1.5">
                   Date de la Session <span className="text-rose-500">*</span> :
                 </label>
                 <DateInput
                   value={date}
                   onChange={setDate}
-                  className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
                   required
                 />
               </div>
@@ -297,13 +297,13 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               {/* 2. Centre d'examen (Searchable Combobox + Quick Add) */}
               <div className="relative" ref={centerRef}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-slate-800 dark:text-slate-200 font-bold">
+                  <label className="block text-slate-800 dark:text-slate-200 font-semibold">
                     Centre / Piste d&apos;Examen <span className="text-rose-500">*</span> :
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsAddingCenter(true)}
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Nouveau
                   </button>
@@ -341,11 +341,11 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                             }
                           }}
                           className={`px-3 py-2 hover:bg-blue-50 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between ${
-                            effectiveCenter === c.name ? 'bg-blue-100/60 dark:bg-slate-800 font-bold text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'
+                            effectiveCenter === c.name ? 'bg-blue-100/60 dark:bg-slate-800 font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           <span>{c.name}</span>
-                          {c.commune && <span className="text-[10px] text-slate-400">{c.commune}</span>}
+                          {c.commune && <span className="text-[11px] text-slate-400">{c.commune}</span>}
                         </div>
                       ))
                     ) : (
@@ -358,13 +358,13 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               {/* 3. Ingénieur (Searchable Combobox + Quick Add + Mandatory) */}
               <div className="relative" ref={engineerRef}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-slate-800 dark:text-slate-200 font-bold">
-                    Ingénieur d&apos;État <span className="text-rose-500 font-black">* (Obligatoire)</span> :
+                  <label className="block text-slate-800 dark:text-slate-200 font-semibold">
+                    Ingénieur d&apos;État <span className="text-rose-500 font-semibold">* (Obligatoire)</span> :
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsAddingEngineer(true)}
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Nouveau
                   </button>
@@ -401,11 +401,11 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                             setIsEngineerOpen(false);
                           }}
                           className={`px-3 py-2 hover:bg-blue-50 dark:hover:bg-slate-800 cursor-pointer flex items-center justify-between ${
-                            effectiveExaminer === eng.name ? 'bg-blue-100/60 dark:bg-slate-800 font-bold text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'
+                            effectiveExaminer === eng.name ? 'bg-blue-100/60 dark:bg-slate-800 font-semibold text-blue-600 dark:text-blue-400' : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
-                          <span className="font-bold">{eng.name}</span>
-                          <span className="text-[10px] text-slate-400">{eng.title || 'Ingénieur'}</span>
+                          <span className="font-semibold">{eng.name}</span>
+                          <span className="text-[11px] text-slate-400">{eng.title || 'Ingénieur'}</span>
                         </div>
                       ))
                     ) : (
@@ -415,7 +415,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 )}
 
                 {!effectiveExaminer && (
-                  <span className="text-[10px] text-amber-600 dark:text-amber-400 block mt-1 font-semibold">
+                  <span className="text-[11px] text-amber-600 dark:text-amber-400 block mt-1 font-semibold">
                     Champ obligatoire : choisissez ou ajoutez l&apos;Ingénieur d&apos;État.
                   </span>
                 )}
@@ -424,9 +424,9 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
 
             {/* Quick Add Engineer Modal Popup */}
             {isAddingEngineer && (
-              <div className="p-4 bg-blue-50 dark:bg-slate-900 border-2 border-blue-400 dark:border-blue-600 rounded-xl space-y-3 animate-in fade-in">
+              <div className="p-4 bg-blue-50 dark:bg-slate-900 border-2 border-blue-400 dark:border-blue-600 rounded-lg space-y-3 animate-in fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="font-black text-xs text-blue-950 dark:text-blue-200 flex items-center gap-1.5">
+                  <span className="font-semibold text-xs text-blue-950 dark:text-blue-200 flex items-center gap-1.5">
                     <UserCheck className="w-4 h-4 text-blue-600" />
                     Ajout Rapide d&apos;un Ingénieur de la Circulation et de la Sécurité Routière
                   </span>
@@ -440,7 +440,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Nom et Titre de l&apos;Ingénieur * :
                     </label>
                     <input
@@ -448,12 +448,12 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                       value={newEngineerName}
                       onChange={(e) => setNewEngineerName(e.target.value)}
                       placeholder="ex: Ing. M. Makhloufi"
-                      className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-bold"
+                      className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold"
                       autoFocus
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Grade / Fonction :
                     </label>
                     <input
@@ -469,7 +469,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                   <button
                     type="button"
                     onClick={() => setIsAddingEngineer(false)}
-                    className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold"
+                    className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"
                   >
                     Annuler
                   </button>
@@ -477,7 +477,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     type="button"
                     onClick={handleQuickAddEngineer}
                     disabled={!newEngineerName.trim()}
-                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition disabled:opacity-50"
+                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50"
                   >
                     Enregistrer et Sélectionner
                   </button>
@@ -487,9 +487,9 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
 
             {/* Quick Add Center Modal Popup */}
             {isAddingCenter && (
-              <div className="p-4 bg-emerald-50 dark:bg-slate-900 border-2 border-emerald-400 dark:border-emerald-600 rounded-xl space-y-3 animate-in fade-in">
+              <div className="p-4 bg-emerald-50 dark:bg-slate-900 border-2 border-emerald-400 dark:border-emerald-600 rounded-lg space-y-3 animate-in fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="font-black text-xs text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+                  <span className="font-semibold text-xs text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-emerald-600" />
                     Ajout Rapide d&apos;un Centre ou Piste d&apos;Examen
                   </span>
@@ -502,7 +502,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                   </button>
                 </div>
                 <div className="text-xs">
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Nom du Centre / Piste * :
                   </label>
                   <input
@@ -510,7 +510,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     value={newCenterName}
                     onChange={(e) => setNewCenterName(e.target.value)}
                     placeholder="ex: Centre d'Examen Aïn Oulmene (Piste Municipale)"
-                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-bold"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold"
                     autoFocus
                   />
                 </div>
@@ -518,7 +518,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                   <button
                     type="button"
                     onClick={() => setIsAddingCenter(false)}
-                    className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold"
+                    className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"
                   >
                     Annuler
                   </button>
@@ -526,7 +526,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     type="button"
                     onClick={handleQuickAddCenter}
                     disabled={!newCenterName.trim()}
-                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition disabled:opacity-50"
+                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50"
                   >
                     Enregistrer et Sélectionner
                   </button>
@@ -538,7 +538,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
             <div className="space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white flex items-center gap-2">
                     <User className="w-4 h-4 text-blue-600" />
                     Candidats Prêts à Convoquer ({selectedCount} sélectionné{selectedCount > 1 ? 's' : ''})
                   </h3>
@@ -559,7 +559,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveFilter(tab.id as any)}
-                      className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer text-xs ${
+                      className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer text-xs ${
                         activeFilter === tab.id
                           ? 'bg-blue-600 text-white shadow-xs'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
@@ -572,10 +572,10 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               </div>
 
               {/* Candidates Table - Full row clickable, automatic exam stage, clean dues display */}
-              <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-xs">
+              <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[700px] border-collapse">
-                    <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 font-bold uppercase tracking-wider text-[11px]">
+                    <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 font-semibold text-[11px]">
                       <tr>
                         <th className="p-3 w-12 text-center">Choix</th>
                         <th className="p-3 min-w-[220px]">Candidat & Dossier</th>
@@ -624,7 +624,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                               />
                             </td>
                             <td className="p-3">
-                              <span className="font-bold text-slate-900 dark:text-white text-sm block whitespace-nowrap">
+                              <span className="font-semibold text-slate-900 dark:text-white text-sm block whitespace-nowrap">
                                 {st.first_name} {st.last_name}
                               </span>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
@@ -632,12 +632,12 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                               </span>
                             </td>
                             <td className="p-3">
-                              <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                              <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold border border-slate-200 dark:border-slate-700 whitespace-nowrap">
                                 Cat. {st.requested_category}
                               </span>
                             </td>
                             <td className="p-3">
-                              <span className={`px-2.5 py-1 rounded text-xs font-bold inline-block whitespace-nowrap ${
+                              <span className={`px-2.5 py-1 rounded text-xs font-semibold inline-block whitespace-nowrap ${
                                 isBlockedForCirc
                                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'
                                   : readyFor === 'code'
@@ -653,9 +653,9 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                             </td>
                             <td className="p-3 text-right font-mono whitespace-nowrap">
                               {remainingOwed === 0 ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs">0 DZD (Soldé)</span>
+                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs">0 DZD (Soldé)</span>
                               ) : (
-                                <span className="text-amber-600 dark:text-amber-400 font-bold text-xs">
+                                <span className="text-amber-600 dark:text-amber-400 font-semibold text-xs">
                                   {remainingOwed.toLocaleString()} DZD dû
                                 </span>
                               )}
@@ -687,7 +687,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
+                className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
               >
                 Annuler
               </button>
@@ -695,9 +695,9 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 type="button"
                 onClick={() => handleSubmit()}
                 disabled={!canValidate}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${
+                className={`px-5 py-2.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm ${
                   canValidate
-                    ? 'bg-blue-600 hover:bg-blue-700 active:scale-95 text-white'
+                    ? 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white'
                     : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed opacity-60'
                 }`}
               >

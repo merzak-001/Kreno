@@ -34,7 +34,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('scan_drafts')
-        .select('id, nin, first_name, last_name, first_name_ar, last_name_ar, birth_date, gender, birth_place, address, held_licenses, created_at')
+        .select('id, nin, first_name, last_name, first_name_ar, last_name_ar, birth_date, gender, birth_place, address, held_licenses, photo_url, created_at')
         .eq('school_id', schoolId)
         .eq('status', 'pending')
         .order('created_at', { ascending: false })
@@ -125,7 +125,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               {pendingDrafts.map((draft) => (
                 <div
                   key={draft.id}
-                  className="inline-flex items-center gap-2 bg-white dark:bg-surface border border-emerald-200 dark:border-emerald-800/70 rounded-xl px-3 py-1.5 text-xs"
+                  className="inline-flex items-center gap-2 bg-white dark:bg-surface border border-emerald-200 dark:border-emerald-800/70 rounded-lg px-3 py-1.5 text-xs"
                 >
                   <span className="font-semibold text-slate-800 dark:text-slate-100">
                     {`${draft.first_name || ''} ${draft.last_name || ''}`.trim() || 'Candidat scanné'}

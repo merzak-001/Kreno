@@ -139,11 +139,11 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           {/* Brand Header */}
           <div className="p-5 border-b border-sidebar-border flex items-center justify-between bg-black/10">
             <div className="flex items-center gap-3">
-              <KrenoLogo className="w-10 h-10 rounded-xl shadow-md shadow-blue-900/40 shrink-0" />
+              <KrenoLogo className="w-10 h-10 rounded-lg shadow-md shrink-0" />
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm tracking-tight text-white">{school.name}</span>
-                  <span className="text-[10px] bg-blue-500/20 text-blue-300 px-1.5 py-0.2 rounded font-medium border border-blue-500/30">
+                  <span className="font-semibold text-sm tracking-tight text-white">{school.name}</span>
+                  <span className="text-[11px] bg-blue-500/20 text-blue-300 px-1.5 py-0.2 rounded font-medium border border-blue-500/30">
                     DZ
                   </span>
                 </div>
@@ -165,7 +165,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
           {/* Navigation Items */}
           <nav className="p-3 space-y-1">
-            <div className="px-3 py-2 text-[10px] font-semibold tracking-wider uppercase text-slate-400">
+            <div className="px-3 py-2 text-[11px] font-semibold text-slate-400">
               Gestion Quotidienne
             </div>
             {menuItems.map((item) => {
@@ -181,9 +181,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   key={item.path}
                   href={item.path}
                   onClick={onClose}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all group ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors group ${
                     isActive 
-                      ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/30 font-semibold' 
+                      ? 'bg-blue-600 text-white shadow-sm font-semibold' 
                       : 'text-slate-300 hover:text-white hover:bg-white/6'
                   }`}
                 >
@@ -199,12 +199,12 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
 
         {/* Footer Role Switcher */}
         <div className="p-4 border-t border-sidebar-border bg-black/15">
-          <div className="bg-slate-900/80 p-3 rounded-xl border border-sidebar-border space-y-2.5">
+          <div className="bg-slate-900/80 p-3 rounded-lg border border-sidebar-border space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400 text-[11px] font-medium truncate max-w-[120px]" title={authEmail || ''}>
                 {authEmail || 'Session active'}
               </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+              <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                 isOwner 
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' 
                   : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
@@ -243,7 +243,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             className="bg-surface rounded-2xl w-full max-w-xs border border-border-subtle shadow-2xl p-5 space-y-4 text-xs"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-amber-500" />
                 <span>Accès Gérant</span>
               </h3>
@@ -268,7 +268,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   setPinError(false);
                 }}
                 placeholder="••••"
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono text-center text-base tracking-widest"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono text-center text-base "
               />
               {pinError && (
                 <p className="text-rose-600 font-semibold mt-1.5">Code PIN incorrect.</p>
@@ -278,13 +278,13 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <button
                 type="button"
                 onClick={() => setIsPinModalOpen(false)}
-                className="px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 font-semibold cursor-pointer"
+                className="px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 font-semibold cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer"
               >
                 Valider
               </button>

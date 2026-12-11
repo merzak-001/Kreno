@@ -35,7 +35,7 @@ fun FleetMentorsScreen(
         containerColor = KrenoBg,
         topBar = {
             TopAppBar(
-                title = { Text("Flotte & Moniteurs", fontWeight = FontWeight.Bold) },
+                title = { Text("Flotte et moniteurs", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
@@ -46,7 +46,7 @@ fun FleetMentorsScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { if (tab == 0) showAddVehicle = true else showAddMentor = true },
-                containerColor = KrenoEmerald,
+                containerColor = KrenoAccent,
                 contentColor = Color.White,
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Ajouter")
@@ -65,7 +65,7 @@ fun FleetMentorsScreen(
 
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (tab == 0) {
                     items(bundle.vehicles, key = { it.id }) { v ->
@@ -73,12 +73,12 @@ fun FleetMentorsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(16.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("${v.brand} ${v.model}", fontWeight = FontWeight.Bold, color = KrenoSlate)
+                                    Text("${v.brand} ${v.model}", fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                     Text("${v.plateNumber} • Cat. ${v.category}", fontSize = 12.sp, color = KrenoMuted)
                                     if (v.technicalControlExpiry.isNotBlank() || v.insuranceExpiry.isNotBlank()) {
                                         Text(
@@ -98,12 +98,12 @@ fun FleetMentorsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
+                                    .padding(16.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(m.name, fontWeight = FontWeight.Bold, color = KrenoSlate)
+                                    Text(m.name, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                     Text(m.phone.ifBlank { "Sans téléphone" }, fontSize = 12.sp, color = KrenoMuted)
                                 }
                                 Switch(checked = m.isActive, onCheckedChange = { onToggleMentor(m) })

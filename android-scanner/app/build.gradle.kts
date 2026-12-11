@@ -79,4 +79,5 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.1")
     implementation("org.jmrtd:jmrtd:0.7.42")
     implementation("net.sf.scuba:scuba-sc-android:0.0.20")
+    implementation("io.github.CshtZrgk:jp2-android:1.0.0")
 }

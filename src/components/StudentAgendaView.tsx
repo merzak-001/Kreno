@@ -280,19 +280,19 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
       </div>
 
       {dropError && (
-        <div className="p-2.5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between">
+        <div className="p-2.5 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between">
           <span>{dropError}</span>
           <button type="button" onClick={() => setDropError(null)} className="font-semibold px-2 cursor-pointer">✕</button>
         </div>
       )}
 
       {/* Wide Weekly Grid */}
-      <div className="border border-border-subtle rounded-xl overflow-hidden">
+      <div className="border border-border-subtle rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse min-w-[820px]">
             <thead>
               <tr className="bg-slate-50 dark:bg-surface-elevated/70 border-b border-border-subtle">
-                <th className="p-2.5 w-20 text-[10px] font-semibold uppercase tracking-wider text-slate-400 border-r border-border-subtle">
+                <th className="p-2.5 w-20 text-[11px] font-semibold text-slate-400 border-r border-border-subtle">
                   Heure
                 </th>
                 {weekDays.map((wd) => (
@@ -310,7 +310,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Jour disponible" />
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">{wd.shortDate}</span>
+                    <span className="text-[11px] font-mono text-slate-400">{wd.shortDate}</span>
                   </th>
                 ))}
               </tr>
@@ -320,7 +320,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                 <tr key={row.time} className={row.isLunch ? 'bg-slate-100/70 dark:bg-slate-900/40' : row.isLibre ? 'bg-emerald-50/30 dark:bg-emerald-950/10' : ''}>
                   <td className="p-2 font-mono text-[11px] font-semibold text-slate-500 border-r border-border-subtle align-top">
                     <div>{row.time}</div>
-                    <div className="text-[10px] text-slate-400 font-normal">{row.endTime}</div>
+                    <div className="text-[11px] text-slate-400 font-normal">{row.endTime}</div>
                     {row.isLibre && (
                       <span className="mt-1 inline-block px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-sans text-[9px] font-semibold">
                         Libre
@@ -389,11 +389,11 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                 <div className="flex items-center justify-between gap-1">
                                   <div className="flex items-center gap-1 font-semibold text-slate-900 dark:text-white flex-wrap">
                                     <GripVertical className="w-3 h-3 text-slate-300 shrink-0" />
-                                    <span className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${getDisciplineMeta(slot.type).pillClass}`}>
+                                    <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold ${getDisciplineMeta(slot.type).pillClass}`}>
                                       {getDisciplineMeta(slot.type).label}
                                     </span>
                                     <span
-                                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] border shrink-0 shadow-2xs ${getCategoryBadgeClass(slot.category)}`}
+                                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] border shrink-0 shadow-2xs ${getCategoryBadgeClass(slot.category)}`}
                                       title={`Permis catégorie ${slot.category}`}
                                     >
                                       <span className={`w-1.5 h-1.5 rounded-full ${getCategoryDotClass(slot.category)}`} />
@@ -410,7 +410,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                       </span>
                                     )}
                                   </div>
-                                  <span className="text-[10px] font-mono text-slate-400">1h</span>
+                                  <span className="text-[11px] font-mono text-slate-400">1h</span>
                                 </div>
 
                                 <div className="flex items-center justify-end gap-1 pt-0.5">
@@ -419,7 +419,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                       <button
                                         type="button"
                                         onClick={() => resolveScheduleSlot(student.id, slot.id, 'completed')}
-                                        className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-200 cursor-pointer text-[10px]"
+                                        className="px-1.5 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-200 cursor-pointer text-[11px]"
                                         title="Marquer Effectuée"
                                       >
                                         ✓
@@ -427,7 +427,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                       <button
                                         type="button"
                                         onClick={() => resolveScheduleSlot(student.id, slot.id, 'absent_student')}
-                                        className="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold hover:bg-amber-200 cursor-pointer text-[10px]"
+                                        className="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold hover:bg-amber-200 cursor-pointer text-[11px]"
                                         title="Absent candidat : compté sur lui + 1h payante ajoutée"
                                       >
                                         Abs
@@ -435,7 +435,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                       <button
                                         type="button"
                                         onClick={() => resolveScheduleSlot(student.id, slot.id, 'cancelled_school')}
-                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-blue-100 hover:text-blue-700 cursor-pointer text-[10px]"
+                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-blue-100 hover:text-blue-700 cursor-pointer text-[11px]"
                                         title="Annulée par l'école : +1h gratuite offerte automatiquement"
                                       >
                                         École
@@ -445,7 +445,7 @@ export function StudentAgendaView({ student, slots }: StudentAgendaViewProps) {
                                     <button
                                       type="button"
                                       onClick={() => resolveScheduleSlot(student.id, slot.id, 'scheduled')}
-                                      className="text-[10px] font-semibold text-slate-500 hover:text-blue-600 inline-flex items-center gap-0.5 cursor-pointer"
+                                      className="text-[11px] font-semibold text-slate-500 hover:text-blue-600 inline-flex items-center gap-0.5 cursor-pointer"
                                       title="Remettre en Planifiée"
                                     >
                                       <RotateCcw className="w-2.5 h-2.5" />

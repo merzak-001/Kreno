@@ -36,7 +36,7 @@ fun ScheduleScreen(
             if (bundle.students.isNotEmpty()) {
                 FloatingActionButton(
                     onClick = { showCreate = true },
-                    containerColor = KrenoEmerald,
+                    containerColor = KrenoAccent,
                     contentColor = Color.White,
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Nouvelle séance")
@@ -50,7 +50,7 @@ fun ScheduleScreen(
                 .padding(padding),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf("scheduled" to "Planifiées", "completed" to "Terminées", "all" to "Toutes").forEach { (k, lbl) ->
@@ -60,21 +60,21 @@ fun ScheduleScreen(
 
             LazyColumn(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 84.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(filtered, key = { it.id }) { slot ->
                     Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(slot.studentName, fontWeight = FontWeight.Bold, color = KrenoSlate)
+                                Text(slot.studentName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                 Text(
-                                    slot.type.uppercase(),
+                                    slot.type.replaceFirstChar { it.uppercase() },
                                     fontSize = 11.sp,
-                                    color = KrenoIndigo,
+                                    color = KrenoAccent,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
@@ -86,7 +86,7 @@ fun ScheduleScreen(
                             if (slot.status == "scheduled") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(onClick = { onUpdateSlotStatus(slot.id, "completed") }) {
-                                        Text("Terminer", color = KrenoEmerald)
+                                        Text("Terminer", color = KrenoAccent)
                                     }
                                     TextButton(onClick = { onUpdateSlotStatus(slot.id, "absent") }) {
                                         Text("Absent", color = KrenoAmber)
@@ -140,7 +140,7 @@ fun ScheduleScreen(
                         OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text("Début") }, modifier = Modifier.weight(1f), singleLine = true)
                         OutlinedTextField(value = end, onValueChange = { end = it }, label = { Text("Fin") }, modifier = Modifier.weight(1f), singleLine = true)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("code", "creneau", "circulation").forEach { t ->
                             FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t) })
                         }

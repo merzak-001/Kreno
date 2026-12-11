@@ -86,7 +86,7 @@ fun FinancesScreen(
             if (bundle.students.isNotEmpty()) {
                 FloatingActionButton(
                     onClick = { showAdd = true },
-                    containerColor = KrenoEmerald,
+                    containerColor = KrenoAccent,
                     contentColor = Color.White,
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Nouveau paiement")
@@ -103,11 +103,11 @@ fun FinancesScreen(
         ) {
             // Year Filter
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Filtre par année", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterChip(
                             selected = selectedYear == "ALL",
@@ -126,7 +126,7 @@ fun FinancesScreen(
                     Text("Filtre par mois", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterChip(
                             selected = selectedMonth == "ALL",
@@ -143,7 +143,7 @@ fun FinancesScreen(
                     }
 
                     Text("Méthode de paiement", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("ALL" to "Toutes", "especes" to "Espèces", "virement" to "Virement", "cheque" to "Chèque").forEach { (k, lbl) ->
                             FilterChip(
                                 selected = selectedMethod == k,
@@ -157,13 +157,13 @@ fun FinancesScreen(
 
             // KPI Grid (2x2)
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FinanceKpiCard(
                             title = "Recettes (période)",
                             value = formatDzd(periodRevenue),
                             sub = "${filteredPayments.size} versement(s)",
-                            valueColor = KrenoEmerald,
+                            valueColor = KrenoAccent,
                             modifier = Modifier.weight(1f),
                         )
                         FinanceKpiCard(
@@ -174,12 +174,12 @@ fun FinancesScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FinanceKpiCard(
                             title = "Moyenne / versement",
                             value = formatDzd(avgPayment),
                             sub = "Sur la période",
-                            valueColor = KrenoIndigo,
+                            valueColor = KrenoAccent,
                             modifier = Modifier.weight(1f),
                         )
                         FinanceKpiCard(
@@ -196,8 +196,8 @@ fun FinancesScreen(
             // Monthly Bar Chart Card
             item {
                 Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Évolution mensuelle ($chartYear)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = KrenoSlate)
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Recettes par mois ($chartYear)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = KrenoSlate)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -219,13 +219,13 @@ fun FinancesScreen(
                                             .height((78 * ratio).dp)
                                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                                             .background(
-                                                if (sum <= 0) Color(0xFFE2E8F0)
-                                                else if (isHighlighted) KrenoIndigo
-                                                else KrenoEmerald
+                                                if (sum <= 0) KrenoHairline
+                                                else if (isHighlighted) KrenoAccent
+                                                else KrenoAccent
                                             ),
                                     )
                                     Spacer(Modifier.height(4.dp))
-                                    Text(label.take(3), fontSize = 9.sp, color = if (isHighlighted) KrenoIndigo else KrenoMuted)
+                                    Text(label.take(3), fontSize = 11.sp, color = if (isHighlighted) KrenoAccent else KrenoMuted)
                                 }
                             }
                         }
@@ -236,10 +236,10 @@ fun FinancesScreen(
             // Method Breakdown Card
             item {
                 Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Répartition par méthode", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = KrenoSlate)
-                        MethodProgressRow("Espèces", especesSum, periodRevenue, KrenoEmerald)
-                        MethodProgressRow("Virement", virementSum, periodRevenue, KrenoIndigo)
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Répartition par méthode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = KrenoSlate)
+                        MethodProgressRow("Espèces", especesSum, periodRevenue, KrenoPositive)
+                        MethodProgressRow("Virement", virementSum, periodRevenue, KrenoPositive)
                         MethodProgressRow("Chèque", chequeSum, periodRevenue, KrenoAmber)
                     }
                 }
@@ -248,7 +248,7 @@ fun FinancesScreen(
             item {
                 Text(
                     "Versements filtrés (${filteredPayments.size})",
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     color = KrenoSlate,
                 )
@@ -271,7 +271,7 @@ fun FinancesScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -279,7 +279,7 @@ fun FinancesScreen(
                                 Text(studentName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                 Text("${pay.date} • ${pay.method} • ${pay.type}", fontSize = 12.sp, color = KrenoMuted)
                             }
-                            Text(formatDzd(pay.amount), fontWeight = FontWeight.Bold, color = KrenoEmerald)
+                            Text(formatDzd(pay.amount), fontWeight = FontWeight.SemiBold, color = KrenoPositive)
                         }
                     }
                 }
@@ -322,7 +322,7 @@ fun FinancesScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("especes", "virement", "cheque").forEach { m ->
                             FilterChip(selected = method == m, onClick = { method = m }, label = { Text(m) })
                         }
@@ -356,10 +356,11 @@ private fun FinanceKpiCard(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, fontSize = 11.sp, color = KrenoMuted)
-            Text(value, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = valueColor)
+            Text(value, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = valueColor)
             Text(sub, fontSize = 11.sp, color = KrenoMuted)
         }
     }
@@ -380,7 +381,7 @@ private fun MethodProgressRow(label: String, amount: Double, total: Double, colo
                 .height(7.dp)
                 .clip(RoundedCornerShape(4.dp)),
             color = color,
-            trackColor = Color(0xFFF1F5F9),
+            trackColor = KrenoRaised,
         )
     }
 }

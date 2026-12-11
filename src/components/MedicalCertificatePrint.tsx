@@ -139,9 +139,16 @@ export function MedicalCertificatePrint({ student, school }: MedicalCertificateP
           </p>
         </div>
 
-        <div className="w-[100px] h-[108px] border border-dashed border-black flex flex-col items-center justify-center text-center text-[10px] font-bold leading-snug px-2">
-          <span>صورة شمسية ملونة</span>
-          <span>و مأخوذة حديثا</span>
+        <div className="w-[100px] h-[108px] border border-dashed border-black flex flex-col items-center justify-center text-center text-[10px] font-bold leading-snug px-2 overflow-hidden">
+          {student.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={student.photo_url} alt="Photo candidat" className="w-full h-full object-cover" />
+          ) : (
+            <>
+              <span>صورة شمسية ملونة</span>
+              <span>و مأخوذة حديثا</span>
+            </>
+          )}
         </div>
       </div>
 

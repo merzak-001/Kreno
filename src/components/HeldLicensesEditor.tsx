@@ -62,17 +62,17 @@ export function HeldLicensesEditor({
     : undefined;
 
   return (
-    <div className="mt-4 p-4 rounded-xl border border-border-subtle bg-slate-50/70 dark:bg-slate-900/40 space-y-3">
+    <div className="mt-3 p-3 rounded-xl border border-border-subtle bg-slate-50/70 dark:bg-slate-900/40 space-y-2">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
-          <Award className="w-4 h-4 text-primary" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <Award className="w-3.5 h-3.5 text-primary" />
           <span>Permis déjà obtenus (الأصناف المتحصل عليها من قبل)</span>
         </div>
 
         <div className="flex items-center gap-2">
           {rule.prerequisite && prereqEntry?.obtained_date && (
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                 eligibility.seniorityMet
                   ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                   : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
@@ -95,7 +95,7 @@ export function HeldLicensesEditor({
       </div>
 
       {rule.prerequisite && !prereqEntry && (
-        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-[11px] text-blue-900 dark:text-blue-200">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 text-[11px] text-blue-900 dark:text-blue-200">
           <span>
             Prérequis pour <strong>{requestedCategory}</strong> : Catégorie <strong>{rule.prerequisite}</strong> (+ {rule.minSeniorityYears} ans d&apos;ancienneté).
           </span>
@@ -111,23 +111,23 @@ export function HeldLicensesEditor({
 
       {heldLicenses.length === 0 ? (
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          Aucun permis antérieur renseigné. Rempli automatiquement par scan NFC du permis, ou cliquez sur « Ajouter un permis » pour saisir manuellement (copie / carte ID seule).
+          Aucun permis antérieur renseigné. Rempli automatiquement par scan NFC du permis, ou cliquez sur « Ajouter un permis ».
         </p>
       ) : (
-        <div className="space-y-2.5">
+        <div className={heldLicenses.length > 2 ? 'space-y-2 max-h-[176px] overflow-y-auto pr-1' : 'space-y-2'}>
           {heldLicenses.map((item, idx) => (
             <div
               key={`${item.category}-${idx}`}
-              className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-border-subtle grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs"
+              className="px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-border-subtle grid grid-cols-1 sm:grid-cols-12 gap-2 items-end text-xs"
             >
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                   Catégorie
                 </label>
                 <select
                   value={item.category}
                   onChange={(e) => updateAt(idx, { category: e.target.value as LicenseCategory })}
-                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-bold"
+                  className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-semibold"
                 >
                   {ALL_CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -136,7 +136,7 @@ export function HeldLicensesEditor({
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                   N° Permis (الرقم)
                 </label>
                 <input
@@ -144,34 +144,34 @@ export function HeldLicensesEditor({
                   value={item.license_number}
                   onChange={(e) => updateAt(idx, { license_number: e.target.value })}
                   placeholder="ex: 19/124578"
-                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-mono"
+                  className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs font-mono"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                   Date (التاريخ)
                 </label>
                 <DateInput
                   value={item.obtained_date}
                   onChange={(v) => updateAt(idx, { obtained_date: v })}
-                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                  className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                   Expiration
                 </label>
                 <DateInput
                   value={item.expiry_date || ''}
                   onChange={(v) => updateAt(idx, { expiry_date: v || undefined })}
-                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                  className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-0.5">
                   Autorité (هيئة الإصدار)
                 </label>
                 <input
@@ -179,7 +179,7 @@ export function HeldLicensesEditor({
                   value={item.issuing_authority || ''}
                   onChange={(e) => updateAt(idx, { issuing_authority: e.target.value })}
                   placeholder="Wilaya de Sétif"
-                  className="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
+                  className="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-800 border border-border-subtle rounded-lg text-xs"
                 />
               </div>
 
@@ -188,7 +188,8 @@ export function HeldLicensesEditor({
                   type="button"
                   onClick={() => removeAt(idx)}
                   title="Supprimer cette catégorie"
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                  aria-label="Supprimer cette catégorie"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

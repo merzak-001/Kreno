@@ -50,13 +50,14 @@ fun PipelineScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (list.isEmpty()) {
                 item {
                     Card(
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
                     ) {
                         Text(
                             "Aucun candidat dans l'étape « ${selectedStage.label} ».",
@@ -70,17 +71,18 @@ fun PipelineScreen(
                     Card(
                         shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
                         modifier = Modifier.clickable { onOpenStudent(student) },
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(student.fullName, fontWeight = FontWeight.Bold, color = KrenoSlate)
+                                Text(student.fullName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                 Text(
                                     "${student.dossierNumber} • Cat. ${student.requestedCategory}",
                                     fontSize = 12.sp,

@@ -153,6 +153,7 @@ export interface Student {
   
   // Identification
   nin: string;
+  photo_url?: string;
   blood_type?: string;
   first_name: string;
   last_name: string;

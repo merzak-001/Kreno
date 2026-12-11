@@ -638,60 +638,142 @@ object SupabaseClient {
         return arr
     }
 
+    enum class DraftSyncStatus { CREATED, UPDATED, UNCHANGED }
+
+    private fun optClean(obj: JSONObject, key: String): String {
+        if (obj.isNull(key)) return ""
+        return obj.optString(key, "").trim()
+    }
+
+    private fun canonicalLicenses(arr: JSONArray?): List<String> {
+        if (arr == null) return emptyList()
+        val list = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            list.add(
+                listOf(
+                    optClean(o, "category"),
+                    optClean(o, "license_number"),
+                    optClean(o, "obtained_date"),
+                    optClean(o, "expiry_date"),
+                    optClean(o, "issuing_authority"),
+                ).joinToString("|"),
+            )
+        }
+        return list
+    }
+
     /**
      * Uploads a scan draft to Supabase scan_drafts.
-     * Returns true if a new draft was created, or false if an identical pending draft already exists (no duplicate).
+     * - CREATED: inserted a new pending draft
+     * - UPDATED: updated an existing pending draft because transmitted fields changed
+     * - UNCHANGED: an identical pending draft already exists (no duplicate created)
      */
-    fun createScanDraft(session: SupabaseSession, candidate: ScannedCandidate): Result<Boolean> {
+    fun createScanDraft(session: SupabaseSession, candidate: ScannedCandidate): Result<DraftSyncStatus> {
         return try {
             val sid = enc(session.schoolId)
             val ninClean = candidate.nin.trim()
+            val firstNameClean = candidate.firstName.trim()
+            val lastNameClean = candidate.lastName.trim()
+            val firstNameArClean = candidate.firstNameAr.trim()
+            val lastNameArClean = candidate.lastNameAr.trim()
+            val birthDateClean = candidate.birthDate.trim()
+            val genderClean = candidate.gender.trim()
+            val birthPlaceClean = candidate.birthPlace.trim()
+            val addressClean = candidate.address.trim()
+            val photoClean = candidate.photoBase64.trim()
             val heldArr = heldLicensesToJsonArray(candidate.heldLicenses)
-            if (ninClean.isNotEmpty()) {
-                val existing = getArray(
+
+            val selectCols = "id,nin,first_name,last_name,first_name_ar,last_name_ar,birth_date,gender,birth_place,address,held_licenses,photo_url"
+            val existing = when {
+                ninClean.isNotEmpty() -> getArray(
                     session,
-                    "/rest/v1/scan_drafts?school_id=eq.$sid&status=eq.pending&nin=eq.${enc(ninClean)}&select=id",
+                    "/rest/v1/scan_drafts?school_id=eq.$sid&status=eq.pending&nin=eq.${enc(ninClean)}&select=$selectCols",
                 )
-                if (existing.length() > 0) {
-                    val existingId = existing.getJSONObject(0).getString("id")
-                    val patchBody = JSONObject()
-                        .put("first_name", candidate.firstName)
-                        .put("last_name", candidate.lastName)
-                        .put("first_name_ar", candidate.firstNameAr)
-                        .put("last_name_ar", candidate.lastNameAr)
-                        .put("birth_date", candidate.birthDate)
-                        .put("gender", candidate.gender)
-                        .put("birth_place", candidate.birthPlace)
-                        .put("address", candidate.address)
-                        .put("held_licenses", heldArr)
-                    request(
-                        "PATCH",
-                        "/rest/v1/scan_drafts?id=eq.${enc(existingId)}&school_id=eq.$sid",
-                        session.accessToken,
-                        patchBody.toString(),
-                    )
-                    return Result.success(false) // Updated existing draft, no duplicate
+                firstNameClean.isNotEmpty() && lastNameClean.isNotEmpty() -> getArray(
+                    session,
+                    "/rest/v1/scan_drafts?school_id=eq.$sid&status=eq.pending&first_name=eq.${enc(firstNameClean)}&last_name=eq.${enc(lastNameClean)}&birth_date=eq.${enc(birthDateClean)}&select=$selectCols",
+                )
+                else -> JSONArray()
+            }
+
+            if (existing.length() > 0) {
+                val row = existing.getJSONObject(0)
+                val existingId = row.getString("id")
+
+                val mergedNin = ninClean.ifBlank { optClean(row, "nin") }
+                val mergedFirstName = firstNameClean.ifBlank { optClean(row, "first_name") }
+                val mergedLastName = lastNameClean.ifBlank { optClean(row, "last_name") }
+                val mergedFirstNameAr = firstNameArClean.ifBlank { optClean(row, "first_name_ar") }
+                val mergedLastNameAr = lastNameArClean.ifBlank { optClean(row, "last_name_ar") }
+                val mergedBirthDate = birthDateClean.ifBlank { optClean(row, "birth_date") }
+                val mergedGender = genderClean.ifBlank { optClean(row, "gender") }
+                val mergedBirthPlace = birthPlaceClean.ifBlank { optClean(row, "birth_place") }
+                val mergedAddress = addressClean.ifBlank { optClean(row, "address") }
+                val mergedPhoto = photoClean.ifBlank { optClean(row, "photo_url") }
+                val existingHeld = row.optJSONArray("held_licenses") ?: JSONArray()
+                val mergedHeld = if (heldArr.length() > 0) heldArr else existingHeld
+
+                val samePayload =
+                    optClean(row, "nin") == mergedNin &&
+                        optClean(row, "first_name") == mergedFirstName &&
+                        optClean(row, "last_name") == mergedLastName &&
+                        optClean(row, "first_name_ar") == mergedFirstNameAr &&
+                        optClean(row, "last_name_ar") == mergedLastNameAr &&
+                        optClean(row, "birth_date") == mergedBirthDate &&
+                        optClean(row, "gender") == mergedGender &&
+                        optClean(row, "birth_place") == mergedBirthPlace &&
+                        optClean(row, "address") == mergedAddress &&
+                        optClean(row, "photo_url") == mergedPhoto &&
+                        canonicalLicenses(existingHeld) == canonicalLicenses(mergedHeld)
+
+                if (samePayload) {
+                    return Result.success(DraftSyncStatus.UNCHANGED)
                 }
+
+                val patchBody = JSONObject()
+                    .put("nin", mergedNin)
+                    .put("first_name", mergedFirstName)
+                    .put("last_name", mergedLastName)
+                    .put("first_name_ar", mergedFirstNameAr)
+                    .put("last_name_ar", mergedLastNameAr)
+                    .put("birth_date", mergedBirthDate)
+                    .put("gender", mergedGender)
+                    .put("birth_place", mergedBirthPlace)
+                    .put("address", mergedAddress)
+                    .put("held_licenses", mergedHeld)
+                    .put("photo_url", mergedPhoto)
+                val (patchCode, patchText) = request(
+                    "PATCH",
+                    "/rest/v1/scan_drafts?id=eq.${enc(existingId)}&school_id=eq.$sid",
+                    session.accessToken,
+                    patchBody.toString(),
+                )
+                if (patchCode !in 200..299) {
+                    return Result.failure(Exception("Erreur mise à jour brouillon ($patchCode): $patchText"))
+                }
+                return Result.success(DraftSyncStatus.UPDATED)
             }
 
             val body = JSONObject()
                 .put("school_id", session.schoolId)
                 .put("nin", ninClean)
-                .put("first_name", candidate.firstName)
-                .put("last_name", candidate.lastName)
-                .put("first_name_ar", candidate.firstNameAr)
-                .put("last_name_ar", candidate.lastNameAr)
-                .put("birth_date", candidate.birthDate)
-                .put("gender", candidate.gender)
-                .put("birth_place", candidate.birthPlace)
-                .put("address", candidate.address)
+                .put("first_name", firstNameClean)
+                .put("last_name", lastNameClean)
+                .put("first_name_ar", firstNameArClean)
+                .put("last_name_ar", lastNameArClean)
+                .put("birth_date", birthDateClean)
+                .put("gender", genderClean)
+                .put("birth_place", birthPlaceClean)
+                .put("address", addressClean)
                 .put("held_licenses", heldArr)
+                .put("photo_url", photoClean)
                 .put("status", "pending")
             val (code, text) = request("POST", "/rest/v1/scan_drafts", session.accessToken, body.toString())
             if (code !in 200..299) {
                 Result.failure(Exception("Erreur brouillon ($code): $text"))
             } else {
-                Result.success(true)
+                Result.success(DraftSyncStatus.CREATED)
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -711,6 +793,7 @@ object SupabaseClient {
                 .put("birth_place", candidate.birthPlace)
                 .put("address", candidate.address)
                 .put("held_licenses", heldLicensesToJsonArray(candidate.heldLicenses))
+                .put("photo_url", candidate.photoBase64)
 
             val message = JSONObject()
                 .put("topic", "nfc-scan-${session.schoolId}")

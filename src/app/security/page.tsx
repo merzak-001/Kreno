@@ -25,7 +25,7 @@ export default function SecurityPage() {
     return (
       <div className="bg-surface p-10 rounded-2xl border border-border-subtle text-center space-y-2 max-w-md mx-auto mt-10">
         <ShieldCheck className="w-8 h-8 text-amber-500 mx-auto" />
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           Accès réservé au Gérant
         </h2>
         <p className="text-xs text-slate-500">
@@ -100,7 +100,7 @@ export default function SecurityPage() {
               <span className="text-xs text-slate-400 font-mono">{authEmail}</span>
             )}
           </div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
             Sécurité, Mot de passe &amp; Code PIN
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -113,7 +113,7 @@ export default function SecurityPage() {
         {/* 1. Change Owner Login Password */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
             <div>
@@ -134,7 +134,7 @@ export default function SecurityPage() {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
               />
             </div>
             <div>
@@ -147,7 +147,7 @@ export default function SecurityPage() {
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
               />
             </div>
             <div>
@@ -160,13 +160,13 @@ export default function SecurityPage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated"
               />
             </div>
 
             {pwFeedback && (
               <div
-                className={`p-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-2 ${
+                className={`p-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-2 ${
                   pwFeedback.ok
                     ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 text-emerald-700 dark:text-emerald-300'
                     : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 text-amber-800 dark:text-amber-200'
@@ -180,7 +180,7 @@ export default function SecurityPage() {
             <button
               type="submit"
               disabled={pwLoading}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold cursor-pointer transition"
+              className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold cursor-pointer transition"
             >
               {pwLoading ? 'Mise à jour...' : 'Enregistrer le mot de passe'}
             </button>
@@ -190,7 +190,7 @@ export default function SecurityPage() {
         {/* 2. Change Owner PIN */}
         <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border-subtle pb-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
@@ -212,7 +212,7 @@ export default function SecurityPage() {
                 value={currentPin}
                 onChange={(e) => setCurrentPin(e.target.value)}
                 placeholder="••••"
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
               />
             </div>
             <div>
@@ -227,7 +227,7 @@ export default function SecurityPage() {
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
                 placeholder="••••"
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
               />
             </div>
             <div>
@@ -242,13 +242,13 @@ export default function SecurityPage() {
                 value={confirmPin}
                 onChange={(e) => setConfirmPin(e.target.value)}
                 placeholder="••••"
-                className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
+                className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-mono"
               />
             </div>
 
             {pinFeedback && (
               <div
-                className={`p-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-2 ${
+                className={`p-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-2 ${
                   pinFeedback.ok
                     ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 text-emerald-700 dark:text-emerald-300'
                     : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 text-amber-800 dark:text-amber-200'
@@ -261,7 +261,7 @@ export default function SecurityPage() {
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer transition"
+              className="w-full py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer transition"
             >
               Mettre à jour le Code PIN
             </button>

@@ -99,7 +99,7 @@ export default function CandidatesPage() {
           </div>
 
           {/* Status Segmented Tabs: Default Active */}
-          <div className="flex items-center bg-slate-100 dark:bg-surface-elevated p-1 rounded-xl border border-border-subtle text-xs font-medium">
+          <div className="flex items-center bg-slate-100 dark:bg-surface-elevated p-1 rounded-lg border border-border-subtle text-xs font-medium">
             <button
               onClick={() => setStatusFilter('active')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition cursor-pointer ${
@@ -110,9 +110,9 @@ export default function CandidatesPage() {
             >
               <Clock className="w-4 h-4 text-blue-500" />
               <span>En cours de formation</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${
                 statusFilter === 'active' 
-                  ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold' 
+                  ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-semibold' 
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
               }`}>
                 {counts.active}
@@ -129,9 +129,9 @@ export default function CandidatesPage() {
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <span>Permis Obtenu / Terminés</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+              <span className={`px-2 py-0.5 rounded-full text-[11px] ${
                 statusFilter === 'graduated' 
-                  ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold' 
+                  ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-semibold' 
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
               }`}>
                 {counts.graduated}
@@ -147,7 +147,7 @@ export default function CandidatesPage() {
               }`}
             >
               <span>Tous</span>
-              <span className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full text-[10px] text-slate-600 dark:text-slate-300 font-bold">
+              <span className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
                 {counts.total}
               </span>
             </button>
@@ -167,8 +167,8 @@ export default function CandidatesPage() {
                 setLocalSearch(e.target.value);
                 if (globalSearch) setGlobalSearch(''); // sync
               }}
-              placeholder="Rechercher par nom, prénom, NIN, téléphone, dossier..."
-              className="w-full pr-8 pl-10 py-2.5 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400"
+              placeholder="Rechercher"
+              className="w-full pr-8 pl-10 py-2.5 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
             />
             {localSearch && (
               <button 
@@ -187,7 +187,7 @@ export default function CandidatesPage() {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1.5 rounded-xl transition cursor-pointer text-xs font-medium border ${
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer text-xs font-medium border ${
                   categoryFilter === cat
                     ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                     : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -204,7 +204,7 @@ export default function CandidatesPage() {
       <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle uppercase text-[10px] tracking-wider font-semibold">
+            <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold">
               <tr>
                 <th className="py-3 px-4">Dossier / Identité</th>
                 <th className="py-3 px-4">Catégorie & NIN</th>
@@ -233,7 +233,7 @@ export default function CandidatesPage() {
                       {/* 1. Dossier & Name */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 font-semibold flex items-center justify-center text-xs shrink-0 border border-blue-200/50 dark:border-blue-900/50">
+                          <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 font-semibold flex items-center justify-center text-xs shrink-0 border border-blue-200/50 dark:border-blue-900/50">
                             {student.first_name[0]}{student.last_name[0]}
                           </div>
                           <div>
@@ -252,7 +252,7 @@ export default function CandidatesPage() {
 
                       {/* 2. Catégorie & NIN */}
                       <td className="py-3.5 px-4">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
                           Catégorie {student.requested_category}
                         </span>
                         <span className="font-mono text-[11px] text-slate-400 block mt-1">
@@ -305,7 +305,7 @@ export default function CandidatesPage() {
                             <span className="text-amber-600 dark:text-amber-400 font-medium text-xs">
                               Reste {remaining.toLocaleString()} DZD
                             </span>
-                            <span className="text-[10px] text-slate-400 block font-sans">
+                            <span className="text-[11px] text-slate-400 block font-sans">
                               Versé: {(student.amount_paid || 0).toLocaleString()} DZD
                             </span>
                           </div>

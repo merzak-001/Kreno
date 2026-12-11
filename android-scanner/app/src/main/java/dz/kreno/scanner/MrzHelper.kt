@@ -43,6 +43,22 @@ object MrzHelper {
         }.joinToString("")
     }
 
+    private fun mrzCheckDigit(field: String): Char {
+        val weights = intArrayOf(7, 3, 1)
+        var sum = 0
+        for (i in field.indices) {
+            val ch = field[i]
+            val v = when (ch) {
+                '<' -> 0
+                in '0'..'9' -> ch - '0'
+                in 'A'..'Z' -> ch - 'A' + 10
+                else -> 0
+            }
+            sum += v * weights[i % 3]
+        }
+        return ('0' + (sum % 10))
+    }
+
     private fun isValidYyMmDd(s: String): Boolean {
         if (s.length != 6 || !s.all { it.isDigit() }) return false
         val mm = s.substring(2, 4).toIntOrNull() ?: return false
@@ -67,7 +83,7 @@ object MrzHelper {
             .map { it.trim() }
             .filter { it.length >= 16 }
 
-        val line2Regex = Regex("([0-9OQDILZSBG]{6})[0-9OQDILZSBG]([MF<])([0-9OQDILZSBG]{6})")
+        val line2Regex = Regex("([0-9OQDILZSBG]{6})([0-9OQDILZSBG])([MF<])([0-9OQDILZSBG]{6})([0-9OQDILZSBG])")
 
         for (i in 0 until lines.size - 1) {
             val l1 = lines[i]
@@ -77,17 +93,25 @@ object MrzHelper {
                 l1.startsWith("D1") || l1.startsWith("D2") || l1.startsWith("DF")
             val startsId = l1.startsWith("ID") || l1.startsWith("I<") || l1.startsWith("1D") ||
                 isDrivingLicense || (dzaIdx in 1..4)
-            if (startsId && l2.length >= 14) {
+            if (startsId && l2.length >= 15) {
                 val docStart = if (dzaIdx in 1..4) dzaIdx + 3 else 5
-                val rawDoc = l1.substring(docStart, minOf(docStart + 9, l1.length)).replace("<", "").trim()
-                val docNum = fixDigits(rawDoc)
+                val rawDocSlice = l1.substring(docStart, minOf(docStart + 9, l1.length))
+                val docChkRaw = l1.getOrNull(docStart + 9)
+                val docNum = if (isDrivingLicense) rawDocSlice.replace("<", "").trim() else fixDigits(rawDocSlice.replace("<", "").trim())
 
-                val m2 = line2Regex.find(l2)
-                val dob = fixDigits(m2?.groupValues?.get(1) ?: l2.substring(0, 6))
-                val sexChar = m2?.groupValues?.get(2)?.firstOrNull() ?: l2.getOrNull(7) ?: 'M'
-                val exp = fixDigits(m2?.groupValues?.get(3) ?: l2.substring(8, 14))
+                val m2 = line2Regex.find(l2) ?: continue
+                val dob = fixDigits(m2.groupValues[1])
+                val dobChk = fixDigits(m2.groupValues[2]).firstOrNull() ?: continue
+                val sexChar = m2.groupValues[3].firstOrNull() ?: 'M'
+                val exp = fixDigits(m2.groupValues[4])
+                val expChk = fixDigits(m2.groupValues[5]).firstOrNull() ?: continue
 
-                if (docNum.length >= 6 && isValidYyMmDd(dob) && isValidYyMmDd(exp)) {
+                // Verify ICAO 7-3-1 check digits on DOB and Expiry (and DocNum if present) so OCR typos never trigger BAC failure
+                val dobOk = isValidYyMmDd(dob) && mrzCheckDigit(dob) == dobChk
+                val expOk = isValidYyMmDd(exp) && mrzCheckDigit(exp) == expChk
+                val docOk = docChkRaw == null || mrzCheckDigit(rawDocSlice) == fixDigits(docChkRaw.toString()).firstOrNull()
+
+                if (docNum.length >= 6 && dobOk && expOk && docOk) {
                     val ninCandidate = fixDigits(l1.drop(docStart + 10).replace("<", "")).filter { it.isDigit() }
                     val gender = if (sexChar == 'F') "Femme" else "Homme"
 

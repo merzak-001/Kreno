@@ -67,11 +67,11 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
         {/* Header */}
         <div className="px-6 py-5 border-b border-border-subtle flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center font-semibold">
               <Car className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-sm text-slate-900 dark:text-white">
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
                 {vehicleToEdit ? 'Modifier le Véhicule' : 'Ajouter un Véhicule'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -81,7 +81,7 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
           </div>
           <button 
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-surface-elevated transition cursor-pointer"
+            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-elevated transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -91,7 +91,7 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Marque (ex: Renault, Peugeot) *
               </label>
               <input
@@ -100,12 +100,12 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 placeholder="ex: Renault"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
 
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Modèle (ex: Clio 4, 208) *
               </label>
               <input
@@ -114,14 +114,14 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 placeholder="ex: Clio 4"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Matricule / Immatriculation *
               </label>
               <input
@@ -130,18 +130,18 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
                 value={plateNumber}
                 onChange={(e) => setPlateNumber(e.target.value)}
                 placeholder="12456-118-19"
-                className="w-full px-3 py-2 font-mono bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 font-mono bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
 
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Catégorie de Permis *
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as LicenseCategory)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               >
                 <option value="B">Catégorie B (Tourisme)</option>
                 <option value="A">Catégorie A (Moto)</option>
@@ -158,24 +158,24 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
 
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border-subtle">
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Validité Assurance :
               </label>
               <DateInput
                 value={insuranceExpiry}
                 onChange={setInsuranceExpiry}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
 
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                 Contrôle Technique :
               </label>
               <DateInput
                 value={technicalControlExpiry}
                 onChange={setTechnicalControlExpiry}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-xl text-slate-900 dark:text-white font-bold"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
           </div>
@@ -185,13 +185,13 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-surface-elevated rounded-xl font-bold transition cursor-pointer"
+              className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-surface-elevated rounded-lg font-semibold transition cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition shadow-md shadow-blue-600/20 cursor-pointer"
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition shadow-md cursor-pointer"
             >
               {vehicleToEdit ? 'Mettre à jour' : 'Enregistrer le véhicule'}
             </button>

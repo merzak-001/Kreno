@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS public.students (
   contract_details jsonb DEFAULT '{}'::jsonb,
   held_licenses jsonb DEFAULT '[]'::jsonb,
   availability jsonb DEFAULT '{}'::jsonb,
+  photo_url text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -418,13 +419,16 @@ CREATE TABLE IF NOT EXISTS public.scan_drafts (
   birth_place text,
   address text,
   held_licenses jsonb NOT NULL DEFAULT '[]'::jsonb,
+  photo_url text,
   status text NOT NULL CHECK (status IN ('pending', 'completed')) DEFAULT 'pending',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS photo_url text;
 ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS first_name_ar text;
 ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS last_name_ar text;
 ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS held_licenses jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE public.scan_drafts ADD COLUMN IF NOT EXISTS photo_url text;
 
 CREATE INDEX IF NOT EXISTS idx_scan_drafts_school_status ON public.scan_drafts(school_id, status, created_at DESC);
 

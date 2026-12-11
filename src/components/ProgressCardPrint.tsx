@@ -153,7 +153,12 @@ export function ProgressCardPrint({ student }: ProgressCardPrintProps) {
             </div>
           </div>
 
-          <div className="w-[26mm] min-h-[25mm] border border-black rounded-xl shrink-0" />
+          <div className="w-[26mm] min-h-[25mm] border border-black rounded-xl shrink-0 overflow-hidden flex items-center justify-center">
+            {student.photo_url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={student.photo_url} alt="Photo candidat" className="w-full h-full object-cover" />
+            )}
+          </div>
         </div>
 
         {/* Target Category Strip (الصنف المستهدف) */}

@@ -45,7 +45,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           {onOpenSidebar && (
             <button
               onClick={onOpenSidebar}
-              className="p-2 rounded-xl border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition lg:hidden cursor-pointer shrink-0"
+              className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition lg:hidden cursor-pointer shrink-0"
               aria-label="Ouvrir le menu"
             >
               <Menu className="w-4 h-4" />
@@ -57,8 +57,8 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher candidat, NIN, téléphone..."
-              className="w-full pr-4 pl-10 py-2 bg-slate-100/80 dark:bg-surface-elevated border border-border-subtle rounded-xl text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all text-slate-900 dark:text-slate-100 placeholder-slate-400"
+              placeholder="Rechercher"
+              className="w-full pr-4 pl-10 py-2 bg-slate-100/80 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
             />
           </div>
         </div>
@@ -69,7 +69,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           <button
             onClick={() => refreshFromSupabase()}
             title="Cliquer pour synchroniser maintenant avec Supabase & Android"
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
               !isOnline
                 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                 : syncStatus === 'synced' && pendingSyncCount === 0
@@ -105,7 +105,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           {isOwner && (
             <button
               onClick={() => setIsAuditOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-700 dark:text-slate-300 transition cursor-pointer text-xs font-medium"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-700 dark:text-slate-300 transition cursor-pointer text-xs font-medium"
               title="Consulter le journal d'audit des modifications"
             >
               <History className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -116,7 +116,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           {/* Dark / Light Mode Toggle Button */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-xl border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition cursor-pointer"
+            className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition cursor-pointer"
             title={mounted && theme === 'dark' ? 'Basculer en Mode Clair' : 'Basculer en Mode Sombre'}
           >
             {mounted && theme === 'dark' ? (
@@ -129,7 +129,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           {/* Quick Student Register Button */}
           <button
             onClick={onOpenRegister}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs font-medium shadow-xs shadow-blue-600/20 transition-all cursor-pointer"
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-xs transition-colors cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Nouveau Dossier</span>

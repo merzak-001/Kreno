@@ -1,5 +1,9 @@
 package dz.kreno.scanner.ui
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,37 +33,78 @@ private val ALL_LICENSE_CATEGORIES = listOf("A1", "A", "B", "BE", "C1", "C1E", "
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewCandidateScreen(
+    scanSessionKey: Int,
     scannedCandidate: ScannedCandidate?,
     selectedCardType: String,
     scanStatusText: String,
     isNfcArmed: Boolean,
+    hasNfcHardware: Boolean,
     isBusy: Boolean,
     onSelectCardType: (String) -> Unit,
     onStartLiveMrz: () -> Unit,
+    onStartFrontCamera: () -> Unit,
     onBack: () -> Unit,
     onSendToWeb: (ScannedCandidate) -> Unit,
 ) {
-    var nin by remember { mutableStateOf("") }
-    var firstName by remember { mutableStateOf("") }
-    var lastName by remember { mutableStateOf("") }
-    var gender by remember { mutableStateOf("Homme") }
-    var birthDate by remember { mutableStateOf("") }
-    var birthPlace by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf("") }
-    var heldLicenses by remember { mutableStateOf<List<HeldLicenseDraft>>(emptyList()) }
+    var nin by remember(scanSessionKey) { mutableStateOf("") }
+    var firstName by remember(scanSessionKey) { mutableStateOf("") }
+    var lastName by remember(scanSessionKey) { mutableStateOf("") }
+    var firstNameAr by remember(scanSessionKey) { mutableStateOf("") }
+    var lastNameAr by remember(scanSessionKey) { mutableStateOf("") }
+    var gender by remember(scanSessionKey) { mutableStateOf("Homme") }
+    var birthDate by remember(scanSessionKey) { mutableStateOf("") }
+    var birthPlace by remember(scanSessionKey) { mutableStateOf("") }
+    var address by remember(scanSessionKey) { mutableStateOf("") }
+    var heldLicenses by remember(scanSessionKey) { mutableStateOf<List<HeldLicenseDraft>>(emptyList()) }
+    var photoBase64 by remember(scanSessionKey) { mutableStateOf("") }
+    var lastAppliedScan by remember(scanSessionKey) { mutableStateOf<ScannedCandidate?>(null) }
 
-    LaunchedEffect(scannedCandidate) {
+    val photoBitmap = remember(photoBase64) {
+        if (photoBase64.isBlank()) null
+        else runCatching {
+            val clean = photoBase64.substringAfter("base64,", photoBase64)
+            val bytes = Base64.decode(clean, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+        }.getOrNull()
+    }
+
+    LaunchedEffect(scanSessionKey, scannedCandidate) {
         if (scannedCandidate != null) {
-            if (scannedCandidate.nin.isNotBlank()) nin = scannedCandidate.nin
-            if (scannedCandidate.firstName.isNotBlank()) firstName = scannedCandidate.firstName
-            if (scannedCandidate.lastName.isNotBlank()) lastName = scannedCandidate.lastName
-            if (scannedCandidate.birthDate.isNotBlank()) birthDate = scannedCandidate.birthDate
-            if (scannedCandidate.gender.isNotBlank()) gender = scannedCandidate.gender
-            if (scannedCandidate.birthPlace.isNotBlank()) birthPlace = scannedCandidate.birthPlace
-            if (scannedCandidate.address.isNotBlank()) address = scannedCandidate.address
-            if (scannedCandidate.heldLicenses.isNotEmpty()) {
+            val prev = lastAppliedScan
+            if (scannedCandidate.nin.isNotBlank() && (nin.isBlank() || scannedCandidate.nin != prev?.nin)) {
+                nin = scannedCandidate.nin
+            }
+            if (scannedCandidate.firstName.isNotBlank() && (firstName.isBlank() || scannedCandidate.firstName != prev?.firstName)) {
+                firstName = scannedCandidate.firstName
+            }
+            if (scannedCandidate.lastName.isNotBlank() && (lastName.isBlank() || scannedCandidate.lastName != prev?.lastName)) {
+                lastName = scannedCandidate.lastName
+            }
+            if (scannedCandidate.firstNameAr.isNotBlank() && (firstNameAr.isBlank() || scannedCandidate.firstNameAr != prev?.firstNameAr)) {
+                firstNameAr = scannedCandidate.firstNameAr
+            }
+            if (scannedCandidate.lastNameAr.isNotBlank() && (lastNameAr.isBlank() || scannedCandidate.lastNameAr != prev?.lastNameAr)) {
+                lastNameAr = scannedCandidate.lastNameAr
+            }
+            if (scannedCandidate.birthDate.isNotBlank() && (birthDate.isBlank() || scannedCandidate.birthDate != prev?.birthDate)) {
+                birthDate = scannedCandidate.birthDate
+            }
+            if (scannedCandidate.gender.isNotBlank() && (scannedCandidate.gender != prev?.gender || prev == null)) {
+                gender = scannedCandidate.gender
+            }
+            if (scannedCandidate.birthPlace.isNotBlank() && (birthPlace.isBlank() || scannedCandidate.birthPlace != prev?.birthPlace)) {
+                birthPlace = scannedCandidate.birthPlace
+            }
+            if (scannedCandidate.address.isNotBlank() && (address.isBlank() || scannedCandidate.address != prev?.address)) {
+                address = scannedCandidate.address
+            }
+            if (scannedCandidate.heldLicenses.isNotEmpty() && (heldLicenses.isEmpty() || scannedCandidate.heldLicenses != prev?.heldLicenses)) {
                 heldLicenses = scannedCandidate.heldLicenses
             }
+            if (scannedCandidate.photoBase64.isNotBlank() && (photoBase64.isBlank() || scannedCandidate.photoBase64 != prev?.photoBase64)) {
+                photoBase64 = scannedCandidate.photoBase64
+            }
+            lastAppliedScan = scannedCandidate
         }
     }
 
@@ -68,7 +116,7 @@ fun NewCandidateScreen(
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text("Scanner Candidat", fontWeight = FontWeight.Bold) },
+                    title = { Text("Scanner Candidat", fontWeight = FontWeight.SemiBold) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
@@ -78,7 +126,7 @@ fun NewCandidateScreen(
                 TabRow(
                     selectedTabIndex = selectedTabIndex,
                     containerColor = Color.White,
-                    contentColor = KrenoEmerald,
+                    contentColor = KrenoAccent,
                 ) {
                     Tab(
                         selected = !isDrivingLicenseForm,
@@ -86,7 +134,7 @@ fun NewCandidateScreen(
                         text = {
                             Text(
                                 "Carte d'Identité",
-                                fontWeight = if (!isDrivingLicenseForm) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = if (!isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Normal,
                                 fontSize = 13.sp,
                             )
                         },
@@ -97,7 +145,7 @@ fun NewCandidateScreen(
                         text = {
                             Text(
                                 if (heldLicenses.isNotEmpty()) "Permis (${heldLicenses.size})" else "Permis de Conduire",
-                                fontWeight = if (isDrivingLicenseForm) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = if (isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Normal,
                                 fontSize = 13.sp,
                             )
                         },
@@ -118,69 +166,85 @@ fun NewCandidateScreen(
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isNfcArmed) Color(0xFFECFDF5) else Color.White,
+                    containerColor = if (isNfcArmed) KrenoAccentSoft else Color.White,
                 ),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = KrenoEmerald)
+                        Icon(Icons.Default.Info, contentDescription = null, tint = KrenoAccent)
                         Text(
                             if (isDrivingLicenseForm) {
                                 "Formulaire Permis de Conduire (MRZ + NFC)"
                             } else {
                                 "Formulaire Carte Nationale CNIBE (MRZ + NFC)"
                             },
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp,
                             color = KrenoSlate,
                         )
                     }
 
                     Text(
-                        if (isDrivingLicenseForm) {
-                            "Scannez le permis biométrique pour remplir automatiquement les informations du candidat + les catégories obtenues (ou saisissez-les manuellement)."
+                        if (!hasNfcHardware) {
+                            "Mode Caméra Uniquement (sans NFC) : scannez le Verso (MRZ) puis le Recto (Photo et NIN)."
+                        } else if (isDrivingLicenseForm) {
+                            "1. Scannez le Verso (MRZ) puis posez le permis sur le NFC.\n2. Scannez le Recto si besoin pour la photo et le NIN."
                         } else {
-                            "1. Scannez en direct la zone MRZ au verso de la CNIBE.\n2. Posez ensuite la carte sur le capteur NFC du téléphone."
+                            "1. Scannez le Verso (MRZ) puis posez la CNIBE sur le NFC.\n2. Scannez le Recto si besoin pour la photo."
                         },
                         fontSize = 12.sp,
                         color = KrenoMuted,
                     )
 
-                    Button(
-                        onClick = onStartLiveMrz,
-                        colors = ButtonDefaults.buttonColors(containerColor = KrenoEmerald),
-                        shape = RoundedCornerShape(10.dp),
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            if (isDrivingLicenseForm) "Scanner MRZ du Permis (Live)" else "Scanner MRZ CNIBE (Live)",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        Button(
+                            onClick = onStartLiveMrz,
+                            colors = ButtonDefaults.buttonColors(containerColor = KrenoAccent),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                "1. Verso (MRZ)",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onStartFrontCamera,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                "2. Recto (Photo)",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
 
                     Surface(
-                        color = if (isNfcArmed) KrenoEmeraldLight else Color(0xFFF1F5F9),
+                        color = if (isNfcArmed) KrenoAccentSoft else KrenoRaised,
                         shape = RoundedCornerShape(10.dp),
                     ) {
                         Text(
                             text = scanStatusText,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
-                            color = if (isNfcArmed) Color(0xFF065F46) else KrenoSlate,
+                            color = if (isNfcArmed) KrenoOnAccentSoft else KrenoSlate,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(10.dp),
+                                .padding(12.dp),
                         )
                     }
                 }
@@ -191,12 +255,13 @@ fun NewCandidateScreen(
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -206,7 +271,7 @@ fun NewCandidateScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     "Catégories du Permis (الأصناف المتحصل عليها)",
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp,
                                     color = KrenoSlate,
                                 )
@@ -236,7 +301,7 @@ fun NewCandidateScreen(
 
                         if (heldLicenses.isEmpty()) {
                             Surface(
-                                color = Color(0xFFF8FAFC),
+                                color = KrenoBg,
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -251,12 +316,12 @@ fun NewCandidateScreen(
 
                         heldLicenses.forEachIndexed { idx, item ->
                             Surface(
-                                color = Color(0xFFF8FAFC),
+                                color = KrenoBg,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(10.dp),
+                                    modifier = Modifier.padding(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Row(
@@ -266,7 +331,7 @@ fun NewCandidateScreen(
                                     ) {
                                         Text(
                                             "Catégorie #${idx + 1}: ${item.category}",
-                                            fontWeight = FontWeight.Bold,
+                                            fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.sp,
                                             color = KrenoSlate,
                                         )
@@ -287,7 +352,7 @@ fun NewCandidateScreen(
 
                                     Row(
                                         modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         ALL_LICENSE_CATEGORIES.forEach { cat ->
                                             FilterChip(
@@ -361,23 +426,42 @@ fun NewCandidateScreen(
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        if (isDrivingLicenseForm) {
-                            "Informations du titulaire (depuis le permis)"
-                        } else {
-                            "Informations de la carte d'identité (CNIBE)"
-                        },
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = KrenoSlate,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (isDrivingLicenseForm) {
+                                "Informations du titulaire (depuis le permis)"
+                            } else {
+                                "Informations de la carte d'identité (CNIBE)"
+                            },
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            color = KrenoSlate,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (photoBitmap != null) {
+                            Image(
+                                bitmap = photoBitmap,
+                                contentDescription = "Photo du titulaire",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(56.dp, 68.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .border(1.dp, KrenoHairline, RoundedCornerShape(8.dp)),
+                            )
+                        }
+                    }
 
                     OutlinedTextField(
                         value = nin,
@@ -398,6 +482,23 @@ fun NewCandidateScreen(
                             value = lastName,
                             onValueChange = { lastName = it },
                             label = { Text("Nom") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = firstNameAr,
+                            onValueChange = { firstNameAr = it },
+                            label = { Text("الاسم (بالعربية)") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = lastNameAr,
+                            onValueChange = { lastNameAr = it },
+                            label = { Text("اللقب (بالعربية)") },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -434,7 +535,7 @@ fun NewCandidateScreen(
 
                     if (!isDrivingLicenseForm && heldLicenses.isNotEmpty()) {
                         Surface(
-                            color = Color(0xFFECFDF5),
+                            color = KrenoAccentSoft,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -447,7 +548,7 @@ fun NewCandidateScreen(
                                     "${heldLicenses.size} catégorie(s) de permis incluse(s) : ${heldLicenses.joinToString(", ") { it.category }}",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF065F46),
+                                    color = KrenoOnAccentSoft,
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { onSelectCardType("driving_license") }) {
@@ -464,12 +565,15 @@ fun NewCandidateScreen(
                                     nin = nin.trim(),
                                     firstName = firstName.trim(),
                                     lastName = lastName.trim(),
+                                    firstNameAr = firstNameAr.trim(),
+                                    lastNameAr = lastNameAr.trim(),
                                     birthDate = birthDate.trim(),
                                     gender = gender,
                                     birthPlace = birthPlace.trim(),
                                     address = address.trim(),
                                     cardType = selectedCardType,
                                     heldLicenses = heldLicenses.filter { it.category.isNotBlank() },
+                                    photoBase64 = photoBase64,
                                 )
                             )
                         },
@@ -482,7 +586,7 @@ fun NewCandidateScreen(
                         if (isBusy) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                         } else {
-                            Text("Envoyer vers le PC Web", fontWeight = FontWeight.Bold)
+                            Text("Envoyer vers le PC Web", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

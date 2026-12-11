@@ -107,9 +107,9 @@ export default function FinancesPage() {
   const chequeTotal = filteredPayments.filter((p) => p.method === 'cheque').reduce((a, b) => a + b.amount, 0);
 
   const methodBreakdown = [
-    { label: 'Espèces', amount: especesTotal, color: 'bg-emerald-500' },
-    { label: 'Virement', amount: virementTotal, color: 'bg-blue-500' },
-    { label: 'Chèque', amount: chequeTotal, color: 'bg-amber-500' },
+    { label: 'Espèces', amount: especesTotal, color: 'bg-slate-800 dark:bg-slate-200' },
+    { label: 'Virement', amount: virementTotal, color: 'bg-slate-500' },
+    { label: 'Chèque', amount: chequeTotal, color: 'bg-slate-300 dark:bg-slate-600' },
   ];
 
   const hasFilters =
@@ -129,12 +129,12 @@ export default function FinancesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">
-              Tableau de Bord Finances
+              Tableau de bord finances
             </span>
-            <span className="text-xs text-slate-400 font-medium font-mono">• Trésorerie & Facturation DZD</span>
+            <span className="text-xs text-slate-400 font-medium font-mono">DZD</span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Registre Comptable & Recettes Financières
+            Registre comptable et recettes
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Analyse par année, mois, méthode de paiement et suivi des soldes candidats.
@@ -142,7 +142,7 @@ export default function FinancesPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="font-mono text-emerald-700 dark:text-emerald-300 font-semibold text-sm bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800/60 shadow-2xs">
+          <div className="font-mono text-emerald-700 dark:text-emerald-300 font-semibold text-sm bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2 rounded-lg border border-emerald-200 dark:border-emerald-800/60 shadow-2xs">
             Période : +{periodCollected.toLocaleString()} DZD
           </div>
           {students.length > 0 && (
@@ -151,7 +151,7 @@ export default function FinancesPage() {
                 setSelectedStudent(students[0]);
                 setIsPaymentOpen(true);
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-medium transition shadow-xs shadow-blue-600/20 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau Versement</span>
@@ -175,7 +175,7 @@ export default function FinancesPage() {
               setSelectedYear(e.target.value);
               if (e.target.value === 'ALL') setSelectedMonth('ALL');
             }}
-            className="px-3 py-1.5 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+            className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           >
             <option value="ALL">Toutes les années</option>
             {availableYears.map((yr) => (
@@ -190,7 +190,7 @@ export default function FinancesPage() {
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
           disabled={selectedYear === 'ALL'}
-          className="px-3 py-1.5 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         >
           <option value="ALL">Tous les mois</option>
           {MONTHS.map((m) => (
@@ -203,7 +203,7 @@ export default function FinancesPage() {
         <select
           value={selectedMethod}
           onChange={(e) => setSelectedMethod(e.target.value)}
-          className="px-3 py-1.5 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         >
           <option value="ALL">Toutes les méthodes</option>
           <option value="especes">Espèces</option>
@@ -214,7 +214,7 @@ export default function FinancesPage() {
         <select
           value={selectedType}
           onChange={(e) => setSelectedType(e.target.value)}
-          className="px-3 py-1.5 rounded-xl border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+          className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         >
           <option value="ALL">Tous les types</option>
           <option value="initial_deposit">Versement initial</option>
@@ -225,7 +225,7 @@ export default function FinancesPage() {
         {hasFilters && (
           <button
             onClick={resetFilters}
-            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border-subtle text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-surface-hover cursor-pointer"
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-subtle text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-surface-hover cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Réinitialiser</span>
@@ -236,8 +236,8 @@ export default function FinancesPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
-          <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-sans block font-semibold uppercase tracking-wider">
-            Recettes (Période)
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-sans block font-semibold ">
+            Recettes de la période
           </span>
           <h3 className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-1.5">
             +{periodCollected.toLocaleString()} DZD
@@ -248,8 +248,8 @@ export default function FinancesPage() {
         </div>
 
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
-          <span className="text-[11px] text-blue-700 dark:text-blue-300 font-sans block font-semibold uppercase tracking-wider">
-            Moyenne / Versement
+          <span className="text-[11px] text-blue-700 dark:text-blue-300 font-sans block font-semibold ">
+            Moyenne par versement
           </span>
           <h3 className="text-2xl font-semibold text-blue-600 dark:text-blue-400 mt-1.5">
             {avgPayment.toLocaleString()} DZD
@@ -258,8 +258,8 @@ export default function FinancesPage() {
         </div>
 
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
-          <span className="text-[11px] text-amber-700 dark:text-amber-300 font-sans block font-semibold uppercase tracking-wider">
-            Créances Globales
+          <span className="text-[11px] text-amber-700 dark:text-amber-300 font-sans block font-semibold ">
+            Créances globales
           </span>
           <h3 className="text-2xl font-semibold text-amber-600 dark:text-amber-400 mt-1.5">
             {totalOutstanding.toLocaleString()} DZD
@@ -270,8 +270,8 @@ export default function FinancesPage() {
         </div>
 
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-sans block font-semibold uppercase tracking-wider">
-            Total Forfaits
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-sans block font-semibold ">
+            Total des forfaits
           </span>
           <h3 className="text-2xl font-semibold text-slate-900 dark:text-white mt-1.5">
             {totalContractRevenue.toLocaleString()} DZD
@@ -289,7 +289,7 @@ export default function FinancesPage() {
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-emerald-600" />
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                Évolution Mensuelle des Recettes ({chartYear})
+                Recettes par mois ({chartYear})
               </h3>
             </div>
             <span className="text-[11px] text-slate-400">Cliquez un mois pour filtrer</span>
@@ -312,18 +312,18 @@ export default function FinancesPage() {
                   <div className="w-full flex items-end justify-center h-32">
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className={`w-full max-w-[26px] rounded-t-md transition-all ${
+                      className={`w-full max-w-[26px] rounded-t-md transition-colors ${
                         m.total <= 0
                           ? 'bg-slate-200 dark:bg-slate-800'
                           : active
-                          ? 'bg-blue-600 shadow-sm shadow-blue-600/30'
-                          : 'bg-emerald-500/85 group-hover:bg-emerald-600'
+                          ? 'bg-blue-600'
+                          : 'bg-slate-300 dark:bg-slate-600 group-hover:bg-slate-400 dark:group-hover:bg-slate-500'
                       }`}
                     />
                   </div>
                   <span
-                    className={`text-[10px] font-medium ${
-                      active ? 'text-blue-600 font-bold' : 'text-slate-500 dark:text-slate-400'
+                    className={`text-[11px] font-medium ${
+                      active ? 'text-blue-600 font-semibold' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     {m.short}
@@ -339,7 +339,7 @@ export default function FinancesPage() {
             <div className="flex items-center gap-2 mb-4">
               <CreditCard className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                Répartition par Méthode
+                Répartition par méthode
               </h3>
             </div>
             <div className="space-y-4">
@@ -372,7 +372,7 @@ export default function FinancesPage() {
       <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
         <div className="p-5 border-b border-border-subtle flex items-center justify-between">
           <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-            Historique des Quittances Émises
+            Quittances émises
           </h3>
           <span className="text-xs text-slate-400 font-mono">
             {filteredPayments.length} / {allPayments.length} versements
@@ -381,7 +381,7 @@ export default function FinancesPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[10px] uppercase font-semibold tracking-wider">
+            <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold ">
               <tr>
                 <th className="py-3 px-4">N° Quittance / Date</th>
                 <th className="py-3 px-4">Candidat</th>
@@ -413,7 +413,7 @@ export default function FinancesPage() {
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 font-medium text-[10px] capitalize">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 font-medium text-[11px] capitalize">
                         {p.method}
                       </span>
                       <span className="text-[11px] text-slate-400 block mt-0.5">{p.notes || p.type}</span>

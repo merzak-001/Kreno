@@ -153,7 +153,7 @@ fun LiveMrzScannerScreen(
                     Text(
                         "Scan MRZ Live",
                         color = Color.White,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     )
@@ -184,7 +184,7 @@ fun LiveMrzScannerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp)
-                    .border(3.dp, KrenoEmerald, RoundedCornerShape(14.dp)),
+                    .border(3.dp, KrenoAccent, RoundedCornerShape(14.dp)),
             )
             Surface(
                 color = Color.Black.copy(alpha = 0.72f),
@@ -195,7 +195,7 @@ fun LiveMrzScannerScreen(
                     color = Color.White,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         }

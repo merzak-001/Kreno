@@ -84,15 +84,24 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
           {/* Header Banner */}
           <div className="px-6 py-5 border-b border-border-subtle flex items-start justify-between bg-surface">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-blue-600/30 shrink-0 border border-blue-400/30">
-                {student.first_name[0]}{student.last_name[0]}
-              </div>
+              {student.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={student.photo_url}
+                  alt={`${student.first_name} ${student.last_name}`}
+                  className="w-14 h-14 rounded-2xl object-cover border border-border-subtle shrink-0"
+                />
+              ) : (
+                <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-semibold text-xl shrink-0">
+                  {student.first_name[0]}{student.last_name[0]}
+                </div>
+              )}
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-lg font-black text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                     {student.first_name} {student.last_name}
                   </h2>
-                  <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs border shadow-2xs ${getCategoryBadgeClass(student.requested_category)}`}>
+                  <span className={`px-2.5 py-0.5 rounded-md font-semibold text-xs border shadow-2xs ${getCategoryBadgeClass(student.requested_category)}`}>
                     Permis Cat. {student.requested_category}
                   </span>
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-surface-elevated px-2 py-0.5 rounded-md border border-border-subtle">
@@ -109,19 +118,19 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
 
             <button 
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-surface-elevated transition cursor-pointer"
+              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-elevated transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Navigation Sub-Tabs */}
-          <div className="flex border-b border-border-subtle px-6 bg-surface text-xs font-bold gap-6">
+          <div className="flex border-b border-border-subtle px-6 bg-surface text-xs font-semibold gap-6">
             <button
               onClick={() => setActiveTab('overview')}
               className={`py-3.5 border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'overview'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-black'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -131,7 +140,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
               onClick={() => setActiveTab('finances')}
               className={`py-3.5 border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'finances'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-black'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -141,7 +150,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
               onClick={() => setActiveTab('exams')}
               className={`py-3.5 border-b-2 transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'exams'
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-black'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -160,20 +169,20 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                   {/* Financial Status Card */}
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-elevated border border-border-subtle space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Finances</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${remaining === 0 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800'}`}>
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">Finances</span>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${remaining === 0 ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800'}`}>
                         {remaining === 0 ? 'Forfait Soldé' : 'Solde Débiteur'}
                       </span>
                     </div>
                     <div className="flex items-baseline justify-between">
-                      <strong className="text-base font-black font-mono text-slate-900 dark:text-white">
+                      <strong className="text-base font-semibold font-mono text-slate-900 dark:text-white">
                         {currentPaid.toLocaleString()} DZD
                       </strong>
                       <span className="text-[11px] text-slate-400 font-mono">/ {totalPrice.toLocaleString()} DZD</span>
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
                       <div 
-                        className={`h-full rounded-full transition-all duration-300 ${percentPaid === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                        className={`h-full rounded-full transition-colors duration-300 ${percentPaid === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
                         style={{ width: `${percentPaid}%` }}
                       />
                     </div>
@@ -182,19 +191,19 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                   {/* Exam Status Card */}
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-elevated border border-border-subtle space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Cycle Examens</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">Cycle Examens</span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
                         {circPassed ? 'Diplômé' : creneauPassed ? 'Conduite' : codePassed ? 'Créneau' : 'Code'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 pt-1">
-                      <span className={`text-xs px-2 py-0.5 rounded-md font-bold ${codePassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-md font-semibold ${codePassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
                         1. Code: {codePassed ? 'OK' : 'Attente'}
                       </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-md font-bold ${creneauPassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-md font-semibold ${creneauPassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
                         2. Kreno: {creneauPassed ? 'OK' : 'Attente'}
                       </span>
-                      <span className={`text-xs px-2 py-0.5 rounded-md font-bold ${circPassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-md font-semibold ${circPassed ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
                         3. Circuit: {circPassed ? 'OK' : 'Attente'}
                       </span>
                     </div>
@@ -203,8 +212,8 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                   {/* Training Hours Card */}
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-surface-elevated border border-border-subtle space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Séances (Unité 1h)</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-900">
+                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ">Séances (Unité 1h)</span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-900">
                         {(student.schedule_slots || []).length} séances
                       </span>
                     </div>
@@ -216,7 +225,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
 
                 {/* Identity & Contact Details */}
                 <div className="bg-slate-50 dark:bg-surface-elevated p-5 rounded-2xl border border-border-subtle space-y-3">
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <User className="w-4 h-4 text-blue-600" />
                     Informations Civiles & Coordonnées
                   </h3>
@@ -235,7 +244,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                     </div>
                     <div>
                       <span className="text-slate-400 block">Téléphone Portable:</span>
-                      <strong className="font-mono text-slate-900 dark:text-white font-bold">
+                      <strong className="font-mono text-slate-900 dark:text-white font-semibold">
                         {student.phone_number}
                       </strong>
                     </div>
@@ -268,14 +277,14 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                 {/* Financial Summary Banner */}
                 <div className="bg-slate-50 dark:bg-surface-elevated p-5 rounded-2xl border border-border-subtle flex items-center justify-between flex-wrap gap-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Situation des Règlements & Échéances</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Situation des Règlements & Échéances</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Gestion des acomptes, versements échelonnés et droits d&apos;examen officiels.
                     </p>
                   </div>
                   <button
                     onClick={() => setIsPaymentOpen(true)}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-600/20 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-semibold transition shadow-md cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Encaisser un Versement</span>
@@ -284,7 +293,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
 
                 {/* Progress bar */}
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-bold">
+                  <div className="flex justify-between text-xs font-semibold">
                     <span className="text-slate-600 dark:text-slate-400">Progression du paiement ({percentPaid}%)</span>
                     <span className="text-slate-900 dark:text-white font-mono">
                       Payé : {currentPaid.toLocaleString()} DZD • Reste : <span className="text-amber-600 dark:text-amber-400">{remaining.toLocaleString()} DZD</span>
@@ -292,7 +301,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3 overflow-hidden">
                     <div 
-                      className={`h-full rounded-full transition-all duration-300 ${percentPaid === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      className={`h-full rounded-full transition-colors duration-300 ${percentPaid === 100 ? 'bg-emerald-500' : 'bg-amber-500'}`}
                       style={{ width: `${percentPaid}%` }}
                     />
                   </div>
@@ -300,13 +309,13 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
 
                 {/* Payments Table */}
                 <div className="border border-border-subtle rounded-2xl overflow-hidden">
-                  <div className="bg-slate-100 dark:bg-surface-elevated px-4 py-3 font-bold text-xs text-slate-700 dark:text-slate-300 border-b border-border-subtle flex justify-between items-center">
+                  <div className="bg-slate-100 dark:bg-surface-elevated px-4 py-3 font-semibold text-xs text-slate-700 dark:text-slate-300 border-b border-border-subtle flex justify-between items-center">
                     <span>Historique de Tous les Versements</span>
                     <span className="font-mono text-[11px] text-slate-500">{(student.payments || []).length} opérations</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 dark:bg-surface-elevated text-slate-500 dark:text-slate-400 border-b border-border-subtle uppercase tracking-wider text-[10px] font-bold">
+                      <thead className="bg-slate-50 dark:bg-surface-elevated text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold">
                         <tr>
                           <th className="p-3">Date</th>
                           <th className="p-3">N° Reçu</th>
@@ -320,10 +329,10 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                         {(student.payments || []).length > 0 ? (
                           student.payments.map((p) => (
                             <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-surface-elevated/70">
-                              <td className="p-3 font-mono font-bold text-slate-700 dark:text-slate-300">{p.date}</td>
+                              <td className="p-3 font-mono font-semibold text-slate-700 dark:text-slate-300">{p.date}</td>
                               <td className="p-3 font-mono text-slate-500">{p.receipt_number || '-'}</td>
                               <td className="p-3">
-                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                                   p.type === 'initial_deposit'
                                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-900'
                                     : p.type === 'exam_fee'
@@ -335,7 +344,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                               </td>
                               <td className="p-3 capitalize text-slate-600 dark:text-slate-400">{p.method}</td>
                               <td className="p-3 text-slate-600 dark:text-slate-300">{p.notes || '-'}</td>
-                              <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                              <td className="p-3 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                                 +{p.amount.toLocaleString()} DZD
                               </td>
                             </tr>
@@ -359,7 +368,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
               <div className="space-y-6">
                 <div className="bg-slate-50 dark:bg-surface-elevated p-5 rounded-2xl border border-border-subtle flex items-center justify-between flex-wrap gap-4">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Cycle des 3 Épreuves Légales & Frais d&apos;Examen</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Cycle des 3 Épreuves Légales & Frais d&apos;Examen</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Chaque passage d&apos;examen nécessite l&apos;encaissement des droits d&apos;examen (2 000 DZD).
                     </p>
@@ -369,7 +378,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                       setExamInitialType(codePassed ? (creneauPassed ? 'circulation' : 'creneau') : 'code');
                       setIsExamOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-600/20 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-semibold transition shadow-md cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Programmer ou Noter un Examen</span>
@@ -419,7 +428,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                       >
                         <div className="flex items-start justify-between flex-wrap gap-4">
                           <div className="flex items-center gap-3">
-                            <span className={`w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center ${
+                            <span className={`w-8 h-8 rounded-lg font-semibold text-sm flex items-center justify-center ${
                               step.isPassed
                                 ? 'bg-emerald-600 text-white'
                                 : step.isUnlocked
@@ -429,7 +438,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                               {idx + 1}
                             </span>
                             <div>
-                              <h4 className="font-bold text-sm text-slate-900 dark:text-white">{step.title}</h4>
+                              <h4 className="font-semibold text-sm text-slate-900 dark:text-white">{step.title}</h4>
                               <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {attempts.length > 0 ? `${attempts.length} tentative(s) enregistrée(s)` : 'En attente de programmation'}
                               </p>
@@ -440,15 +449,15 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                           <div className="flex items-center gap-2 flex-wrap">
                             {/* Pass / Fail / Pending */}
                             {step.isPassed ? (
-                              <span className="px-3 py-1 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs font-bold flex items-center gap-1">
+                              <span className="px-3 py-1 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs font-semibold flex items-center gap-1">
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Admis Officiellement
                               </span>
                             ) : latest?.result === 'failed' ? (
-                              <span className="px-3 py-1 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-lg text-xs font-bold flex items-center gap-1">
+                              <span className="px-3 py-1 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-lg text-xs font-semibold flex items-center gap-1">
                                 <XCircle className="w-3.5 h-3.5" /> Ajourné (À reprogrammer)
                               </span>
                             ) : step.isUnlocked ? (
-                              <span className="px-3 py-1 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-bold flex items-center gap-1">
+                              <span className="px-3 py-1 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold flex items-center gap-1">
                                 <Clock className="w-3.5 h-3.5" /> En cours / Programmé
                               </span>
                             ) : (
@@ -461,17 +470,17 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                             {step.isUnlocked && (
                               <div className="flex items-center gap-1.5">
                                 {isPaid ? (
-                                  <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-lg text-[11px] font-bold">
+                                  <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-lg text-[11px] font-semibold">
                                     Frais ({feeAmt} DZD) Payés
                                   </span>
                                 ) : (
                                   <div className="flex items-center gap-1">
-                                    <span className="px-2.5 py-1 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 rounded-lg text-[11px] font-bold">
+                                    <span className="px-2.5 py-1 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-800 rounded-lg text-[11px] font-semibold">
                                       Frais ({feeAmt} DZD) Impayés
                                     </span>
                                     <button
                                       onClick={() => handlePayExamFee(step.type, feeAmt)}
-                                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold cursor-pointer transition shadow-xs"
+                                      className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer transition shadow-xs"
                                       title="Encaisser les frais d'examen maintenant"
                                     >
                                       Régler
@@ -488,7 +497,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                                   setExamInitialType(step.type);
                                   setIsExamOpen(true);
                                 }}
-                                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold cursor-pointer transition shadow-xs"
+                                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold cursor-pointer transition shadow-xs"
                               >
                                 Modifier / Noter
                               </button>
@@ -531,7 +540,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsPrintOpen(true)}
-                className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-md shadow-emerald-600/20"
+                className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-md "
               >
                 <Printer className="w-4 h-4" />
                 <span>Imprimer Documents (A4)</span>
@@ -539,7 +548,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
 
               <button
                 onClick={() => setIsPaymentOpen(true)}
-                className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-600/20 cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-semibold transition shadow-md cursor-pointer"
               >
                 <DollarSign className="w-4 h-4" />
                 <span>Nouveau Versement</span>
@@ -550,7 +559,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
                   setExamInitialType('code');
                   setIsExamOpen(true);
                 }}
-                className="flex items-center gap-2 px-3.5 py-2 border border-border-subtle bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated dark:hover:bg-surface-hover text-slate-800 dark:text-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 border border-border-subtle bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated dark:hover:bg-surface-hover text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold transition cursor-pointer"
               >
                 <Award className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 <span>Programmer Examen</span>
@@ -560,7 +569,7 @@ export function CandidateSummaryModal({ isOpen, onClose, student }: CandidateSum
             <Link
               href={`/candidates/${student.id}`}
               onClick={onClose}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs"
+              className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-xs"
             >
               <span>Ouvrir Fiche Complète & Planning</span>
               <ChevronRight className="w-4 h-4" />

@@ -4,9 +4,9 @@
 
 :root {
   /* ========================================================= */
-  /* UI/UX PRO MAX - SAAS EXECUTIVE PALETTE (LIGHT)            */
-  /* Clean ice-slate canvas, pure white card surfaces,         */
-  /* subtle border delimiters, and accessible cobalt brand.    */
+  /* LIGHT                                                      */
+  /* Slate canvas, white card surfaces, hairline borders,      */
+  /* one cobalt accent.                                        */
   /* ========================================================= */
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
@@ -58,9 +58,9 @@
 }
 
 /* ========================================================= */
-/* UI/UX PRO MAX - SAAS EXECUTIVE PALETTE (DARK)             */
-/* Deep midnight slate, layered elevations, accessible       */
-/* contrast text, and glowing accents.                       */
+/* DARK                                                       */
+/* Slate surfaces stepped by elevation, hairline borders,    */
+/* accessible text, one cobalt accent.                       */
 /* ========================================================= */
 .dark {
   --bg-canvas: #090d16;
@@ -142,19 +142,32 @@ body {
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 400;
-  letter-spacing: -0.011em;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  letter-spacing: 0;
+  line-height: 1.5;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* UI/UX Pro Max Typography Balance: No harsh 900 bold blocks */
-.font-black {
-  font-weight: 700 !important;
+/* Figures line up in columns */
+table,
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
-.font-extrabold {
-  font-weight: 600 !important;
+/* Keyboard focus stays visible and inside the palette */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* One easing curve for interface motion */
+button,
+a,
+input,
+select,
+textarea {
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Refined, smooth scrollbars */

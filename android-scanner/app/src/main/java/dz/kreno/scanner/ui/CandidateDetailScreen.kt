@@ -54,7 +54,7 @@ fun CandidateDetailScreen(
         containerColor = KrenoBg,
         topBar = {
             TopAppBar(
-                title = { Text(student.fullName, fontWeight = FontWeight.Bold) },
+                title = { Text(student.fullName, fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
@@ -79,24 +79,25 @@ fun CandidateDetailScreen(
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(student.dossierNumber, fontWeight = FontWeight.Bold, color = KrenoEmerald)
-                            Surface(color = KrenoEmeraldLight, shape = RoundedCornerShape(8.dp)) {
+                            Text(student.dossierNumber, fontWeight = FontWeight.SemiBold, color = KrenoAccent)
+                            Surface(color = KrenoAccentSoft, shape = RoundedCornerShape(8.dp)) {
                                 Text(
                                     stage.label,
-                                    color = Color(0xFF065F46),
+                                    color = KrenoOnAccentSoft,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                                 )
                             }
                         }
@@ -107,24 +108,24 @@ fun CandidateDetailScreen(
                         if (student.addressWilaya.isNotBlank() || student.addressCommune.isNotBlank()) {
                             Text("Adresse: ${student.addressCommune} ${student.addressWilaya}", fontSize = 13.sp, color = KrenoMuted)
                         }
-                        HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column {
                                 Text("Forfait", fontSize = 11.sp, color = KrenoMuted)
-                                Text(formatDzd(student.totalPackagePrice), fontWeight = FontWeight.Bold)
+                                Text(formatDzd(student.totalPackagePrice), fontWeight = FontWeight.SemiBold)
                             }
                             Column {
                                 Text("Payé", fontSize = 11.sp, color = KrenoMuted)
-                                Text(formatDzd(student.amountPaid), fontWeight = FontWeight.Bold, color = KrenoEmerald)
+                                Text(formatDzd(student.amountPaid), fontWeight = FontWeight.SemiBold, color = KrenoPositive)
                             }
                             Column {
                                 Text("Reste", fontSize = 11.sp, color = KrenoMuted)
                                 Text(
                                     formatDzd(student.remainingBalance),
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = if (student.remainingBalance > 0) KrenoAmber else KrenoMuted,
                                 )
                             }
@@ -172,7 +173,7 @@ fun CandidateDetailScreen(
             }
 
             item {
-                Text("Examens (${studentExams.size})", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Examens (${studentExams.size})", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             if (studentExams.isEmpty()) {
                 item { Text("Aucun examen enregistré.", fontSize = 13.sp, color = KrenoMuted) }
@@ -187,15 +188,15 @@ fun CandidateDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column {
-                                Text("${ex.examType.uppercase()} (Essai #${ex.attemptNumber})", fontWeight = FontWeight.SemiBold)
+                                Text("${ex.examType.replaceFirstChar { it.uppercase() }} (Essai #${ex.attemptNumber})", fontWeight = FontWeight.SemiBold)
                                 Text(ex.examDate.ifBlank { "Date non définie" }, fontSize = 12.sp, color = KrenoMuted)
                             }
                             Text(
-                                ex.result.uppercase(),
+                                ex.result.replaceFirstChar { it.uppercase() },
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = when (ex.result) {
-                                    "passed" -> KrenoEmerald
+                                    "passed" -> KrenoAccent
                                     "failed" -> KrenoRose
                                     else -> KrenoAmber
                                 },
@@ -206,7 +207,7 @@ fun CandidateDetailScreen(
             }
 
             item {
-                Text("Paiements (${studentPayments.size})", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Paiements (${studentPayments.size})", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             if (studentPayments.isEmpty()) {
                 item { Text("Aucun versement enregistré.", fontSize = 13.sp, color = KrenoMuted) }
@@ -221,7 +222,7 @@ fun CandidateDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column {
-                                Text(formatDzd(p.amount), fontWeight = FontWeight.Bold, color = KrenoEmerald)
+                                Text(formatDzd(p.amount), fontWeight = FontWeight.SemiBold, color = KrenoPositive)
                                 Text("${p.date} • ${p.method}", fontSize = 12.sp, color = KrenoMuted)
                             }
                             Text(p.type, fontSize = 11.sp, color = KrenoMuted)
@@ -231,7 +232,7 @@ fun CandidateDetailScreen(
             }
 
             item {
-                Text("Séances (${studentSlots.size})", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Séances (${studentSlots.size})", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             items(studentSlots, key = { it.id }) { s ->
                 Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -243,9 +244,9 @@ fun CandidateDetailScreen(
                     ) {
                         Column {
                             Text("${s.date} (${s.timeStart}-${s.timeEnd})", fontWeight = FontWeight.SemiBold)
-                            Text("${s.type.uppercase()} • ${s.instructorName}", fontSize = 12.sp, color = KrenoMuted)
+                            Text("${s.type.replaceFirstChar { it.uppercase() }} • ${s.instructorName}", fontSize = 12.sp, color = KrenoMuted)
                         }
-                        Text(s.status, fontSize = 12.sp, color = KrenoIndigo, fontWeight = FontWeight.Medium)
+                        Text(s.status, fontSize = 12.sp, color = KrenoAccent, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -319,7 +320,7 @@ fun CandidateDetailScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("especes", "virement", "cheque").forEach { m ->
                             FilterChip(
                                 selected = method == m,
@@ -354,15 +355,15 @@ fun CandidateDetailScreen(
             onDismissRequest = { showExamDialog = false },
             title = { Text("Enregistrer un examen") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Épreuve", fontSize = 12.sp, color = KrenoMuted)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("code", "creneau", "circulation").forEach { t ->
                             FilterChip(selected = examType == t, onClick = { examType = t }, label = { Text(t) })
                         }
                     }
                     Text("Résultat", fontSize = 12.sp, color = KrenoMuted)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("passed" to "Admis", "failed" to "Ajourné", "pending" to "En attente").forEach { (k, lbl) ->
                             FilterChip(selected = result == k, onClick = { result = k }, label = { Text(lbl) })
                         }
@@ -396,7 +397,7 @@ fun CandidateDetailScreen(
                         OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text("Début") }, modifier = Modifier.weight(1f), singleLine = true)
                         OutlinedTextField(value = end, onValueChange = { end = it }, label = { Text("Fin") }, modifier = Modifier.weight(1f), singleLine = true)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("code", "creneau", "circulation").forEach { t ->
                             FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t) })
                         }
