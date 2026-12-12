@@ -19,11 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dz.kreno.scanner.PipelineStage
+import dz.kreno.scanner.R
 
 enum class AppLang(val code: String) {
     FR("fr"),
@@ -87,6 +89,33 @@ fun decodeDataUrlBitmap(photoUrl: String): ImageBitmap? {
         val bytes = Base64.decode(clean, Base64.DEFAULT)
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
     }.getOrNull()
+}
+
+@Composable
+fun KrenoBrandIcon(
+    size: Dp = 42.dp,
+    cornerRadius: Dp = 12.dp,
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            contentDescription = "Kreno",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.matchParentSize(),
+        )
+    }
 }
 
 @Composable

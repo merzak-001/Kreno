@@ -1049,15 +1049,7 @@ private fun KrenoSidebarContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Surface(
-                    color = KrenoAccent,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("K", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                KrenoBrandIcon(size = 42.dp, cornerRadius = 12.dp)
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

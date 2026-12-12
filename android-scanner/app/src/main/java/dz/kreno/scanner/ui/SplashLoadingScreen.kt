@@ -102,21 +102,7 @@ fun SplashLoadingScreen(
                                 .background(KrenoAccent.copy(alpha = pulseAlpha)),
                         )
                     }
-                    Surface(
-                        color = if (errorMessage == null) KrenoAccent else KrenoRose,
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.size(60.dp),
-                        shadowElevation = 4.dp,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                "K",
-                                color = Color.White,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
+                    KrenoBrandIcon(size = 64.dp, cornerRadius = 18.dp)
                 }
 
                 // Brand Title + Subtitle

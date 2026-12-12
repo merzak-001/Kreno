@@ -64,15 +64,7 @@ fun LoginScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Surface(
-                            color = KrenoAccent,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.size(44.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text("K", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                        KrenoBrandIcon(size = 44.dp, cornerRadius = 12.dp)
                         Column {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,

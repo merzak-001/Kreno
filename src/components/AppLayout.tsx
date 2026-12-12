@@ -10,6 +10,7 @@ import { CandidateAvailabilityModal } from '@/components/CandidateAvailabilityMo
 import { useKreno } from '@/context/KrenoContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { Student } from '@/types/kreno';
+import { KrenoLogo } from '@/components/KrenoLogo';
 import { createClient } from '@/lib/supabase/client';
 import { isUuid } from '@/lib/supabase/krenoDb';
 
@@ -166,9 +167,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense
             fallback={
               <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center shadow-sm animate-pulse">
-                  K
-                </div>
+                <KrenoLogo className="w-11 h-11 rounded-xl shadow-sm animate-pulse" />
                 <div className="w-40 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div className="w-1/2 h-full bg-blue-600 rounded-full animate-pulse" />
                 </div>
