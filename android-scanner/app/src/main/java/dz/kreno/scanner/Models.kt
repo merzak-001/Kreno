@@ -54,6 +54,9 @@ data class Student(
     val birthDate: String,
     val birthCommune: String,
     val birthWilaya: String,
+    val fatherName: String = "",
+    val motherFullName: String = "",
+    val maritalStatus: String = "Celibataire",
     val addressWilaya: String,
     val addressCommune: String,
     val addressDetails: String,
@@ -62,8 +65,11 @@ data class Student(
     val requestedCategory: String,
     val totalPackagePrice: Double,
     val amountPaid: Double,
+    val photoUrl: String = "",
+    val heldLicenses: List<HeldLicenseDraft> = emptyList(),
 ) {
     val fullName: String get() = "$firstName $lastName".trim()
+    val fullNameAr: String get() = listOf(firstNameAr, lastNameAr).filter { it.isNotBlank() }.joinToString(" ")
     val remainingBalance: Double get() = (totalPackagePrice - amountPaid).coerceAtLeast(0.0)
 }
 

@@ -269,6 +269,7 @@ object NfcReaderHelper {
         return raw.replace("<", ", ")
             .replace(";", ", ")
             .replace(Regex(",\\s*,+"), ", ")
+            .replace(Regex("\\s+"), " ")
             .trim(' ', ',')
     }
 
@@ -618,6 +619,8 @@ object NfcReaderHelper {
 
             var firstName = mrzKey.firstName
             var lastName = mrzKey.lastName
+            var firstNameAr = ""
+            var lastNameAr = ""
             var nin = if (mrzKey.optionalNin.length >= 14) mrzKey.optionalNin else ""
             var birthDate = MrzHelper.yyMmDdToIso(mrzKey.birthDateYYMMDD, isBirthDate = true)
             var gender = mrzKey.gender.ifEmpty { "Homme" }
@@ -639,8 +642,12 @@ object NfcReaderHelper {
                 if (demoBytes != null && demoBytes.isNotEmpty()) {
                     val packed = parseIso18013Demographic5F1F(demoBytes)
                     if (packed.isNotEmpty()) {
-                        packed["firstName"]?.takeIf { it.isNotBlank() }?.let { firstName = it }
-                        packed["lastName"]?.takeIf { it.isNotBlank() }?.let { lastName = it }
+                        packed["firstName"]?.takeIf { it.isNotBlank() }?.let { v ->
+                            if (arabicCharRegex.containsMatchIn(v)) firstNameAr = v else firstName = v
+                        }
+                        packed["lastName"]?.takeIf { it.isNotBlank() }?.let { v ->
+                            if (arabicCharRegex.containsMatchIn(v)) lastNameAr = v else lastName = v
+                        }
                         packed["birthDate"]?.takeIf { it.isNotBlank() }?.let { birthDate = it }
                         packed["issueDate"]?.takeIf { it.isNotBlank() }?.let { defaultIssueDate = it }
                         packed["expiryDate"]?.takeIf { it.isNotBlank() }?.let { defaultExpiryDate = it }
@@ -649,8 +656,12 @@ object NfcReaderHelper {
                     } else {
                         // Fallback if card uses nested TLVs inside 0x5F1F
                         val subTlv = runCatching { parseFlatTlv(demoBytes) }.getOrNull().orEmpty()
-                        subTlv[0x5F04]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { lastName = it }
-                        subTlv[0x5F05]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { firstName = it }
+                        subTlv[0x5F04]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { v ->
+                            if (arabicCharRegex.containsMatchIn(v)) lastNameAr = v else lastName = v
+                        }
+                        subTlv[0x5F05]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { v ->
+                            if (arabicCharRegex.containsMatchIn(v)) firstNameAr = v else firstName = v
+                        }
                         subTlv[0x5F06]?.firstOrNull()?.let { parseIsoDateFlexible(decodeSmartArabic(it)) }?.takeIf { it.isNotBlank() }?.let { birthDate = it }
                         subTlv[0x5F0A]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { issuingAuthority = it }
                         subTlv[0x5F0E]?.firstOrNull()?.let { decodeSmartArabic(it) }?.takeIf { it.isNotBlank() }?.let { licenseNumber = it }
@@ -738,13 +749,38 @@ object NfcReaderHelper {
             // - ICAO/ISO EF.DG11 (0x010B / 0x000B): NIN (0x5F10), birthPlace (0x5F11), address (0x5F42)
             var birthPlace = ""
             var address = ""
-            var firstNameAr = ""
-            var lastNameAr = ""
             val probeFids = if (useDirectSecure) {
-                listOf(0x0002.toShort(), 0x000B.toShort())
+                listOf(0x0002.toShort(), 0x000B.toShort(), 0x0003.toShort())
             } else {
-                listOf(PassportService.EF_DG11)
+                listOf(PassportService.EF_DG11, PassportService.EF_DG13)
             }
+
+            fun cleanArabicOnly(s: String): String {
+                return s.replace(Regex("[^\\u0600-\\u06FF\\s-]"), " ")
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
+            }
+
+            fun extractArabicChunks(rawText: String): List<String> {
+                return rawText
+                    .split(Regex("<<|<|,|،|;|\\/"))
+                    .map { it.trim() }
+                    .filter { arabicCharRegex.containsMatchIn(it) }
+                    .map { cleanArabicOnly(it) }
+                    .filter { it.isNotBlank() }
+            }
+
+            fun extractLatinChunks(rawText: String): List<String> {
+                return rawText
+                    .split(Regex("<<|<|,|،|;|\\/"))
+                    .map { it.trim() }
+                    .filter { it.isNotBlank() && !arabicCharRegex.containsMatchIn(it) && it.any { ch -> ch in 'A'..'Z' || ch in 'a'..'z' } }
+                    .map { it.uppercase().replace(Regex("\\s+"), " ").trim() }
+            }
+
+            val normLastLatin = lastName.uppercase().replace(Regex("\\s+"), " ").trim()
+            val normFirstLatin = firstName.uppercase().replace(Regex("\\s+"), " ").trim()
+            val unmatchedArabicChunks = mutableListOf<String>()
 
             for (fid in probeFids) {
                 runCatching {
@@ -769,27 +805,65 @@ object NfcReaderHelper {
                         if (fallbackNin.length >= 14) nin = fallbackNin
                     }
 
-                    // Extract Arabic full name from DG11 0x5F0E / 0x5F0F if present
-                    if (firstNameAr.isBlank() && lastNameAr.isBlank()) {
-                        for (nameTag in listOf(0x5F0E, 0x5F0F)) {
-                            val decoded = tlv[nameTag]?.firstOrNull()?.let { decodeSmartArabic(it) }.orEmpty()
-                            if (arabicCharRegex.containsMatchIn(decoded)) {
-                                if (decoded.contains("<<")) {
-                                    val parts = decoded.split("<<", limit = 2)
-                                    lastNameAr = parts[0].replace("<", " ").trim()
-                                    firstNameAr = parts.getOrElse(1) { "" }.replace("<", " ").trim()
-                                } else {
-                                    val tokens = decoded.replace("<", " ").trim().split(Regex("\\s+"))
-                                    if (tokens.size >= 2) {
-                                        lastNameAr = tokens.first()
-                                        firstNameAr = tokens.drop(1).joinToString(" ")
-                                    } else {
-                                        lastNameAr = decoded.replace("<", " ").trim()
-                                    }
+                    // 2a. Explicit Arabic Surname (0x5F04) / Given Name (0x5F05) tags
+                    if (lastNameAr.isBlank()) {
+                        tlv[0x5F04]?.forEach { b ->
+                            val ar = extractArabicChunks(decodeSmartArabic(b)).firstOrNull().orEmpty()
+                            if (ar.isNotBlank() && lastNameAr.isBlank()) lastNameAr = ar
+                        }
+                    }
+                    if (firstNameAr.isBlank()) {
+                        tlv[0x5F05]?.forEach { b ->
+                            val ar = extractArabicChunks(decodeSmartArabic(b)).firstOrNull().orEmpty()
+                            if (ar.isNotBlank() && firstNameAr.isBlank()) firstNameAr = ar
+                        }
+                    }
+
+                    // 2b. Bilingual full/other name tags (0x5F0E, 0x5F0F) across ALL occurrences.
+                    // Algerian CNIBE often stores bilingual pairs like "SAI<<ساعي" and "MERZAK<<مرزاق".
+                    // Match Latin chunk against lastName/firstName to guarantee exact placement!
+                    for (nameTag in listOf(0x5F0E, 0x5F0F)) {
+                        for (entryBytes in tlv[nameTag].orEmpty()) {
+                            val decoded = decodeSmartArabic(entryBytes)
+                            val arChunks = extractArabicChunks(decoded)
+                            if (arChunks.isEmpty()) continue
+                            val latChunks = extractLatinChunks(decoded)
+
+                            if (arChunks.size == 1 && latChunks.isNotEmpty()) {
+                                val lat = latChunks.joinToString(" ")
+                                val matchesLast = normLastLatin.isNotBlank() && (lat == normLastLatin || lat.contains(normLastLatin) || normLastLatin.contains(lat))
+                                val matchesFirst = normFirstLatin.isNotBlank() && (lat == normFirstLatin || lat.contains(normFirstLatin) || normFirstLatin.contains(lat))
+                                when {
+                                    matchesLast && !matchesFirst && lastNameAr.isBlank() -> lastNameAr = arChunks[0]
+                                    matchesFirst && !matchesLast && firstNameAr.isBlank() -> firstNameAr = arChunks[0]
+                                    else -> unmatchedArabicChunks.add(arChunks[0])
                                 }
-                                break
+                            } else {
+                                unmatchedArabicChunks.addAll(arChunks)
                             }
                         }
+                    }
+
+                    // Fill any still-blank Arabic name slots from ordered unmatched Arabic chunks (ICAO order: Surname, then Given Name)
+                    val distinctUnmatched = unmatchedArabicChunks
+                        .filter { it != lastNameAr && it != firstNameAr }
+                        .distinct()
+                    if (lastNameAr.isBlank() && distinctUnmatched.isNotEmpty()) {
+                        val firstChunk = distinctUnmatched[0]
+                        if (distinctUnmatched.size >= 2) {
+                            lastNameAr = firstChunk
+                            if (firstNameAr.isBlank()) firstNameAr = distinctUnmatched[1]
+                        } else {
+                            val tokens = firstChunk.split(Regex("\\s+")).filter { it.isNotBlank() }
+                            if (tokens.size >= 2 && firstNameAr.isBlank()) {
+                                lastNameAr = tokens.first()
+                                firstNameAr = tokens.drop(1).joinToString(" ")
+                            } else {
+                                lastNameAr = firstChunk
+                            }
+                        }
+                    } else if (firstNameAr.isBlank() && distinctUnmatched.isNotEmpty()) {
+                        firstNameAr = distinctUnmatched[0]
                     }
 
                     tlv[0x80]?.firstOrNull()?.let { gBytes ->
@@ -885,7 +959,7 @@ object NfcReaderHelper {
 
             Log.w(
                 "KrenoNfc",
-                "Parsed ($selectedApplet): name=$firstName $lastName dob=$birthDate nin=$nin bp=$birthPlace photo=${photoBase64.length} | ${trace.joinToString(" | ")}"
+                "Parsed ($selectedApplet): name=$firstName $lastName ar=$lastNameAr/$firstNameAr dob=$birthDate nin=$nin bp=$birthPlace photo=${photoBase64.length} | ${trace.joinToString(" | ")}"
             )
 
             runCatching { passportService.close() }

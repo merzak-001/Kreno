@@ -16,6 +16,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { DayOfWeek } from '@/types/kreno';
 import { DateInput } from '@/components/DateInput';
 
@@ -31,6 +32,7 @@ export default function SettingsPage() {
     lang,
     setLang
   } = useKreno();
+  const { tr } = useLanguage();
   const isOwner = userRole === 'owner';
 
   // State for adding unavailable period
@@ -61,39 +63,54 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setSecFeedback({ ok: false, text: data.error || 'Erreur lors de la création.' });
+        setSecFeedback({ ok: false, text: data.error || tr('Erreur lors de la création.', 'حدث خطأ أثناء إنشاء الحساب.') });
       } else {
         setSecFeedback({
           ok: true,
-          text: `Compte Secrétaire créé pour ${data.secretary.email}.`,
+          text: tr(
+            `Compte Secrétaire créé pour ${data.secretary.email}.`,
+            `تم إنشاء حساب السكرتير بنجاح للبريد ${data.secretary.email}.`
+          ),
         });
         setSecName('');
         setSecEmail('');
         setSecPassword('');
       }
     } catch {
-      setSecFeedback({ ok: false, text: 'Impossible de contacter le serveur.' });
+      setSecFeedback({ ok: false, text: tr('Impossible de contacter le serveur.', 'تعذّر الاتصال بالخادم.') });
     } finally {
       setSecLoading(false);
     }
   };
 
   const daysList: { id: DayOfWeek; label: string }[] = [
-    { id: 'saturday', label: 'Samedi' },
-    { id: 'sunday', label: 'Dimanche' },
-    { id: 'monday', label: 'Lundi' },
-    { id: 'tuesday', label: 'Mardi' },
-    { id: 'wednesday', label: 'Mercredi' },
-    { id: 'thursday', label: 'Jeudi' },
-    { id: 'friday', label: 'Vendredi (Jour de Repos Hebdomadaire)' },
+    { id: 'saturday', label: tr('Samedi', 'السبت') },
+    { id: 'sunday', label: tr('Dimanche', 'الأحد') },
+    { id: 'monday', label: tr('Lundi', 'الإثنين') },
+    { id: 'tuesday', label: tr('Mardi', 'الثلاثاء') },
+    { id: 'wednesday', label: tr('Mercredi', 'الأربعاء') },
+    { id: 'thursday', label: tr('Jeudi', 'الخميس') },
+    { id: 'friday', label: tr('Vendredi (Jour de Repos Hebdomadaire)', 'الجمعة (يوم الراحة الأسبوعي)') },
   ];
+
+  const formatPeriodLabel = (p: string) => {
+    if (p === 'full_day') return tr('Journée entière', 'اليوم كامل');
+    if (p === 'morning') return tr('Matinée', 'الفترة الصباحية');
+    if (p === 'afternoon') return tr('Après-midi', 'الفترة المسائية');
+    return p;
+  };
 
   if (!isOwner) {
     return (
       <div className="bg-surface p-12 rounded-2xl border border-border-subtle text-center space-y-3 shadow-xs">
-        <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">Accès Restreint</h3>
+        <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
+          {tr('Accès Restreint', 'وصول مقيد')}
+        </h3>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Seul le Propriétaire (Gérant de l&apos;auto-école) peut modifier les paramètres généraux, jours ouvrables et tarifs.
+          {tr(
+            "Seul le Propriétaire (Gérant de l'auto-école) peut modifier les paramètres généraux, jours ouvrables et tarifs.",
+            'يحق لصاحب مدرسة السياقة (المسير) فقط تعديل الإعدادات العامة وأيام العمل والتسعيرة.'
+          )}
         </p>
       </div>
     );
@@ -128,15 +145,20 @@ export default function SettingsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
-              Configuration Système
+              {tr('Configuration Système', 'إعدادات النظام')}
             </span>
-            <span className="text-xs text-slate-400 font-medium font-mono">• Gérance Auto-École</span>
+            <span className="text-xs text-slate-400 font-medium font-mono">
+              • {tr('Gérance Auto-École', 'تسيير مدرسة السياقة')}
+            </span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Paramètres Généraux & Réglementaires
+            {tr('Paramètres Généraux & Réglementaires', 'الإعدادات العامة والتنظيمية')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Informations de l&apos;agrément ministériel, planning d&apos;ouverture hebdomadaire et grille des frais.
+            {tr(
+              "Informations de l'agrément ministériel, planning d'ouverture hebdomadaire et grille des frais.",
+              'معلومات الاعتماد الوزاري، أيام العمل الأسبوعية، وجدول التسعيرة.'
+            )}
           </p>
         </div>
       </div>
@@ -150,14 +172,18 @@ export default function SettingsPage() {
               <Building className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Agrément & Établissement</h3>
-              <p className="text-[11px] text-slate-400">Coordonnées imprimées sur les bordereaux et formulaires Daïra</p>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                {tr('Agrément & Établissement', 'الاعتماد ومعلومات المؤسسة')}
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                {tr('Coordonnées imprimées sur les bordereaux et formulaires Daïra', 'البيانات المطبوعة على الجداول واستمارات الدائرة')}
+              </p>
             </div>
           </div>
 
           <div className="space-y-3 text-xs">
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Raison Sociale / Nom :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Raison Sociale / Nom :', 'تسمية مدرسة السياقة:')}</label>
               <input 
                 type="text" 
                 value={school.name}
@@ -168,7 +194,7 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">N° d&apos;Agrément :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr("N° d'Agrément :", 'رقم الاعتماد:')}</label>
                 <input 
                   type="text" 
                   value={school.agrement_number}
@@ -177,7 +203,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">Date d&apos;Agrément :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr("Date d'Agrément :", 'تاريخ الاعتماد:')}</label>
                 <DateInput 
                   value={school.agrement_date || '2021-04-15'}
                   onChange={(val) => setSchool(prev => ({ ...prev, agrement_date: val }))}
@@ -188,7 +214,7 @@ export default function SettingsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">Gérant / Propriétaire :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr('Gérant / Propriétaire :', 'المسير / المالك:')}</label>
                 <input 
                   type="text" 
                   value={school.owner_name}
@@ -197,7 +223,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">Téléphone de l&apos;école :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr("Téléphone de l'école :", 'هاتف المدرسة:')}</label>
                 <input 
                   type="text" 
                   value={school.phone}
@@ -208,7 +234,7 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Adresse complète :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Adresse complète :', 'العنوان الكامل:')}</label>
               <input 
                 type="text" 
                 value={school.address}
@@ -219,7 +245,7 @@ export default function SettingsPage() {
 
             <div>
               <label className="block text-slate-400 text-[11px] mb-1">
-                Code PIN Gérant (pour quitter le mode Secrétaire) :
+                {tr('Code PIN Gérant (pour quitter le mode Secrétaire) :', 'الرمز السري للمسير (للخروج من وضع السكرتارية):')}
               </label>
               <input
                 type="password"
@@ -241,28 +267,31 @@ export default function SettingsPage() {
             </div>
             <div>
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                Créer un Compte Secrétaire
+                {tr('Créer un Compte Secrétaire', 'إنشاء حساب سكرتير(ة)')}
               </h3>
               <p className="text-[11px] text-slate-400">
-                Le secrétaire créé sera lié automatiquement à votre auto-école sans accès aux finances ni aux paramètres.
+                {tr(
+                  'Le secrétaire créé sera lié automatiquement à votre auto-école sans accès aux finances ni aux paramètres.',
+                  'يرتبط الحساب تلقائياً بمدرسة السياقة دون صلاحية الوصول إلى المالية أو الإعدادات.'
+                )}
               </p>
             </div>
           </div>
 
           <form onSubmit={handleCreateSecretary} className="space-y-3 text-xs">
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Nom complet :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Nom complet :', 'الاسم الكامل:')}</label>
               <input
                 type="text"
                 value={secName}
                 onChange={(e) => setSecName(e.target.value)}
-                placeholder="Ex: Nadia Mansouri"
+                placeholder={tr('Ex: Nadia Mansouri', 'مثال: نادية منصوري')}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium text-slate-900 dark:text-white"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">Email de connexion :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr('Email de connexion :', 'البريد الإلكتروني لتسجيل الدخول:')}</label>
                 <input
                   type="email"
                   required
@@ -273,7 +302,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-slate-400 text-[11px] mb-1">Mot de passe (min. 6) :</label>
+                <label className="block text-slate-400 text-[11px] mb-1">{tr('Mot de passe (min. 6) :', 'كلمة المرور (6 أحرف على الأقل):')}</label>
                 <input
                   type="password"
                   required
@@ -304,7 +333,7 @@ export default function SettingsPage() {
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold transition cursor-pointer inline-flex items-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>{secLoading ? 'Création...' : 'Créer le compte Secrétaire'}</span>
+              <span>{secLoading ? tr('Création...', 'جارٍ الإنشاء...') : tr('Créer le compte Secrétaire', 'إنشاء حساب السكرتير')}</span>
             </button>
           </form>
         </div>
@@ -316,8 +345,12 @@ export default function SettingsPage() {
               <Calendar className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Jours Ouvrables de l&apos;Établissement</h3>
-              <p className="text-[11px] text-slate-400">Jours pris en compte par le générateur automatique de 30 heures</p>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                {tr("Jours Ouvrables de l'Établissement", 'أيام العمل في المؤسسة')}
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                {tr('Jours pris en compte par le générateur automatique de 30 heures', 'الأيام المعتمدة في المولّد التلقائي لبرنامج 30 ساعة')}
+              </p>
             </div>
           </div>
 
@@ -340,7 +373,7 @@ export default function SettingsPage() {
                       ? 'bg-blue-600 text-white border-blue-600' 
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500 border-transparent'
                   }`}>
-                    {isOpen ? 'Ouvert' : 'Fermé'}
+                    {isOpen ? tr('Ouvert', 'مفتوح') : tr('Fermé', 'مغلق')}
                   </span>
                 </div>
               );
@@ -355,27 +388,37 @@ export default function SettingsPage() {
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Planning Quotidien (6h / Jour : 08h–12h • 14h–16h) &amp; Heures Supplémentaires</h3>
-              <p className="text-[11px] text-slate-400">Planning réduit à 6 heures par jour ; option de créneau libre et tarification automatique des absences candidat</p>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                {tr(
+                  'Planning Quotidien (6h / Jour : 08h–12h • 14h–16h) & Heures Supplémentaires',
+                  'التوقيت اليومي (6 سا / يوم: 08:00–12:00 • 14:00–16:00) والساعات الإضافية'
+                )}
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                {tr(
+                  'Planning réduit à 6 heures par jour ; option de créneau libre et tarification automatique des absences candidat',
+                  'تنظيم 6 ساعات يومياً مع خيار ساعة فراغ والتسعير التلقائي لحصص التعويض عند غياب المترشح'
+                )}
+              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 text-xs">
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Heure Libre Quotidienne :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Heure Libre Quotidienne :', 'ساعة الفراغ اليومية:')}</label>
               <select
                 value={settings.libre_hour || ''}
                 onChange={(e) => updateSettings({ libre_hour: e.target.value })}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono font-medium text-slate-900 dark:text-white"
               >
-                <option value="">Aucune (6h complètes)</option>
+                <option value="">{tr('Aucune (6h complètes)', 'بدون (6 ساعات كاملة)')}</option>
                 {['08:00', '09:00', '10:00', '11:00', '14:00', '15:00'].map((h) => (
-                  <option key={h} value={h}>{h} (Libre)</option>
+                  <option key={h} value={h}>{h} ({tr('Libre', 'حرة')})</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Max Heures / Jour :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Max Heures / Jour :', 'الحد الأقصى للساعات / يوم:')}</label>
               <input
                 type="number"
                 min={1}
@@ -386,7 +429,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Candidats / Voiture :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Candidats / Voiture :', 'مترشح / مركبة:')}</label>
               <input
                 type="number"
                 min={1}
@@ -397,7 +440,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Tarif Heure Supp. Code (DZD) :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Tarif Heure Supp. Code (DZD) :', 'تسعيرة الساعة الإضافية للقانون (دج):')}</label>
               <input
                 type="number"
                 min={0}
@@ -408,7 +451,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-slate-400 text-[11px] mb-1">Tarif Heure Supp. Pratique (DZD) :</label>
+              <label className="block text-slate-400 text-[11px] mb-1">{tr('Tarif Heure Supp. Pratique (DZD) :', 'تسعيرة الساعة الإضافية للتطبيق (دج):')}</label>
               <input
                 type="number"
                 min={0}
@@ -428,15 +471,19 @@ export default function SettingsPage() {
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Fermetures Exceptionnelles & Jours Fériés</h3>
-              <p className="text-[11px] text-slate-400">Jours automatiquement exclus lors de la génération de plannings</p>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                {tr('Fermetures Exceptionnelles & Jours Fériés', 'العطل الاستثنائية والأعياد الرسمية')}
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                {tr('Jours automatiquement exclus lors de la génération de plannings', 'أيام تُستثنى تلقائياً عند توليد جداول الحصص')}
+              </p>
             </div>
           </div>
 
           {/* Add Closure Form */}
           <form onSubmit={handleAddUnavailable} className="bg-slate-50/70 dark:bg-surface-elevated/60 p-4 rounded-lg border border-border-subtle grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
             <div>
-              <label className="block text-slate-500 text-[11px] mb-1 font-medium">Date de fermeture :</label>
+              <label className="block text-slate-500 text-[11px] mb-1 font-medium">{tr('Date de fermeture :', 'تاريخ الغلق:')}</label>
               <DateInput 
                 required
                 value={unDate}
@@ -445,23 +492,23 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-slate-500 text-[11px] mb-1 font-medium">Période :</label>
+              <label className="block text-slate-500 text-[11px] mb-1 font-medium">{tr('Période :', 'الفترة:')}</label>
               <select
                 value={unPeriod}
                 onChange={(e) => setUnPeriod(e.target.value as any)}
                 className="w-full px-2.5 py-1.5 bg-white dark:bg-surface border border-border-subtle rounded-lg font-medium"
               >
-                <option value="full_day">Journée entière</option>
-                <option value="morning">Matinée uniquement</option>
-                <option value="afternoon">Après-midi uniquement</option>
+                <option value="full_day">{tr('Journée entière', 'اليوم كامل')}</option>
+                <option value="morning">{tr('Matinée uniquement', 'الفترة الصباحية فقط')}</option>
+                <option value="afternoon">{tr('Après-midi uniquement', 'الفترة المسائية فقط')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-slate-500 text-[11px] mb-1 font-medium">Motif :</label>
+              <label className="block text-slate-500 text-[11px] mb-1 font-medium">{tr('Motif :', 'السبب:')}</label>
               <input 
                 type="text"
                 required
-                placeholder="Ex: Fête nationale, Maintenance..."
+                placeholder={tr('Ex: Fête nationale, Maintenance...', 'مثال: عيد وطني، صيانة...')}
                 value={unReason}
                 onChange={(e) => setUnReason(e.target.value)}
                 className="w-full px-2.5 py-1.5 bg-white dark:bg-surface border border-border-subtle rounded-lg font-medium"
@@ -471,7 +518,7 @@ export default function SettingsPage() {
               type="submit"
               className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg font-medium transition cursor-pointer text-xs"
             >
-              Ajouter fermeture
+              {tr('Ajouter fermeture', 'إضافة عطلة / غلق')}
             </button>
           </form>
 
@@ -483,14 +530,14 @@ export default function SettingsPage() {
                 className="p-3 bg-slate-50/70 dark:bg-surface-elevated rounded-lg border border-border-subtle flex items-center justify-between text-xs"
               >
                 <div>
-                  <span className="font-mono font-medium text-slate-900 dark:text-white mr-3">{period.date}</span>
+                  <span className="font-mono font-medium text-slate-900 dark:text-white me-3">{period.date}</span>
                   <span className="text-slate-600 dark:text-slate-300">{period.reason}</span>
-                  <span className="text-[11px] text-slate-400 font-mono ml-2">({period.period})</span>
+                  <span className="text-[11px] text-slate-400 ms-2">({formatPeriodLabel(period.period)})</span>
                 </div>
                 <button
                   onClick={() => removeUnavailablePeriod(period.id)}
                   className="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer"
-                  title="Supprimer"
+                  title={tr('Supprimer', 'حذف')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

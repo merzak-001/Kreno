@@ -8,6 +8,7 @@ import { Header } from '@/components/Header';
 import { RegisterModal, ScannedIdPrefill } from '@/components/RegisterModal';
 import { CandidateAvailabilityModal } from '@/components/CandidateAvailabilityModal';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Student } from '@/types/kreno';
 import { createClient } from '@/lib/supabase/client';
 import { isUuid } from '@/lib/supabase/krenoDb';
@@ -27,6 +28,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [newlyCreatedStudent, setNewlyCreatedStudent] = useState<Student | null>(null);
   const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
   const { addStudent, school } = useKreno();
+  const { isRtl, t, tr } = useLanguage();
 
   const fetchPendingDrafts = useCallback(async (schoolId: string) => {
     if (!isUuid(schoolId)) return;
@@ -101,13 +103,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans flex antialiased transition-colors">
-      {/* 1. Left Sidebar */}
-      <Suspense fallback={<div className="hidden lg:block w-64 2xl:w-72 bg-slate-900 h-screen fixed left-0 top-0" />}>
+      {/* 1. Sidebar (Left in FR/LTR, Right in AR/RTL) */}
+      <Suspense fallback={<div className={`hidden lg:block w-64 2xl:w-72 bg-slate-900 h-screen fixed top-0 ${isRtl ? 'right-0' : 'left-0'}`} />}>
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       </Suspense>
 
       {/* 2. Main Content */}
-      <div className="flex-1 lg:ml-64 2xl:ml-72 flex flex-col min-w-0 w-full overflow-x-hidden">
+      <div className={`flex-1 flex flex-col min-w-0 w-full overflow-x-hidden ${isRtl ? 'lg:mr-64 2xl:mr-72' : 'lg:ml-64 2xl:ml-72'}`}>
         <Header onOpenRegister={() => setIsRegisterOpen(true)} onOpenSidebar={() => setIsSidebarOpen(true)} />
 
         {/* Pending NFC Drafts Banner (from Android Scanner) */}
@@ -117,7 +119,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
                 <Smartphone className="w-4 h-4 text-emerald-600" />
                 <span>
-                  {pendingDrafts.length} brouillon(s) CNIBE scanné(s) depuis Android en attente de finalisation
+                  {tr(
+                    `${pendingDrafts.length} brouillon(s) CNIBE scanné(s) depuis Android en attente de finalisation`,
+                    `${pendingDrafts.length} مسودة ممسوحة من تطبيق أندرويد في انتظار الإكمال`
+                  )}
                 </span>
               </div>
             </div>
@@ -128,7 +133,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   className="inline-flex items-center gap-2 bg-white dark:bg-surface border border-emerald-200 dark:border-emerald-800/70 rounded-lg px-3 py-1.5 text-xs"
                 >
                   <span className="font-semibold text-slate-800 dark:text-slate-100">
-                    {`${draft.first_name || ''} ${draft.last_name || ''}`.trim() || 'Candidat scanné'}
+                    {`${draft.first_name || ''} ${draft.last_name || ''}`.trim() || tr('Candidat scanné', 'مترشح ممسوح')}
                   </span>
                   {draft.nin && <span className="font-mono text-[11px] text-slate-400">{draft.nin}</span>}
                   <button
@@ -141,12 +146,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium cursor-pointer"
                   >
                     <UserPlus className="w-3 h-3" />
-                    <span>Compléter</span>
+                    <span>{t('common.complete')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => markDraftCompleted(draft.id)}
-                    title="Ignorer ce brouillon"
+                    title={t('common.ignore')}
                     className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -158,7 +163,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         )}
 
         <main className="p-4 sm:p-6 lg:p-8 flex-1 min-w-0 w-full">
-          <Suspense fallback={<div className="p-8 text-xs text-slate-400">Chargement de la page...</div>}>
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center shadow-sm animate-pulse">
+                  K
+                </div>
+                <div className="w-40 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-1/2 h-full bg-blue-600 rounded-full animate-pulse" />
+                </div>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('common.loading')}</p>
+              </div>
+            }
+          >
             {children}
           </Suspense>
         </main>

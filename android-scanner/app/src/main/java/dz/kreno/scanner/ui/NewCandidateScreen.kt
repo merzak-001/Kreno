@@ -116,16 +116,26 @@ fun NewCandidateScreen(
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text("Scanner Candidat", fontWeight = FontWeight.SemiBold) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = KrenoSurface,
+                        titleContentColor = KrenoSlate,
+                        navigationIconContentColor = KrenoSlate,
+                    ),
+                    title = {
+                        Column {
+                            Text(tr("Nouveau Candidat", "مرشح جديد"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = KrenoSlate)
+                            Text(tr("Scan MRZ • NFC • Recto", "مسح MRZ • NFC • الوجه الأمامي"), fontSize = 12.sp, color = KrenoMuted)
+                        }
+                    },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour", "رجوع"))
                         }
                     },
                 )
                 TabRow(
                     selectedTabIndex = selectedTabIndex,
-                    containerColor = Color.White,
+                    containerColor = KrenoSurface,
                     contentColor = KrenoAccent,
                 ) {
                     Tab(
@@ -133,8 +143,9 @@ fun NewCandidateScreen(
                         onClick = { onSelectCardType("cnibe") },
                         text = {
                             Text(
-                                "Carte d'Identité",
-                                fontWeight = if (!isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Normal,
+                                tr("Carte d'Identité", "بطاقة التعريف"),
+                                fontWeight = if (!isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (!isDrivingLicenseForm) KrenoAccent else KrenoMuted,
                                 fontSize = 13.sp,
                             )
                         },
@@ -144,12 +155,64 @@ fun NewCandidateScreen(
                         onClick = { onSelectCardType("driving_license") },
                         text = {
                             Text(
-                                if (heldLicenses.isNotEmpty()) "Permis (${heldLicenses.size})" else "Permis de Conduire",
-                                fontWeight = if (isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Normal,
+                                if (heldLicenses.isNotEmpty()) "${tr("Permis", "رخصة السياقة")} (${heldLicenses.size})" else tr("Permis de Conduire", "رخصة السياقة"),
+                                fontWeight = if (isDrivingLicenseForm) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isDrivingLicenseForm) KrenoAccent else KrenoMuted,
                                 fontSize = 13.sp,
                             )
                         },
                     )
+                }
+                HorizontalDivider(color = KrenoHairline, thickness = 1.dp)
+            }
+        },
+        bottomBar = {
+            Surface(
+                color = KrenoSurface,
+                shadowElevation = 6.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Button(
+                        onClick = {
+                            onSendToWeb(
+                                ScannedCandidate(
+                                    nin = nin.trim(),
+                                    firstName = firstName.trim(),
+                                    lastName = lastName.trim(),
+                                    firstNameAr = firstNameAr.trim(),
+                                    lastNameAr = lastNameAr.trim(),
+                                    birthDate = birthDate.trim(),
+                                    gender = gender,
+                                    birthPlace = birthPlace.trim(),
+                                    address = address.trim(),
+                                    cardType = selectedCardType,
+                                    heldLicenses = heldLicenses.filter { it.category.isNotBlank() },
+                                    photoBase64 = photoBase64,
+                                )
+                            )
+                        },
+                        enabled = !isBusy && firstName.isNotBlank() && lastName.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = KrenoAccent,
+                            contentColor = Color.White,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        if (isBusy) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                        } else {
+                            Text(tr("Envoyer vers le PC Web", "إرسال إلى الحاسوب"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        }
+                    }
                 }
             }
         },
@@ -160,13 +223,15 @@ fun NewCandidateScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Scanner Card (adapts to active form: ID Card vs Driving License)
+            // Step-by-Step Scanner Card
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isNfcArmed) KrenoAccentSoft else Color.White,
+                colors = CardDefaults.cardColors(containerColor = KrenoSurface),
+                border = androidx.compose.foundation.BorderStroke(
+                    width = if (isNfcArmed) 1.5.dp else 1.dp,
+                    color = if (isNfcArmed) KrenoAccent else KrenoHairline,
                 ),
             ) {
                 Column(
@@ -176,29 +241,47 @@ fun NewCandidateScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Default.Info, contentDescription = null, tint = KrenoAccent)
-                        Text(
-                            if (isDrivingLicenseForm) {
-                                "Formulaire Permis de Conduire (MRZ + NFC)"
-                            } else {
-                                "Formulaire Carte Nationale CNIBE (MRZ + NFC)"
-                            },
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
-                            color = KrenoSlate,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Default.Info, contentDescription = null, tint = KrenoAccent, modifier = Modifier.size(20.dp))
+                            Text(
+                                if (isDrivingLicenseForm) tr("Scanner Permis de Conduire", "مسح رخصة السياقة") else tr("Scanner Carte d'Identité (CNIBE)", "مسح بطاقة التعريف (CNIBE)"),
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 15.sp,
+                                color = KrenoSlate,
+                            )
+                        }
+                        if (isNfcArmed) {
+                            Surface(color = KrenoPositiveSoft, shape = RoundedCornerShape(8.dp)) {
+                                Text(
+                                    tr("NFC prêt", "NFC جاهز"),
+                                    color = KrenoPositive,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
                     }
 
                     Text(
                         if (!hasNfcHardware) {
-                            "Mode Caméra Uniquement (sans NFC) : scannez le Verso (MRZ) puis le Recto (Photo et NIN)."
-                        } else if (isDrivingLicenseForm) {
-                            "1. Scannez le Verso (MRZ) puis posez le permis sur le NFC.\n2. Scannez le Recto si besoin pour la photo et le NIN."
+                            tr(
+                                "1. Scannez le Verso (MRZ)  •  2. Scannez le Recto (Photo + NIN).",
+                                "1. امسح الظهر (MRZ)  •  2. امسح الوجه الأمامي (الصورة + NIN).",
+                            )
                         } else {
-                            "1. Scannez le Verso (MRZ) puis posez la CNIBE sur le NFC.\n2. Scannez le Recto si besoin pour la photo."
+                            tr(
+                                "1. Scannez le Verso (MRZ) puis posez la carte sur le NFC.\n2. Scannez le Recto pour la photo et le NIN si besoin.",
+                                "1. امسح الظهر (MRZ) ثم ضع البطاقة على NFC.\n2. امسح الوجه الأمامي للصورة ورقم التعريف عند الحاجة.",
+                            )
                         },
                         fontSize = 12.sp,
                         color = KrenoMuted,
@@ -206,36 +289,41 @@ fun NewCandidateScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Button(
                             onClick = onStartLiveMrz,
-                            colors = ButtonDefaults.buttonColors(containerColor = KrenoAccent),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = KrenoAccent,
+                                contentColor = Color.White,
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
                         ) {
-                            Text(
-                                "1. Verso (MRZ)",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            Text(tr("1. Verso (MRZ)", "1. الظهر (MRZ)"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(
                             onClick = onStartFrontCamera,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, KrenoAccent),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = KrenoAccent),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
                         ) {
-                            Text(
-                                "2. Recto (Photo)",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            Text(tr("2. Recto (Photo)", "2. الوجه (الصورة)"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
                     Surface(
                         color = if (isNfcArmed) KrenoAccentSoft else KrenoRaised,
                         shape = RoundedCornerShape(10.dp),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (isNfcArmed) KrenoAccent.copy(alpha = 0.3f) else KrenoHairline,
+                        ),
                     ) {
                         Text(
                             text = scanStatusText,
@@ -270,13 +358,16 @@ fun NewCandidateScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Catégories du Permis (الأصناف المتحصل عليها)",
+                                    tr("Catégories du Permis", "أصناف الرخصة المتحصل عليها"),
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp,
                                     color = KrenoSlate,
                                 )
                                 Text(
-                                    "Remplies par NFC ou ajoutées manuellement (si le candidat a une copie).",
+                                    tr(
+                                        "Remplies par NFC ou ajoutées manuellement (si le candidat a une copie).",
+                                        "تُملأ عبر NFC أو تُضاف يدوياً (إذا كان لدى المرشح نسخة).",
+                                    ),
                                     fontSize = 11.sp,
                                     color = KrenoMuted,
                                 )
@@ -295,7 +386,7 @@ fun NewCandidateScreen(
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Ajouter", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(tr("Ajouter", "إضافة"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
 
@@ -306,7 +397,10 @@ fun NewCandidateScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    "Aucune catégorie détectée. Scannez le permis via NFC ou appuyez sur « + Ajouter ».",
+                                    tr(
+                                        "Aucune catégorie détectée. Scannez le permis via NFC ou appuyez sur « + Ajouter ».",
+                                        "لم يتم اكتشاف أي صنف. امسح الرخصة عبر NFC أو اضغط على « + إضافة ».",
+                                    ),
                                     fontSize = 12.sp,
                                     color = KrenoMuted,
                                     modifier = Modifier.padding(12.dp),
@@ -330,7 +424,7 @@ fun NewCandidateScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            "Catégorie #${idx + 1}: ${item.category}",
+                                            "${tr("Catégorie", "صنف")} #${idx + 1}: ${item.category}",
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.sp,
                                             color = KrenoSlate,
@@ -343,7 +437,7 @@ fun NewCandidateScreen(
                                         ) {
                                             Icon(
                                                 Icons.Default.Delete,
-                                                contentDescription = "Supprimer",
+                                                contentDescription = tr("Supprimer", "حذف"),
                                                 tint = KrenoRose,
                                                 modifier = Modifier.size(18.dp),
                                             )
@@ -374,7 +468,7 @@ fun NewCandidateScreen(
                                                 if (i == idx) h.copy(licenseNumber = v) else h
                                             }
                                         },
-                                        label = { Text("N° du permis (الرقم)") },
+                                        label = { Text(tr("N° du permis", "رقم الرخصة")) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                     )
@@ -387,7 +481,7 @@ fun NewCandidateScreen(
                                                     if (i == idx) h.copy(obtainedDate = v) else h
                                                 }
                                             },
-                                            label = { Text("Date (AAAA-MM-JJ)") },
+                                            label = { Text(tr("Date (AAAA-MM-JJ)", "التاريخ (YYYY-MM-DD)")) },
                                             singleLine = true,
                                             modifier = Modifier.weight(1f),
                                         )
@@ -398,7 +492,7 @@ fun NewCandidateScreen(
                                                     if (i == idx) h.copy(expiryDate = v) else h
                                                 }
                                             },
-                                            label = { Text("Expiration") },
+                                            label = { Text(tr("Expiration", "تاريخ الانتهاء")) },
                                             singleLine = true,
                                             modifier = Modifier.weight(1f),
                                         )
@@ -411,7 +505,7 @@ fun NewCandidateScreen(
                                                 if (i == idx) h.copy(issuingAuthority = v) else h
                                             }
                                         },
-                                        label = { Text("Autorité d'émission (هيئة الإصدار)") },
+                                        label = { Text(tr("Autorité d'émission", "هيئة الإصدار")) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                     )
@@ -441,9 +535,9 @@ fun NewCandidateScreen(
                     ) {
                         Text(
                             if (isDrivingLicenseForm) {
-                                "Informations du titulaire (depuis le permis)"
+                                tr("Informations du titulaire (depuis le permis)", "معلومات صاحب الرخصة (من رخصة السياقة)")
                             } else {
-                                "Informations de la carte d'identité (CNIBE)"
+                                tr("Informations de la carte d'identité (CNIBE)", "معلومات بطاقة التعريف (CNIBE)")
                             },
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
@@ -453,7 +547,7 @@ fun NewCandidateScreen(
                         if (photoBitmap != null) {
                             Image(
                                 bitmap = photoBitmap,
-                                contentDescription = "Photo du titulaire",
+                                contentDescription = tr("Photo du titulaire", "صورة صاحب البطاقة"),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(56.dp, 68.dp)
@@ -466,7 +560,7 @@ fun NewCandidateScreen(
                     OutlinedTextField(
                         value = nin,
                         onValueChange = { nin = it },
-                        label = { Text("NIN (Numéro National)") },
+                        label = { Text(tr("NIN (Numéro National)", "رقم التعريف الوطني (NIN)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -474,14 +568,14 @@ fun NewCandidateScreen(
                         OutlinedTextField(
                             value = firstName,
                             onValueChange = { firstName = it },
-                            label = { Text("Prénom") },
+                            label = { Text(tr("Prénom", "الاسم (باللاتينية)")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
                             value = lastName,
                             onValueChange = { lastName = it },
-                            label = { Text("Nom") },
+                            label = { Text(tr("Nom", "اللقب (باللاتينية)")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -491,29 +585,29 @@ fun NewCandidateScreen(
                         OutlinedTextField(
                             value = firstNameAr,
                             onValueChange = { firstNameAr = it },
-                            label = { Text("الاسم (بالعربية)") },
+                            label = { Text(tr("Prénom (Arabe)", "الاسم (بالعربية)")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                         OutlinedTextField(
                             value = lastNameAr,
                             onValueChange = { lastNameAr = it },
-                            label = { Text("اللقب (بالعربية)") },
+                            label = { Text(tr("Nom (Arabe)", "اللقب (بالعربية)")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Homme", "Femme").forEach { g ->
-                            FilterChip(selected = gender == g, onClick = { gender = g }, label = { Text(g) })
+                        listOf("Homme" to tr("Homme", "ذكر"), "Femme" to tr("Femme", "أنثى")).forEach { (g, lbl) ->
+                            FilterChip(selected = gender == g, onClick = { gender = g }, label = { Text(lbl) })
                         }
                     }
 
                     OutlinedTextField(
                         value = birthDate,
                         onValueChange = { birthDate = it },
-                        label = { Text("Date de naissance (AAAA-MM-JJ)") },
+                        label = { Text(tr("Date de naissance (AAAA-MM-JJ)", "تاريخ الميلاد (YYYY-MM-DD)")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -521,7 +615,7 @@ fun NewCandidateScreen(
                     OutlinedTextField(
                         value = birthPlace,
                         onValueChange = { birthPlace = it },
-                        label = { Text("Lieu de naissance") },
+                        label = { Text(tr("Lieu de naissance", "مكان الميلاد")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -529,7 +623,7 @@ fun NewCandidateScreen(
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
-                        label = { Text("Adresse") },
+                        label = { Text(tr("Adresse", "العنوان")) },
                         modifier = Modifier.fillMaxWidth(),
                     )
 
@@ -545,50 +639,22 @@ fun NewCandidateScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    "${heldLicenses.size} catégorie(s) de permis incluse(s) : ${heldLicenses.joinToString(", ") { it.category }}",
+                                    tr(
+                                        "${heldLicenses.size} catégorie(s) de permis incluse(s) : ${heldLicenses.joinToString(", ") { it.category }}",
+                                        "تم تضمين ${heldLicenses.size} صنف من الرخصة: ${heldLicenses.joinToString(", ") { it.category }}",
+                                    ),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = KrenoOnAccentSoft,
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { onSelectCardType("driving_license") }) {
-                                    Text("Voir", fontSize = 12.sp)
+                                    Text(tr("Voir", "عرض"), fontSize = 12.sp)
                                 }
                             }
                         }
                     }
 
-                    Button(
-                        onClick = {
-                            onSendToWeb(
-                                ScannedCandidate(
-                                    nin = nin.trim(),
-                                    firstName = firstName.trim(),
-                                    lastName = lastName.trim(),
-                                    firstNameAr = firstNameAr.trim(),
-                                    lastNameAr = lastNameAr.trim(),
-                                    birthDate = birthDate.trim(),
-                                    gender = gender,
-                                    birthPlace = birthPlace.trim(),
-                                    address = address.trim(),
-                                    cardType = selectedCardType,
-                                    heldLicenses = heldLicenses.filter { it.category.isNotBlank() },
-                                    photoBase64 = photoBase64,
-                                )
-                            )
-                        },
-                        enabled = !isBusy && firstName.isNotBlank() && lastName.isNotBlank(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        if (isBusy) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-                        } else {
-                            Text("Envoyer vers le PC Web", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
                 }
             }
         }

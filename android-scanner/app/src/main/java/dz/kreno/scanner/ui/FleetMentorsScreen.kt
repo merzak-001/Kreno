@@ -35,10 +35,10 @@ fun FleetMentorsScreen(
         containerColor = KrenoBg,
         topBar = {
             TopAppBar(
-                title = { Text("Flotte et moniteurs", fontWeight = FontWeight.SemiBold) },
+                title = { Text(tr("Flotte et moniteurs", "الأسطول والمدربون"), fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Retour", "رجوع"))
                     }
                 },
             )
@@ -49,7 +49,7 @@ fun FleetMentorsScreen(
                 containerColor = KrenoAccent,
                 contentColor = Color.White,
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Ajouter")
+                Icon(Icons.Default.Add, contentDescription = tr("Ajouter", "إضافة"))
             }
         },
     ) { padding ->
@@ -59,8 +59,8 @@ fun FleetMentorsScreen(
                 .padding(padding),
         ) {
             TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Véhicules (${bundle.vehicles.size})") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Moniteurs (${bundle.mentors.size})") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("${tr("Véhicules", "المركبات")} (${bundle.vehicles.size})") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("${tr("Moniteurs", "المدربون")} (${bundle.mentors.size})") })
             }
 
             LazyColumn(
@@ -79,10 +79,10 @@ fun FleetMentorsScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("${v.brand} ${v.model}", fontWeight = FontWeight.SemiBold, color = KrenoSlate)
-                                    Text("${v.plateNumber} • Cat. ${v.category}", fontSize = 12.sp, color = KrenoMuted)
+                                    Text("${v.plateNumber} • ${tr("Cat.", "صنف")} ${v.category}", fontSize = 12.sp, color = KrenoMuted)
                                     if (v.technicalControlExpiry.isNotBlank() || v.insuranceExpiry.isNotBlank()) {
                                         Text(
-                                            "CT: ${v.technicalControlExpiry.ifBlank { "—" }} • Assur: ${v.insuranceExpiry.ifBlank { "—" }}",
+                                            "${tr("CT", "المراقبة التقنية")}: ${v.technicalControlExpiry.ifBlank { "—" }} • ${tr("Assur", "التأمين")}: ${v.insuranceExpiry.ifBlank { "—" }}",
                                             fontSize = 11.sp,
                                             color = KrenoMuted,
                                         )
@@ -104,7 +104,7 @@ fun FleetMentorsScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(m.name, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
-                                    Text(m.phone.ifBlank { "Sans téléphone" }, fontSize = 12.sp, color = KrenoMuted)
+                                    Text(m.phone.ifBlank { tr("Sans téléphone", "بدون رقم هاتف") }, fontSize = 12.sp, color = KrenoMuted)
                                 }
                                 Switch(checked = m.isActive, onCheckedChange = { onToggleMentor(m) })
                             }
@@ -122,13 +122,13 @@ fun FleetMentorsScreen(
         var cat by remember { mutableStateOf("B") }
         AlertDialog(
             onDismissRequest = { showAddVehicle = false },
-            title = { Text("Nouveau véhicule") },
+            title = { Text(tr("Nouveau véhicule", "مركبة جديدة")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = brand, onValueChange = { brand = it }, label = { Text("Marque") }, singleLine = true)
-                    OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text("Modèle") }, singleLine = true)
-                    OutlinedTextField(value = plate, onValueChange = { plate = it }, label = { Text("Matricule") }, singleLine = true)
-                    OutlinedTextField(value = cat, onValueChange = { cat = it }, label = { Text("Catégorie") }, singleLine = true)
+                    OutlinedTextField(value = brand, onValueChange = { brand = it }, label = { Text(tr("Marque", "العلامة")) }, singleLine = true)
+                    OutlinedTextField(value = model, onValueChange = { model = it }, label = { Text(tr("Modèle", "الطراز")) }, singleLine = true)
+                    OutlinedTextField(value = plate, onValueChange = { plate = it }, label = { Text(tr("Matricule", "رقم التسجيل")) }, singleLine = true)
+                    OutlinedTextField(value = cat, onValueChange = { cat = it }, label = { Text(tr("Catégorie", "الصنف")) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -137,9 +137,9 @@ fun FleetMentorsScreen(
                         onCreateVehicle(brand, model, plate, cat)
                         showAddVehicle = false
                     }
-                }) { Text("Ajouter") }
+                }) { Text(tr("Ajouter", "إضافة")) }
             },
-            dismissButton = { TextButton(onClick = { showAddVehicle = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { showAddVehicle = false }) { Text(tr("Annuler", "إلغاء")) } },
         )
     }
 
@@ -148,11 +148,11 @@ fun FleetMentorsScreen(
         var phone by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddMentor = false },
-            title = { Text("Nouveau moniteur") },
+            title = { Text(tr("Nouveau moniteur", "مدرب جديد")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nom complet") }, singleLine = true)
-                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Téléphone") }, singleLine = true)
+                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("Nom complet", "الاسم الكامل")) }, singleLine = true)
+                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text(tr("Téléphone", "رقم الهاتف")) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -161,9 +161,9 @@ fun FleetMentorsScreen(
                         onCreateMentor(name, phone)
                         showAddMentor = false
                     }
-                }) { Text("Ajouter") }
+                }) { Text(tr("Ajouter", "إضافة")) }
             },
-            dismissButton = { TextButton(onClick = { showAddMentor = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { showAddMentor = false }) { Text(tr("Annuler", "إلغاء")) } },
         )
     }
 }

@@ -108,7 +108,11 @@ export function ExamSessionPrintModal({
           @media print {
             @page {
               size: A4 ${orientation};
-              margin: ${isPortrait ? '8mm 10mm' : '8mm 10mm'};
+              margin: 0;
+            }
+            .a4-page-sheet {
+              padding: 8mm 10mm !important;
+              box-sizing: border-box !important;
             }
             html, body {
               margin: 0 !important;

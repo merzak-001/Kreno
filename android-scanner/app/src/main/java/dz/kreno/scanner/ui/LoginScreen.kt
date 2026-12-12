@@ -24,10 +24,12 @@ import androidx.compose.ui.unit.sp
 fun LoginScreen(
     isLoading: Boolean,
     errorMessage: String?,
+    onToggleLang: () -> Unit = {},
     onLogin: (String, String) -> Unit,
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val isAr = LocalAppLang.current == AppLang.AR
 
     Box(
         modifier = Modifier
@@ -53,40 +55,57 @@ fun LoginScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(KrenoSidebarBg)
-                        .padding(horizontal = 24.dp, vertical = 20.dp),
+                        .background(KrenoSlate)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Surface(
-                        color = KrenoAccent,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.size(44.dp),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text("K", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        Surface(
+                            color = KrenoAccent,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.size(44.dp),
                         ) {
-                            Text("Kreno", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Surface(
-                                color = KrenoAccent.copy(alpha = 0.25f),
-                                shape = RoundedCornerShape(5.dp),
-                            ) {
-                                Text(
-                                    "DZ",
-                                    color = Color(0xFF93C5FD),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("K", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             }
                         }
-                        Text("Gestion Auto-École • Android", fontSize = 12.sp, color = KrenoSidebarMuted)
+                        Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text("Kreno", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Surface(
+                                    color = KrenoAccent.copy(alpha = 0.25f),
+                                    shape = RoundedCornerShape(5.dp),
+                                ) {
+                                    Text(
+                                        "DZ",
+                                        color = Color(0xFF93C5FD),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                            Text(
+                                tr("Gestion Auto-École • Android", "تسيير مدرسة السياقة • أندرويد"),
+                                fontSize = 12.sp,
+                                color = KrenoOnDarkMuted,
+                            )
+                        }
+                    }
+                    TextButton(onClick = onToggleLang) {
+                        Text(
+                            if (isAr) "FR" else "العربية",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                        )
                     }
                 }
 
@@ -97,7 +116,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email de l'auto-école") },
+                        label = { Text(tr("Email de l'auto-école", "البريد الإلكتروني للمدرسة")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         shape = RoundedCornerShape(12.dp),
@@ -107,7 +126,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Mot de passe") },
+                        label = { Text(tr("Mot de passe", "كلمة المرور")) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         shape = RoundedCornerShape(12.dp),
@@ -157,7 +176,7 @@ fun LoginScreen(
                                 strokeWidth = 2.dp,
                             )
                         } else {
-                            Text("Se connecter", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(tr("Se connecter", "تسجيل الدخول"), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         }
                     }
                 }

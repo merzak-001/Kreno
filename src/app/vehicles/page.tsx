@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import { Car, ShieldCheck, Wrench, Plus, Edit2, Trash2 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Vehicle } from '@/types/kreno';
 import { VehicleModal } from '@/components/VehicleModal';
 import { ConfirmModal } from '@/components/ConfirmModal';
 
 export default function VehiclesPage() {
   const { vehicles, addVehicle, updateVehicle, deleteVehicle, userRole } = useKreno();
+  const { tr } = useLanguage();
   const isOwner = userRole === 'owner';
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,9 +44,14 @@ export default function VehiclesPage() {
       {/* Title */}
       <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs flex items-center justify-between flex-wrap gap-4 transition-colors">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Parc des Véhicules d&apos;Apprentissage</h1>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+            {tr("Parc des Véhicules d'Apprentissage", 'حظيرة مركبات التعليم')}
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {vehicles.length} véhicules répertoriés • Suivi des dates d&apos;échéance du contrôle technique et des polices d&apos;assurance.
+            {vehicles.length} {tr(
+              "véhicules répertoriés • Suivi des dates d'échéance du contrôle technique et des polices d'assurance.",
+              'مركبة مسجلة • متابعة تواريخ انتهاء المراقبة التقنية وعقود التأمين.'
+            )}
           </p>
         </div>
         <button 
@@ -52,7 +59,7 @@ export default function VehiclesPage() {
           className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-xs "
         >
           <Plus className="w-4 h-4" />
-          <span>Ajouter un Véhicule</span>
+          <span>{tr('Ajouter un Véhicule', 'إضافة مركبة')}</span>
         </button>
       </div>
 
@@ -63,7 +70,7 @@ export default function VehiclesPage() {
             <div className="flex justify-between items-start">
               <div>
                 <span className="text-[11px] px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-medium border border-blue-200 dark:border-blue-900">
-                  Permis Catégorie {v.category}
+                  {tr('Permis Catégorie', 'رخصة صنف')} {v.category}
                 </span>
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white mt-2">{v.brand} {v.model}</h3>
               </div>
@@ -71,7 +78,7 @@ export default function VehiclesPage() {
                 <button
                   onClick={() => handleOpenEdit(v)}
                   className="p-1.5 hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition cursor-pointer"
-                  title="Modifier"
+                  title={tr('Modifier', 'تعديل')}
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                 </button>
@@ -79,7 +86,7 @@ export default function VehiclesPage() {
                   <button
                     onClick={() => setConfirmDelete({ isOpen: true, vehicle: v })}
                     className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 rounded-lg transition cursor-pointer"
-                    title="Supprimer"
+                    title={tr('Supprimer', 'حذف')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -89,7 +96,7 @@ export default function VehiclesPage() {
 
             <div className="space-y-2 text-xs border-t border-border-subtle pt-3">
               <div className="flex justify-between">
-                <span className="text-slate-400">Immatriculation :</span>
+                <span className="text-slate-400">{tr('Immatriculation :', 'رقم الترقيم:')}</span>
                 <strong className="font-mono text-slate-900 dark:text-white font-medium">{v.plate_number}</strong>
               </div>
             </div>
@@ -99,27 +106,27 @@ export default function VehiclesPage() {
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 flex items-center gap-1.5">
                   <Wrench className="w-3 h-3 text-slate-400" />
-                  <span>Contrôle technique :</span>
+                  <span>{tr('Contrôle technique :', 'المراقبة التقنية:')}</span>
                 </span>
                 <strong className="font-mono text-slate-800 dark:text-slate-200 font-medium">{v.technical_control_expiry}</strong>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 flex items-center gap-1.5">
                   <ShieldCheck className="w-3 h-3 text-slate-400" />
-                  <span>Assurance auto :</span>
+                  <span>{tr('Assurance auto :', 'تأمين المركبة:')}</span>
                 </span>
                 <strong className="font-mono text-slate-800 dark:text-slate-200 font-medium">{v.insurance_expiry}</strong>
               </div>
             </div>
 
             <div className="pt-2 border-t border-border-subtle flex items-center justify-between text-xs">
-              <span className="text-slate-400 text-[11px]">Statut :</span>
+              <span className="text-slate-400 text-[11px]">{tr('Statut :', 'الحالة:')}</span>
               <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                 v.is_active 
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' 
                   : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
               }`}>
-                {v.is_active ? 'Opérationnel' : 'En révision'}
+                {v.is_active ? tr('Opérationnel', 'جاهزة للعمل') : tr('En révision', 'قيد الصيانة')}
               </span>
             </div>
           </div>
@@ -137,10 +144,13 @@ export default function VehiclesPage() {
       {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={confirmDelete.isOpen}
-        title="Supprimer un véhicule"
-        message={`Êtes-vous certain de vouloir retirer le véhicule ${confirmDelete.vehicle?.brand} ${confirmDelete.vehicle?.model} (${confirmDelete.vehicle?.plate_number}) du parc ?`}
-        warningNote="Cette action est irréversible."
-        confirmText="Supprimer"
+        title={tr('Supprimer un véhicule', 'حذف مركبة')}
+        message={tr(
+          `Êtes-vous certain de vouloir retirer le véhicule ${confirmDelete.vehicle?.brand} ${confirmDelete.vehicle?.model} (${confirmDelete.vehicle?.plate_number}) du parc ?`,
+          `هل أنت متأكد من رغبتك في إزالة المركبة ${confirmDelete.vehicle?.brand} ${confirmDelete.vehicle?.model} (${confirmDelete.vehicle?.plate_number}) من الحظيرة؟`
+        )}
+        warningNote={tr('Cette action est irréversible.', 'هذا الإجراء لا يمكن التراجع عنه.')}
+        confirmText={tr('Supprimer', 'حذف')}
         onConfirm={() => {
           if (confirmDelete.vehicle) {
             deleteVehicle(confirmDelete.vehicle.id);

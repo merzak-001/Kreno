@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, UserPlus, Sun, Moon, History, Menu, RefreshCw } from 'lucide-react';
+import { Search, UserPlus, Sun, Moon, History, Menu, RefreshCw, Languages } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { AuditLogModal } from '@/components/AuditLogModal';
 
 interface HeaderProps {
@@ -23,6 +24,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
     lastSyncedAt,
     refreshFromSupabase,
   } = useKreno();
+  const { lang, isRtl, toggleLang, t, tr } = useLanguage();
   const isOwner = userRole === 'owner';
   const [isAuditOpen, setIsAuditOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -37,38 +39,40 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
 
   return (
     <>
-      <header 
-        className="h-16 bg-surface/95 dark:bg-surface/90 backdrop-blur-md border-b border-border-subtle px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 transition-colors w-full"
-      >
+      <header className="h-16 bg-surface/95 dark:bg-surface/90 backdrop-blur-md border-b border-border-subtle px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-30 transition-colors w-full">
         {/* Mobile Menu Button + Search Input */}
         <div className="flex items-center gap-3 flex-1 max-w-md">
           {onOpenSidebar && (
             <button
               onClick={onOpenSidebar}
               className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition lg:hidden cursor-pointer shrink-0"
-              aria-label="Ouvrir le menu"
+              aria-label={t('nav.openMenu')}
             >
               <Menu className="w-4 h-4" />
             </button>
           )}
           <div className="relative w-full">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search
+              className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                isRtl ? 'right-3.5' : 'left-3.5'
+              }`}
+            />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher"
-              className="w-full pr-4 pl-10 py-2 bg-slate-100/80 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
+              placeholder={t('header.search')}
+              className="w-full pe-4 ps-10 py-2 bg-slate-100/80 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
             />
           </div>
         </div>
 
-        {/* Action Buttons & Theme Switcher */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {/* Live Sync Status Pill (Auto + Manual Sync) */}
+        {/* Action Buttons, Language Switcher & Theme Switcher */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Live Sync Status Pill */}
           <button
             onClick={() => refreshFromSupabase()}
-            title="Cliquer pour synchroniser maintenant avec Supabase & Android"
+            title={tr('Cliquer pour synchroniser maintenant avec Supabase & Android', 'اضغط للمزامنة الآن مع Supabase وتطبيق أندرويد')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
               !isOnline
                 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
@@ -82,34 +86,44 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
             }`}
           >
             <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">
+            <span className="hidden md:inline">
               {!isOnline
                 ? pendingSyncCount > 0
-                  ? `Hors ligne (${pendingSyncCount} en attente)`
-                  : 'Hors ligne (local)'
+                  ? tr(`Hors ligne (${pendingSyncCount} en attente)`, `غير متصل (${pendingSyncCount} بالانتظار)`)
+                  : t('header.offlineLocal')
                 : syncStatus === 'syncing'
-                ? 'Synchro...'
+                ? t('header.syncing')
                 : pendingSyncCount > 0
-                ? `À synchro (${pendingSyncCount})`
+                ? tr(`À synchro (${pendingSyncCount})`, `للمزامنة (${pendingSyncCount})`)
                 : syncStatus === 'synced'
                 ? lastSyncedAt
-                  ? `Synchronisé • ${lastSyncedAt}`
-                  : 'Synchronisé'
+                  ? `${t('header.synced')} • ${lastSyncedAt}`
+                  : t('header.synced')
                 : syncStatus === 'error'
-                ? 'Réessayer synchro'
-                : 'Mode local'}
+                ? t('header.retrySync')
+                : t('header.localMode')}
             </span>
           </button>
-          
+
+          {/* Language Switcher (FR <-> العربية) */}
+          <button
+            onClick={toggleLang}
+            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-700 dark:text-slate-200 transition cursor-pointer text-xs font-semibold"
+            title={lang === 'fr' ? 'التبديل إلى اللغة العربية' : 'Passer en Français'}
+          >
+            <Languages className="w-3.5 h-3.5 text-primary" />
+            <span>{lang === 'fr' ? 'العربية' : 'FR'}</span>
+          </button>
+
           {/* Audit Log Button (Owner only) */}
           {isOwner && (
             <button
               onClick={() => setIsAuditOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-700 dark:text-slate-300 transition cursor-pointer text-xs font-medium"
-              title="Consulter le journal d'audit des modifications"
+              title={t('header.auditLog')}
             >
               <History className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span className="hidden sm:inline">Journal d&apos;Audit</span>
+              <span className="hidden lg:inline">{t('header.auditLog')}</span>
             </button>
           )}
 
@@ -117,7 +131,7 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
           <button
             onClick={toggleTheme}
             className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-slate-100 dark:hover:bg-surface-hover text-slate-600 dark:text-slate-300 transition cursor-pointer"
-            title={mounted && theme === 'dark' ? 'Basculer en Mode Clair' : 'Basculer en Mode Sombre'}
+            title={mounted && theme === 'dark' ? t('header.lightMode') : t('header.darkMode')}
           >
             {mounted && theme === 'dark' ? (
               <Sun className="w-4 h-4 text-amber-400" />
@@ -132,16 +146,16 @@ export function Header({ onOpenRegister, onOpenSidebar }: HeaderProps) {
             className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-xs transition-colors cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Nouveau Dossier</span>
+            <span className="hidden sm:inline">{t('header.newDossier')}</span>
           </button>
         </div>
       </header>
 
       {/* Audit Log Modal */}
       {isOwner && (
-        <AuditLogModal 
-          isOpen={isAuditOpen} 
-          onClose={() => setIsAuditOpen(false)} 
+        <AuditLogModal
+          isOpen={isAuditOpen}
+          onClose={() => setIsAuditOpen(false)}
         />
       )}
     </>

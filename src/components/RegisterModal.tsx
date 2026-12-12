@@ -7,6 +7,7 @@ import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
 import { HeldLicensesEditor } from '@/components/HeldLicensesEditor';
+import { useLanguage } from '@/context/LanguageContext';
 
 export interface ScannedIdPrefill {
   id?: string;
@@ -31,6 +32,7 @@ interface RegisterModalProps {
 }
 
 export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: RegisterModalProps) {
+  const { tr } = useLanguage();
   const [nin, setNin] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -116,17 +118,26 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
   const validateForm = (): Record<string, string> => {
     const next: Record<string, string> = {};
     const ninDigits = nin.replace(/\D/g, '');
-    if (!ninDigits) next.nin = 'NIN obligatoire';
-    else if (ninDigits.length !== 18) next.nin = `Le NIN doit contenir 18 chiffres (${ninDigits.length}/18)`;
-    if (!lastName.trim()) next.lastName = 'Nom obligatoire';
-    if (!firstName.trim()) next.firstName = 'Prénom obligatoire';
-    if (!birthDate.trim()) next.birthDate = 'Date de naissance obligatoire';
-    if (!birthCommune.trim()) next.birthCommune = 'Commune de naissance obligatoire';
+    if (!ninDigits) next.nin = tr('NIN obligatoire', 'رقم التعريف الوطني (NIN) إجباري');
+    else if (ninDigits.length !== 18) {
+      next.nin = tr(
+        `Le NIN doit contenir 18 chiffres (${ninDigits.length}/18)`,
+        `يجب أن يتكون رقم التعريف الوطني من 18 رقماً (${ninDigits.length}/18)`
+      );
+    }
+    if (!lastName.trim()) next.lastName = tr('Nom obligatoire', 'اللقب إجباري');
+    if (!firstName.trim()) next.firstName = tr('Prénom obligatoire', 'الاسم إجباري');
+    if (!birthDate.trim()) next.birthDate = tr('Date de naissance obligatoire', 'تاريخ الميلاد إجباري');
+    if (!birthCommune.trim()) next.birthCommune = tr('Commune de naissance obligatoire', 'بلدية الميلاد إجبارية');
     const phoneDigits = phoneNumber.replace(/\D/g, '');
-    if (!phoneDigits) next.phoneNumber = 'Téléphone obligatoire';
-    else if (phoneDigits.length < 9) next.phoneNumber = 'Numéro invalide (min. 9 chiffres)';
-    if (totalPackagePrice <= 0) next.totalPackagePrice = 'Forfait invalide';
-    if (amountPaid < 0 || amountPaid > totalPackagePrice) next.amountPaid = 'Acompte entre 0 et le forfait';
+    if (!phoneDigits) next.phoneNumber = tr('Téléphone obligatoire', 'رقم الهاتف إجباري');
+    else if (phoneDigits.length < 9) {
+      next.phoneNumber = tr('Numéro invalide (min. 9 chiffres)', 'رقم الهاتف غير صالح (9 أرقام على الأقل)');
+    }
+    if (totalPackagePrice <= 0) next.totalPackagePrice = tr('Forfait invalide', 'مبلغ التسجيل غير صالح');
+    if (amountPaid < 0 || amountPaid > totalPackagePrice) {
+      next.amountPaid = tr('Acompte entre 0 et le forfait', 'الدفعة الأولى يجب أن تكون بين 0 وإجمالي التسجيل');
+    }
     return next;
   };
 
@@ -193,7 +204,7 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={photoUrl}
-                alt="Photo candidat"
+                alt={tr('Photo candidat', 'صورة المترشح')}
                 className="w-10 h-11 rounded-lg object-cover border border-border-subtle shrink-0"
               />
             ) : (
@@ -204,7 +215,7 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Inscription Nouveau Candidat
+                  {tr('Inscription Nouveau Candidat', 'تسجيل مترشح جديد')}
                 </h2>
                 {(firstNameAr || lastNameAr) && (
                   <span
@@ -216,14 +227,17 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
                 )}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                Création du dossier administratif et génération automatique du planning des séances de 1h
+                {tr(
+                  'Création du dossier administratif et génération automatique du planning des séances de 1h',
+                  'إنشاء الملف الإداري وتوليد جدول الحصص تلقائياً (حصة واحدة في الساعة)'
+                )}
               </p>
             </div>
           </div>
           <button 
             type="button"
             onClick={onClose}
-            aria-label="Fermer la fenêtre"
+            aria-label={tr('Fermer la fenêtre', 'إغلاق النافذة')}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
@@ -237,7 +251,7 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
             <div className="px-3 py-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 rounded-lg text-[11px] flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <div className="flex items-center gap-1.5 font-semibold">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                <span>Champs à corriger avant enregistrement :</span>
+                <span>{tr('Champs à corriger avant enregistrement :', 'حقول يجب تصحيحها قبل الحفظ:')}</span>
               </div>
               {errorList.map((err, i) => (
                 <span key={i}>• {err}</span>
@@ -252,8 +266,11 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span>
                   {eligibility.circulationEligible
-                    ? 'Candidat mineur — Autorisation du tuteur légal requise'
-                    : `Code & Créneau autorisés • Circulation bloquée jusqu'au ${formatDateFR(eligibility.circulationUnlockDate || '') || 'conditions remplies'}`}
+                    ? tr('Candidat mineur — Autorisation du tuteur légal requise', 'مترشح قاصر — يتطلب ترخيصاً من الولي الشرعي')
+                    : tr(
+                        `Code & Créneau autorisés • Circulation bloquée jusqu'au ${formatDateFR(eligibility.circulationUnlockDate || '') || 'conditions remplies'}`,
+                        `القانون والمناورة مسموح بهما • امتحان السياقة مؤجّل إلى غاية ${formatDateFR(eligibility.circulationUnlockDate || '') || 'استيفاء الشروط'}`
+                      )}
                 </span>
               </div>
               {eligibility.blockingReasons.map((r, i) => (
@@ -264,7 +281,10 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
             <div className="px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-300 rounded-lg text-[11px] flex items-center gap-2 font-semibold">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
-                Conditions légales validées ({candidateAge} ans + {rule.minSeniorityYears} ans d&apos;ancienneté en {rule.prerequisite}) — Éligible Code, Créneau et Circulation.
+                {tr(
+                  `Conditions légales validées (${candidateAge} ans + ${rule.minSeniorityYears} ans d'ancienneté en ${rule.prerequisite}) — Éligible Code, Créneau et Circulation.`,
+                  `الشروط القانونية مستوفاة (${candidateAge} سنة + أقدمية ${rule.minSeniorityYears} سنوات في صنف ${rule.prerequisite}) — مؤهّل للقانون والمناورة والسياقة.`
+                )}
               </span>
             </div>
           ) : null}
@@ -273,14 +293,16 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
           <div>
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 pb-1 border-b border-border-subtle flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Identité, État Civil et Coordonnées
+              {tr('Identité, État Civil et Coordonnées', 'الهوية، الحالة المدنية ومعلومات الاتصال')}
             </h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2">
               {/* Row 1: NIN, Nom, Prénom, Téléphone */}
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">NIN (18 chiffres) *</label>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    {tr('NIN (18 chiffres) *', 'رقم التعريف الوطني (18 رقماً) *')}
+                  </label>
                   <span className="text-[10px] font-mono text-slate-400">{nin.length}/18</span>
                 </div>
                 <input
@@ -288,38 +310,44 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
                   maxLength={18}
                   value={nin}
                   onChange={(e) => handleNinChange(e.target.value)}
-                  placeholder="ex: 102198901234567890"
+                  placeholder="102198901234567890"
                   className={`${inputCls(errors.nin)} font-mono`}
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Nom de famille *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Nom de famille *', 'اللقب (باللاتينية) *')}
+                </label>
                 <input
                   type="text"
                   value={lastName}
                   onChange={(e) => { setLastName(e.target.value); if (errors.lastName) setErrors((p) => ({ ...p, lastName: '' })); }}
-                  placeholder="ex: Boussaha"
+                  placeholder="Boussaha"
                   className={inputCls(errors.lastName)}
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Prénom *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Prénom *', 'الاسم (باللاتينية) *')}
+                </label>
                 <input
                   type="text"
                   value={firstName}
                   onChange={(e) => { setFirstName(e.target.value); if (errors.firstName) setErrors((p) => ({ ...p, firstName: '' })); }}
-                  placeholder="ex: Yassine"
+                  placeholder="Yassine"
                   className={inputCls(errors.firstName)}
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Téléphone *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Téléphone *', 'رقم الهاتف *')}
+                </label>
                 <input
                   type="tel"
                   value={phoneNumber}
@@ -356,21 +384,25 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Genre</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Genre', 'الجنس')}
+                </label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as 'Homme' | 'Femme')}
                   className={inputCls()}
                 >
-                  <option value="Homme">Homme</option>
-                  <option value="Femme">Femme</option>
+                  <option value="Homme">{tr('Homme', 'ذكر')}</option>
+                  <option value="Femme">{tr('Femme', 'أنثى')}</option>
                 </select>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Date de Naissance *</label>
-                  <span className="text-[10px] font-medium text-primary">{candidateAge} ans</span>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    {tr('Date de Naissance *', 'تاريخ الميلاد *')}
+                  </label>
+                  <span className="text-[10px] font-medium text-primary">{candidateAge} {tr('ans', 'سنة')}</span>
                 </div>
                 <DateInput
                   value={birthDate}
@@ -382,7 +414,9 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
 
               {/* Row 3: Commune naissance, Wilaya naissance, Groupe sanguin, Situation familiale */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Commune de Naissance *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Commune de Naissance *', 'بلدية الميلاد *')}
+                </label>
                 <input
                   type="text"
                   value={birthCommune}
@@ -393,7 +427,9 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Wilaya de Naissance</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Wilaya de Naissance', 'ولاية الميلاد')}
+                </label>
                 <input
                   type="text"
                   value={birthWilaya}
@@ -403,13 +439,15 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Groupe Sanguin</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Groupe Sanguin', 'فصيلة الدم')}
+                </label>
                 <select
                   value={bloodType}
                   onChange={(e) => setBloodType(e.target.value)}
                   className={`${inputCls()} font-semibold font-mono`}
                 >
-                  <option value="">Non renseigné</option>
+                  <option value="">{tr('Non renseigné', 'غير محدد')}</option>
                   <option value="O+">O+</option>
                   <option value="A+">A+</option>
                   <option value="B+">B+</option>
@@ -422,69 +460,79 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Situation Familiale</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Situation Familiale', 'الحالة العائلية')}
+                </label>
                 <select
                   value={maritalStatus}
                   onChange={(e) => setMaritalStatus(e.target.value as 'Celibataire' | 'Marie' | 'Divorce' | 'Veuf')}
                   className={inputCls()}
                 >
-                  <option value="Celibataire">Célibataire</option>
-                  <option value="Marie">Marié(e)</option>
-                  <option value="Divorce">Divorcé(e)</option>
-                  <option value="Veuf">Veuf / Veuve</option>
+                  <option value="Celibataire">{tr('Célibataire', 'أعزب / عزباء')}</option>
+                  <option value="Marie">{tr('Marié(e)', 'متزوج(ة)')}</option>
+                  <option value="Divorce">{tr('Divorcé(e)', 'مطلق(ة)')}</option>
+                  <option value="Veuf">{tr('Veuf / Veuve', 'أرمل(ة)')}</option>
                 </select>
               </div>
 
               {/* Row 4: Père, Mère, Adresse (Commune + Détails) */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Prénom du Père</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Prénom du Père', 'اسم الأب')}
+                </label>
                 <input
                   type="text"
                   value={fatherName}
                   onChange={(e) => setFatherName(e.target.value)}
-                  placeholder="Prénom du père"
+                  placeholder={tr('Prénom du père', 'اسم الأب')}
                   className={inputCls()}
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Nom & Prénom de la Mère</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Nom & Prénom de la Mère', 'لقب واسم الأم')}
+                </label>
                 <input
                   type="text"
                   value={motherFullName}
                   onChange={(e) => setMotherFullName(e.target.value)}
-                  placeholder="Nom complet de la mère"
+                  placeholder={tr('Nom complet de la mère', 'الاسم الكامل للأم')}
                   className={inputCls()}
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Commune / Wilaya Résidence</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Commune / Wilaya Résidence', 'بلدية / ولاية الإقامة')}
+                </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
                     value={addressCommune}
                     onChange={(e) => setAddressCommune(e.target.value)}
-                    placeholder="Commune"
+                    placeholder={tr('Commune', 'البلدية')}
                     className={inputCls()}
                   />
                   <input
                     type="text"
                     value={addressWilaya}
                     onChange={(e) => setAddressWilaya(e.target.value)}
-                    placeholder="Wilaya"
+                    placeholder={tr('Wilaya', 'الولاية')}
                     className={inputCls()}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Adresse / Email</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Adresse / Email', 'العنوان التفصيلي')}
+                </label>
                 <input
                   type="text"
                   value={addressDetails}
                   onChange={(e) => setAddressDetails(e.target.value)}
-                  placeholder="Cité, rue, N°..."
+                  placeholder={tr('Cité, rue, N°...', 'الحي، الشارع، الرقم...')}
                   className={inputCls()}
                 />
               </div>
@@ -495,33 +543,37 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
           <div>
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 pb-1 border-b border-border-subtle flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Permis Sollicité et Modalités Financières
+              {tr('Permis Sollicité et Modalités Financières', 'صنف الرخصة المطلوب والشروط المالية')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Catégorie de Permis *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Catégorie de Permis *', 'صنف الرخصة *')}
+                </label>
                 <select
                   value={requestedCategory}
                   onChange={(e) => setRequestedCategory(e.target.value as LicenseCategory)}
                   className={`${inputCls()} font-semibold`}
                 >
-                  <option value="B">Catégorie B - Véhicule Léger / Tourisme</option>
-                  <option value="A">Catégorie A - Moto Lourde</option>
-                  <option value="A1">Catégorie A1 - Moto Légère (dès 16 ans)</option>
-                  <option value="BE">Catégorie BE - Voiture + Remorque (B + 2 ans)</option>
-                  <option value="C1">Catégorie C1 - Camion Moyen (B + 2 ans)</option>
-                  <option value="C1E">Catégorie C1E - C1 + Remorque</option>
-                  <option value="C">Catégorie C - Poids Lourd (B + 2 ans)</option>
-                  <option value="CE">Catégorie CE - Semi-Remorque (C + 2 ans)</option>
-                  <option value="D">Catégorie D - Transport Voyageurs (B + 2 ans)</option>
-                  <option value="DE">Catégorie DE - D + Remorque</option>
-                  <option value="F">Catégorie F - Véhicule Adapté</option>
+                  <option value="B">{tr('Catégorie B - Véhicule Léger / Tourisme', 'صنف B - سيارة سياحية / مركبة خفيفة')}</option>
+                  <option value="A">{tr('Catégorie A - Moto Lourde', 'صنف A - دراجة نارية ثقيلة')}</option>
+                  <option value="A1">{tr('Catégorie A1 - Moto Légère (dès 16 ans)', 'صنف A1 - دراجة نارية خفيفة (من 16 سنة)')}</option>
+                  <option value="BE">{tr('Catégorie BE - Voiture + Remorque (B + 2 ans)', 'صنف BE - سيارة مع مقطورة (B + سنتان)')}</option>
+                  <option value="C1">{tr('Catégorie C1 - Camion Moyen (B + 2 ans)', 'صنف C1 - شاحنة متوسطة (B + سنتان)')}</option>
+                  <option value="C1E">{tr('Catégorie C1E - C1 + Remorque', 'صنف C1E - C1 مع مقطورة')}</option>
+                  <option value="C">{tr('Catégorie C - Poids Lourd (B + 2 ans)', 'صنف C - وزن ثقيل (B + سنتان)')}</option>
+                  <option value="CE">{tr('Catégorie CE - Semi-Remorque (C + 2 ans)', 'صنف CE - نصف مقطورة (C + سنتان)')}</option>
+                  <option value="D">{tr('Catégorie D - Transport Voyageurs (B + 2 ans)', 'صنف D - نقل المسافرين (B + سنتان)')}</option>
+                  <option value="DE">{tr('Catégorie DE - D + Remorque', 'صنف DE - D مع مقطورة')}</option>
+                  <option value="F">{tr('Catégorie F - Véhicule Adapté', 'صنف F - مركبة مهيأة لذوي الاحتياجات الخاصة')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Forfait Global (DZD)</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Forfait Global (DZD)', 'المبلغ الإجمالي (دج)')}
+                </label>
                 <input
                   type="number"
                   value={totalPackagePrice}
@@ -532,9 +584,11 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
 
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">1er Acompte (DZD)</label>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    {tr('1er Acompte (DZD)', 'الدفعة الأولى (دج)')}
+                  </label>
                   <span className="text-[10px] font-mono text-slate-500">
-                    Reste: {(totalPackagePrice - amountPaid).toLocaleString()}
+                    {tr('Reste', 'المتبقي')}: {(totalPackagePrice - amountPaid).toLocaleString()}
                   </span>
                 </div>
                 <input
@@ -561,14 +615,14 @@ export function RegisterModal({ isOpen, onClose, onSaveStudent, prefillData }: R
               onClick={onClose}
               className="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer"
             >
-              Annuler
+              {tr('Annuler', 'إلغاء')}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-hover active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition flex items-center gap-2 cursor-pointer"
             >
               <CheckCircle className="w-4 h-4" />
-              <span>Valider l&apos;Inscription & Générer le Planning</span>
+              <span>{tr("Valider l'Inscription & Générer le Planning", 'تأكيد التسجيل وتوليد جدول الحصص')}</span>
             </button>
           </div>
         </form>

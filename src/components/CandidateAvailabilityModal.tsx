@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Calendar, Clock, Check, Sparkles, X } from 'lucide-react';
 import { Student, DayOfWeek } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { DateInput } from '@/components/DateInput';
 
@@ -14,13 +15,13 @@ interface CandidateAvailabilityModalProps {
   onConfirmed?: () => void;
 }
 
-const DAYS: { id: DayOfWeek; label: string }[] = [
-  { id: 'saturday', label: 'Samedi' },
-  { id: 'sunday', label: 'Dimanche' },
-  { id: 'monday', label: 'Lundi' },
-  { id: 'tuesday', label: 'Mardi' },
-  { id: 'wednesday', label: 'Mercredi' },
-  { id: 'thursday', label: 'Jeudi' },
+const DAYS: { id: DayOfWeek; fr: string; ar: string }[] = [
+  { id: 'saturday', fr: 'Samedi', ar: 'السبت' },
+  { id: 'sunday', fr: 'Dimanche', ar: 'الأحد' },
+  { id: 'monday', fr: 'Lundi', ar: 'الإثنين' },
+  { id: 'tuesday', fr: 'Mardi', ar: 'الثلاثاء' },
+  { id: 'wednesday', fr: 'Mercredi', ar: 'الأربعاء' },
+  { id: 'thursday', fr: 'Jeudi', ar: 'الخميس' },
 ];
 
 export function CandidateAvailabilityModal({
@@ -30,6 +31,7 @@ export function CandidateAvailabilityModal({
   onConfirmed
 }: CandidateAvailabilityModalProps) {
   const { settings, generateScheduleForStudent, updateStudent } = useKreno();
+  const { tr } = useLanguage();
 
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(
     () => student?.availability?.days ?? ['saturday', 'monday', 'wednesday']
@@ -94,10 +96,10 @@ export function CandidateAvailabilityModal({
             </div>
             <div>
               <h3 className="font-semibold text-base text-slate-900 dark:text-white">
-                Disponibilités du Candidat (Programme 30h)
+                {tr('Disponibilités du Candidat (Programme 30h)', 'أوقات تفرغ المترشح (برنامج 30 ساعة)')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {student.first_name} {student.last_name} • Catégorie {student.requested_category}
+                {student.first_name} {student.last_name} • {tr(`Catégorie ${student.requested_category}`, `صنف ${student.requested_category}`)}
               </p>
             </div>
           </div>
@@ -115,17 +117,20 @@ export function CandidateAvailabilityModal({
           <div className="p-3.5 bg-blue-50/70 dark:bg-blue-950/30 rounded-2xl border border-blue-200 dark:border-blue-900 text-blue-900 dark:text-blue-200 text-xs space-y-1">
             <span className="font-semibold block flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-blue-600" />
-              Répartition Automatique de 30 Heures :
+              {tr('Répartition Automatique de 30 Heures :', 'التوزيع التلقائي لـ 30 ساعة تكوين :')}
             </span>
             <p className="text-[11px] text-blue-800 dark:text-blue-300">
-              Le système va rechercher les <strong>créneaux libres dans l&apos;emploi du temps global</strong> (sans conflit avec d&apos;autres élèves) pour placer 10h de Code, 10h de Créneau et 10h de Conduite.
+              {tr(
+                "Le système va rechercher les créneaux libres dans l'emploi du temps global (sans conflit avec d'autres élèves) pour placer 10h de Code, 10h de Créneau et 10h de Conduite.",
+                'سيقوم النظام بالبحث عن الأوقات الشاغرة في جدول التوقيت العام (دون تعارض مع المترشحين الآخرين) لبرمجة 10 ساعات قانون المرور، 10 ساعات ركن، و10 ساعات سياقة.'
+              )}
             </p>
           </div>
 
           {/* 1. Days Selection */}
           <div>
             <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-2">
-              Jours de disponibilité hebdomadaire : *
+              {tr('Jours de disponibilité hebdomadaire : *', 'أيام التفرغ الأسبوعية : *')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {DAYS.map(d => {
@@ -146,7 +151,7 @@ export function CandidateAvailabilityModal({
                           : 'border-border-subtle bg-slate-50 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 hover:border-slate-300'
                     }`}
                   >
-                    <span>{d.label}</span>
+                    <span>{tr(d.fr, d.ar)}</span>
                     {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                   </button>
                 );
@@ -154,7 +159,7 @@ export function CandidateAvailabilityModal({
             </div>
             {selectedDays.length === 0 && (
               <p className="text-[11px] text-rose-600 font-semibold mt-1.5">
-                Veuillez cocher au moins un jour de présence.
+                {tr('Veuillez cocher au moins un jour de présence.', 'يرجى اختيار يوم حضور واحد على الأقل.')}
               </p>
             )}
           </div>
@@ -163,19 +168,19 @@ export function CandidateAvailabilityModal({
           <div>
             <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-2 flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-slate-500" />
-              <span>Créneau horaire préféré :</span>
+              <span>{tr('Créneau horaire préféré :', 'الفترة الزمنية المفضلة :')}</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: 'morning', label: 'Matinée', desc: '08:00 - 12:00' },
-                { id: 'afternoon', label: 'Après-midi', desc: '14:00 - 17:00' },
-                { id: 'any', label: 'Toute heure', desc: 'Selon disponibilité' },
+                { id: 'morning', label: tr('Matinée', 'الفترة الصباحية'), desc: '08:00 - 12:00' },
+                { id: 'afternoon', label: tr('Après-midi', 'الفترة المسائية'), desc: '14:00 - 17:00' },
+                { id: 'any', label: tr('Toute heure', 'أي وقت'), desc: tr('Selon disponibilité', 'حسب التفرغ') },
               ].map(t => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setPreferredTime(t.id as 'morning' | 'afternoon' | 'any')}
-                  className={`p-3 rounded-lg border text-left transition cursor-pointer ${
+                  className={`p-3 rounded-lg border text-start transition cursor-pointer ${
                     preferredTime === t.id
                       ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 ring-2 ring-blue-600/20'
                       : 'border-border-subtle bg-slate-50 dark:bg-surface-elevated text-slate-700 dark:text-slate-300 hover:bg-slate-100'
@@ -192,22 +197,22 @@ export function CandidateAvailabilityModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-1.5">
-                Séances max par jour :
+                {tr('Séances max par jour :', 'الحد الأقصى للحصص يوميا :')}
               </label>
               <select
                 value={maxPerDay}
                 onChange={(e) => setMaxPerDay(Number(e.target.value))}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               >
-                <option value={1}>1 heure / jour</option>
-                <option value={2}>2 heures / jour (Recommandé)</option>
-                <option value={3}>3 heures / jour</option>
-                <option value={8}>Remplir la journée</option>
+                <option value={1}>{tr('1 heure / jour', '1 ساعة / يوم')}</option>
+                <option value={2}>{tr('2 heures / jour (Recommandé)', '2 ساعتان / يوم (موصى به)')}</option>
+                <option value={3}>{tr('3 heures / jour', '3 ساعات / يوم')}</option>
+                <option value={8}>{tr('Remplir la journée', 'ملء اليوم بالكامل')}</option>
               </select>
             </div>
             <div>
               <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-1.5">
-                Date de début :
+                {tr('Date de début :', 'تاريخ البداية :')}
               </label>
               <DateInput
                 value={startDate}
@@ -224,7 +229,7 @@ export function CandidateAvailabilityModal({
               onClick={onClose}
               className="px-4 py-2 text-slate-500 hover:text-slate-700 font-semibold transition"
             >
-              Plus tard
+              {tr('Plus tard', 'لاحقا')}
             </button>
             <button
               type="submit"
@@ -232,7 +237,7 @@ export function CandidateAvailabilityModal({
               className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg font-semibold text-xs transition shadow-md cursor-pointer flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Générer le Planning (30h Sans Conflit)</span>
+              <span>{tr('Générer le Planning (30h Sans Conflit)', 'إنشاء جدول الحصص (30 ساعة دون تعارض)')}</span>
             </button>
           </div>
 

@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { KrenoLogo } from '@/components/KrenoLogo';
 
 interface SidebarProps {
@@ -28,6 +29,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { userRole, accountRole, authEmail, setUserRole, school, settings } = useKreno();
+  const { isRtl, t, tr } = useLanguage();
   const isOwner = userRole === 'owner';
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [pinInput, setPinInput] = useState('');
@@ -57,60 +59,15 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   };
 
   const menuItems = [
-    { 
-      path: '/dashboard', 
-      label: 'Tableau de bord', 
-      icon: LayoutDashboard, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/candidates', 
-      label: 'Candidats', 
-      icon: Users, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/pipeline', 
-      label: 'Sessions d\'examen', 
-      icon: Award, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/schedule', 
-      label: 'Planning des séances', 
-      icon: Calendar, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/mentors', 
-      label: 'Moniteurs', 
-      icon: UserCheck, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/vehicles', 
-      label: 'Parc véhicules', 
-      icon: Car, 
-      ownerOnly: false 
-    },
-    { 
-      path: '/finances', 
-      label: 'Finances & Recettes', 
-      icon: DollarSign, 
-      ownerOnly: true 
-    },
-    { 
-      path: '/settings', 
-      label: 'Paramètres', 
-      icon: Settings, 
-      ownerOnly: true 
-    },
-    { 
-      path: '/security', 
-      label: 'Sécurité & PIN', 
-      icon: ShieldCheck, 
-      ownerOnly: true 
-    },
+    { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard, ownerOnly: false },
+    { path: '/candidates', label: t('nav.candidates'), icon: Users, ownerOnly: false },
+    { path: '/pipeline', label: t('nav.pipeline'), icon: Award, ownerOnly: false },
+    { path: '/schedule', label: t('nav.schedule'), icon: Calendar, ownerOnly: false },
+    { path: '/mentors', label: t('nav.mentors'), icon: UserCheck, ownerOnly: false },
+    { path: '/vehicles', label: t('nav.vehicles'), icon: Car, ownerOnly: false },
+    { path: '/finances', label: t('nav.finances'), icon: DollarSign, ownerOnly: true },
+    { path: '/settings', label: t('nav.settings'), icon: Settings, ownerOnly: true },
+    { path: '/security', label: t('nav.security'), icon: ShieldCheck, ownerOnly: true },
   ];
 
   const handleLogout = async () => {
@@ -131,8 +88,10 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       )}
 
       <aside 
-        className={`fixed left-0 top-0 w-64 2xl:w-72 bg-sidebar-bg text-slate-100 flex flex-col justify-between shrink-0 h-screen border-r border-sidebar-border z-50 transition-transform duration-200 ease-out select-none ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed top-0 w-64 2xl:w-72 bg-sidebar-bg text-slate-100 flex flex-col justify-between shrink-0 h-screen border-sidebar-border z-50 transition-transform duration-200 ease-out select-none ${
+          isRtl
+            ? `right-0 border-l ${isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`
+            : `left-0 border-r ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`
         }`}
       >
         <div>
@@ -148,7 +107,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 font-mono tracking-tight">
-                  Agrément {school.agrement_number}
+                  {t('nav.agrement')} {school.agrement_number}
                 </p>
               </div>
             </div>
@@ -156,7 +115,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <button
                 onClick={onClose}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 lg:hidden cursor-pointer"
-                aria-label="Fermer le menu"
+                aria-label={t('nav.closeMenu')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -166,7 +125,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           {/* Navigation Items */}
           <nav className="p-3 space-y-1">
             <div className="px-3 py-2 text-[11px] font-semibold text-slate-400">
-              Gestion Quotidienne
+              {t('nav.section')}
             </div>
             {menuItems.map((item) => {
               const Icon = item.icon;
@@ -202,14 +161,14 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           <div className="bg-slate-900/80 p-3 rounded-lg border border-sidebar-border space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-400 text-[11px] font-medium truncate max-w-[120px]" title={authEmail || ''}>
-                {authEmail || 'Session active'}
+                {authEmail || tr('Session active', 'جلسة نشطة')}
               </span>
               <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                 isOwner 
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' 
                   : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
               }`}>
-                {isOwner ? 'Gérant' : 'Secrétariat'}
+                {isOwner ? t('nav.owner') : t('nav.secretary')}
               </span>
             </div>
 
@@ -217,10 +176,10 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <button
                 onClick={handleRoleToggle}
                 className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-white/5 hover:bg-white/10 active:bg-white/15 text-slate-200 rounded-lg text-xs font-medium transition border border-white/10 cursor-pointer"
-                title={isOwner ? 'Passer en mode Secrétaire' : 'Déverrouiller le mode Gérant (PIN requis)'}
+                title={isOwner ? t('nav.switchToSecretary') : t('nav.unlockOwner')}
               >
                 {isOwner ? <UserCheck className="w-3.5 h-3.5 text-slate-300" /> : <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />}
-                <span>{isOwner ? 'Passer en Secrétaire' : 'Déverrouiller Gérant'}</span>
+                <span>{isOwner ? t('nav.switchToSecretary') : t('nav.unlockOwner')}</span>
               </button>
             )}
 
@@ -229,7 +188,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 rounded-lg text-xs font-medium transition border border-rose-500/20 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Déconnexion</span>
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         </div>

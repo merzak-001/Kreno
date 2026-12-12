@@ -9,21 +9,22 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Neutral slate ramp, aligned with the Kreno web design system
-val KrenoBg = Color(0xFFF8FAFC)
+// Neutral slate ramp, high-contrast light surface system
+val KrenoBg = Color(0xFFF1F5F9)
 val KrenoSurface = Color(0xFFFFFFFF)
-val KrenoRaised = Color(0xFFF1F5F9)
+val KrenoRaised = Color(0xFFF8FAFC)
 val KrenoHairline = Color(0xFFE2E8F0)
 val KrenoSlate = Color(0xFF0F172A)
 val KrenoSlateMid = Color(0xFF334155)
-val KrenoMuted = Color(0xFF64748B)
+val KrenoMuted = Color(0xFF475569)
 val KrenoOnDarkMuted = Color(0xFFCBD5E1)
 
-// Executive Deep Navy Sidebar tokens (matching web sidebar)
-val KrenoSidebarBg = Color(0xFF0F172A)
-val KrenoSidebarSurface = Color(0xFF1E293B)
-val KrenoSidebarBorder = Color(0xFF1E293B)
-val KrenoSidebarMuted = Color(0xFF94A3B8)
+// High-Contrast Light Sidebar tokens (guaranteed >= 7:1 text contrast)
+val KrenoSidebarBg = Color(0xFFFFFFFF)
+val KrenoSidebarSurface = Color(0xFFF8FAFC)
+val KrenoSidebarBorder = Color(0xFFE2E8F0)
+val KrenoSidebarText = Color(0xFF0F172A)
+val KrenoSidebarMuted = Color(0xFF475569)
 
 // Primary interactive accent: Cobalt Royal
 val KrenoAccent = Color(0xFF2563EB)
@@ -56,13 +57,14 @@ private val LightColors = lightColorScheme(
     error = KrenoRose,
 )
 
+// Never hardcode `color` in Typography styles so LocalContentColor always applies cleanly
 private val KrenoTypography = Typography(
-    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = KrenoSlate),
-    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = KrenoSlate),
-    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = KrenoSlate),
-    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal, color = KrenoSlate),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal, color = KrenoSlate),
-    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal, color = KrenoMuted),
+    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal),
     labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
     labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),

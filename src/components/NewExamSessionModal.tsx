@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { X, Calendar, Plus, CheckCircle2, User, Award, DollarSign, Filter, Search, MapPin, UserCheck, Check, ChevronDown } from 'lucide-react';
 import { Student, ExamType, ExamSessionCandidateSelection, LicenseCategory, ExamRecord } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
@@ -22,6 +23,7 @@ interface NewExamSessionModalProps {
 
 export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSessionModalProps) {
   const { students, createExamDaySession, updateExamSession, settings, engineers, addEngineer, examCenters, addExamCenter } = useKreno();
+  const { tr } = useLanguage();
 
   const [date, setDate] = useState('2026-12-05');
   const [center, setCenter] = useState('');
@@ -58,21 +60,21 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
 
   // Helper to determine candidate readiness
   // In Algerian driving regulations, exams MUST proceed sequentially: Code -> Créneau -> Conduite
-  const getCandidateEligibility = (st: Student): { readyFor: ExamType; reason: string } => {
+  const getCandidateEligibility = (st: Student): { readyFor: ExamType; reason: string; obtained?: boolean } => {
     const passedCode = st.exams.some(e => e.exam_type === 'code' && e.result === 'passed');
     const passedCreneau = st.exams.some(e => e.exam_type === 'creneau' && e.result === 'passed');
     const passedCirc = st.exams.some(e => e.exam_type === 'circulation' && e.result === 'passed');
 
     if (passedCirc) {
-      return { readyFor: 'circulation', reason: 'Permis déjà obtenu' };
+      return { readyFor: 'circulation', reason: tr('Permis déjà obtenu', 'الرخصة محصّلة بالفعل'), obtained: true };
     }
     if (passedCreneau) {
-      return { readyFor: 'circulation', reason: '3. Conduite (Circulation)' };
+      return { readyFor: 'circulation', reason: tr('3. Conduite (Circulation)', '3. السياقة (حركة المرور)') };
     }
     if (passedCode) {
-      return { readyFor: 'creneau', reason: '2. Créneau (Manoeuvres)' };
+      return { readyFor: 'creneau', reason: tr('2. Créneau (Manoeuvres)', '2. الركن (المناورات)') };
     }
-    return { readyFor: 'code', reason: '1. Code Théorique' };
+    return { readyFor: 'code', reason: tr('1. Code Théorique', '1. قانون المرور النظري') };
   };
 
   // Initialize form when modal opens or editSession changes
@@ -126,8 +128,8 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
   // Filter candidates list
   const eligibleCandidates = useMemo(() => {
     return students.filter(st => {
-      const { readyFor, reason } = getCandidateEligibility(st);
-      if (reason === 'Permis déjà obtenu') return false;
+      const { readyFor, obtained } = getCandidateEligibility(st);
+      if (obtained) return false;
 
       const matchesFilter = activeFilter === 'all' || readyFor === activeFilter;
       const q = search.toLowerCase();
@@ -213,15 +215,15 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
     if (e) e.preventDefault();
 
     if (!effectiveExaminer) {
-      alert('Veuillez obligatoirement sélectionner ou saisir le nom de l\'Ingénieur d\'État.');
+      alert(tr("Veuillez obligatoirement sélectionner ou saisir le nom de l'Ingénieur d'État.", 'يرجى اختيار أو إدخال اسم مهندس الدولة (الممتحن) إجباريا.'));
       return;
     }
     if (!effectiveCenter) {
-      alert('Veuillez sélectionner ou saisir le Centre / Piste d\'examen.');
+      alert(tr("Veuillez sélectionner ou saisir le Centre / Piste d'examen.", 'يرجى اختيار أو إدخال مركز / مضمار الامتحان.'));
       return;
     }
     if (selectedCount === 0) {
-      alert('Veuillez sélectionner au moins un candidat en cliquant sur sa ligne.');
+      alert(tr('Veuillez sélectionner au moins un candidat en cliquant sur sa ligne.', 'يرجى اختيار مترشح واحد على الأقل بالنقر على سطره.'));
       return;
     }
 
@@ -257,10 +259,15 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                {editSession ? `Modifier la Session d'Examen du ${editSession.date}` : "Programmer une Journée d'Examen Hebdomadaire"}
+                {editSession
+                  ? tr(`Modifier la Session d'Examen du ${editSession.date}`, `تعديل دورة الامتحان بتاريخ ${editSession.date}`)
+                  : tr("Programmer une Journée d'Examen Hebdomadaire", 'برمجة يوم امتحان أسبوعي')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Cliquez n&apos;importe où sur la ligne pour sélectionner un candidat. L&apos;épreuve séquentielle (Code, Créneau, Conduite) est automatiquement attribuée.
+                {tr(
+                  "Cliquez n'importe où sur la ligne pour sélectionner un candidat. L'épreuve séquentielle (Code, Créneau, Conduite) est automatiquement attribuée.",
+                  'انقر في أي مكان على السطر لاختيار المترشح. يتم تحديد الاختبار التسلسلي (قانون المرور، الركن، السياقة) تلقائيا.'
+                )}
               </p>
             </div>
           </div>
@@ -284,7 +291,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               {/* 1. Date */}
               <div>
                 <label className="block text-slate-800 dark:text-slate-200 font-semibold mb-1.5">
-                  Date de la Session <span className="text-rose-500">*</span> :
+                  {tr('Date de la Session', 'تاريخ الدورة')} <span className="text-rose-500">*</span> :
                 </label>
                 <DateInput
                   value={date}
@@ -298,14 +305,14 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               <div className="relative" ref={centerRef}>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-slate-800 dark:text-slate-200 font-semibold">
-                    Centre / Piste d&apos;Examen <span className="text-rose-500">*</span> :
+                    {tr("Centre / Piste d'Examen", 'مركز / مضمار الامتحان')} <span className="text-rose-500">*</span> :
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsAddingCenter(true)}
                     className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Nouveau
+                    <Plus className="w-3.5 h-3.5" /> {tr('Nouveau', 'جديد')}
                   </button>
                 </div>
                 
@@ -319,11 +326,11 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                       setIsCenterOpen(true);
                     }}
                     onFocus={() => setIsCenterOpen(true)}
-                    placeholder="Tapez pour chercher le centre..."
-                    className="w-full px-3 py-2 pr-8 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                    placeholder={tr('Tapez pour chercher le centre...', 'اكتب للبحث عن المركز...')}
+                    className="w-full px-3 py-2 pe-8 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
                     required
                   />
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute end-2.5 top-2.5 pointer-events-none" />
                 </div>
 
                 {isCenterOpen && (
@@ -349,7 +356,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                         </div>
                       ))
                     ) : (
-                      <div className="px-3 py-2 text-slate-400 italic">Aucun centre trouvé</div>
+                      <div className="px-3 py-2 text-slate-400 italic">{tr('Aucun centre trouvé', 'لم يتم العثور على أي مركز')}</div>
                     )}
                   </div>
                 )}
@@ -359,14 +366,14 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               <div className="relative" ref={engineerRef}>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-slate-800 dark:text-slate-200 font-semibold">
-                    Ingénieur d&apos;État <span className="text-rose-500 font-semibold">* (Obligatoire)</span> :
+                    {tr("Ingénieur d'État", 'مهندس الدولة')} <span className="text-rose-500 font-semibold">* ({tr('Obligatoire', 'إلزامي')})</span> :
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsAddingEngineer(true)}
                     className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Nouveau
+                    <Plus className="w-3.5 h-3.5" /> {tr('Nouveau', 'جديد')}
                   </button>
                 </div>
 
@@ -380,13 +387,13 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                       setIsEngineerOpen(true);
                     }}
                     onFocus={() => setIsEngineerOpen(true)}
-                    placeholder="Tapez le nom de l'Ingénieur..."
-                    className={`w-full px-3 py-2 pr-8 bg-white dark:bg-slate-900 border rounded-lg font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none ${
+                    placeholder={tr("Tapez le nom de l'Ingénieur...", 'اكتب اسم المهندس...')}
+                    className={`w-full px-3 py-2 pe-8 bg-white dark:bg-slate-900 border rounded-lg font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none ${
                       !effectiveExaminer ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-slate-300 dark:border-slate-600'
                     }`}
                     required
                   />
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute end-2.5 top-2.5 pointer-events-none" />
                 </div>
 
                 {isEngineerOpen && (
@@ -405,18 +412,18 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                           }`}
                         >
                           <span className="font-semibold">{eng.name}</span>
-                          <span className="text-[11px] text-slate-400">{eng.title || 'Ingénieur'}</span>
+                          <span className="text-[11px] text-slate-400">{eng.title || tr('Ingénieur', 'مهندس')}</span>
                         </div>
                       ))
                     ) : (
-                      <div className="px-3 py-2 text-slate-400 italic">Aucun ingénieur trouvé</div>
+                      <div className="px-3 py-2 text-slate-400 italic">{tr('Aucun ingénieur trouvé', 'لم يتم العثور على أي مهندس')}</div>
                     )}
                   </div>
                 )}
 
                 {!effectiveExaminer && (
                   <span className="text-[11px] text-amber-600 dark:text-amber-400 block mt-1 font-semibold">
-                    Champ obligatoire : choisissez ou ajoutez l&apos;Ingénieur d&apos;État.
+                    {tr("Champ obligatoire : choisissez ou ajoutez l'Ingénieur d'État.", 'حقل إلزامي: اختر أو أضف مهندس الدولة.')}
                   </span>
                 )}
               </div>
@@ -428,7 +435,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-xs text-blue-950 dark:text-blue-200 flex items-center gap-1.5">
                     <UserCheck className="w-4 h-4 text-blue-600" />
-                    Ajout Rapide d&apos;un Ingénieur de la Circulation et de la Sécurité Routière
+                    {tr("Ajout Rapide d'un Ingénieur de la Circulation et de la Sécurité Routière", 'إضافة سريعة لمهندس المرور والأمن عبر الطرق')}
                   </span>
                   <button
                     type="button"
@@ -441,26 +448,26 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Nom et Titre de l&apos;Ingénieur * :
+                      {tr("Nom et Titre de l'Ingénieur * :", 'اسم ولقب المهندس * :')}
                     </label>
                     <input
                       type="text"
                       value={newEngineerName}
                       onChange={(e) => setNewEngineerName(e.target.value)}
-                      placeholder="ex: Ing. M. Makhloufi"
+                      placeholder={tr('ex: Ing. M. Makhloufi', 'مثال: المهندس م. مخلوفي')}
                       className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold"
                       autoFocus
                     />
                   </div>
                   <div>
                     <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Grade / Fonction :
+                      {tr('Grade / Fonction :', 'الرتبة / الوظيفة :')}
                     </label>
                     <input
                       type="text"
                       value={newEngineerTitle}
                       onChange={(e) => setNewEngineerTitle(e.target.value)}
-                      placeholder="ex: Ingénieur d'État en Chef"
+                      placeholder={tr("ex: Ingénieur d'État en Chef", 'مثال: مهندس دولة رئيسي')}
                       className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold"
                     />
                   </div>
@@ -471,7 +478,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     onClick={() => setIsAddingEngineer(false)}
                     className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"
                   >
-                    Annuler
+                    {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="button"
@@ -479,7 +486,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     disabled={!newEngineerName.trim()}
                     className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50"
                   >
-                    Enregistrer et Sélectionner
+                    {tr('Enregistrer et Sélectionner', 'حفظ واختيار')}
                   </button>
                 </div>
               </div>
@@ -491,7 +498,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-xs text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-emerald-600" />
-                    Ajout Rapide d&apos;un Centre ou Piste d&apos;Examen
+                    {tr("Ajout Rapide d'un Centre ou Piste d'Examen", 'إضافة سريعة لمركز أو مضمار امتحان')}
                   </span>
                   <button
                     type="button"
@@ -503,13 +510,13 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 </div>
                 <div className="text-xs">
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Nom du Centre / Piste * :
+                    {tr('Nom du Centre / Piste * :', 'اسم المركز / المضمار * :')}
                   </label>
                   <input
                     type="text"
                     value={newCenterName}
                     onChange={(e) => setNewCenterName(e.target.value)}
-                    placeholder="ex: Centre d'Examen Aïn Oulmene (Piste Municipale)"
+                    placeholder={tr("ex: Centre d'Examen Aïn Oulmene (Piste Municipale)", 'مثال: مركز الامتحان عين ولمان (المضمار البلدي)')}
                     className="w-full px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg font-semibold"
                     autoFocus
                   />
@@ -520,7 +527,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     onClick={() => setIsAddingCenter(false)}
                     className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"
                   >
-                    Annuler
+                    {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="button"
@@ -528,7 +535,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                     disabled={!newCenterName.trim()}
                     className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50"
                   >
-                    Enregistrer et Sélectionner
+                    {tr('Enregistrer et Sélectionner', 'حفظ واختيار')}
                   </button>
                 </div>
               </div>
@@ -540,20 +547,26 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 <div>
                   <h3 className="font-semibold text-xs text-slate-900 dark:text-white flex items-center gap-2">
                     <User className="w-4 h-4 text-blue-600" />
-                    Candidats Prêts à Convoquer ({selectedCount} sélectionné{selectedCount > 1 ? 's' : ''})
+                    {tr(
+                      `Candidats Prêts à Convoquer (${selectedCount} sélectionné${selectedCount > 1 ? 's' : ''})`,
+                      `المترشحون الجاهزون للاستدعاء (${selectedCount} محدد)`
+                    )}
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    💡 <strong>Cliquez n&apos;importe où sur une ligne</strong> pour inscrire ou retirer le candidat.
+                    💡 {tr(
+                      "Cliquez n'importe où sur une ligne pour inscrire ou retirer le candidat.",
+                      'انقر في أي مكان على السطر لتسجيل المترشح أو إزالته.'
+                    )}
                   </p>
                 </div>
 
                 {/* Filter Tabs */}
                 <div className="flex items-center gap-1.5 text-xs">
                   {[
-                    { id: 'all', label: 'Tous les éligibles' },
-                    { id: 'code', label: '1. Code' },
-                    { id: 'creneau', label: '2. Créneau' },
-                    { id: 'circulation', label: '3. Conduite' },
+                    { id: 'all', label: tr('Tous les éligibles', 'كل المؤهلين') },
+                    { id: 'code', label: tr('1. Code', '1. قانون المرور') },
+                    { id: 'creneau', label: tr('2. Créneau', '2. الركن') },
+                    { id: 'circulation', label: tr('3. Conduite', '3. السياقة') },
                   ].map(tab => (
                     <button
                       key={tab.id}
@@ -574,14 +587,14 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
               {/* Candidates Table - Full row clickable, automatic exam stage, clean dues display */}
               <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs min-w-[700px] border-collapse">
+                  <table className="w-full text-start text-xs min-w-[700px] border-collapse">
                     <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700 font-semibold text-[11px]">
                       <tr>
-                        <th className="p-3 w-12 text-center">Choix</th>
-                        <th className="p-3 min-w-[220px]">Candidat & Dossier</th>
-                        <th className="p-3 w-24">Permis</th>
-                        <th className="p-3 min-w-[200px]">Épreuve Attribuée</th>
-                        <th className="p-3 text-right min-w-[140px]">Solde Restant Dû</th>
+                        <th className="p-3 w-12 text-center">{tr('Choix', 'اختيار')}</th>
+                        <th className="p-3 min-w-[220px]">{tr('Candidat & Dossier', 'المترشح والملف')}</th>
+                        <th className="p-3 w-24">{tr('Permis', 'الصنف')}</th>
+                        <th className="p-3 min-w-[200px]">{tr('Épreuve Attribuée', 'الاختبار المحدد')}</th>
+                        <th className="p-3 text-end min-w-[140px]">{tr('Solde Restant Dû', 'الرصيد المتبقي')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -628,12 +641,12 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                                 {st.first_name} {st.last_name}
                               </span>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
-                                {st.dossier_number} • Tél: {st.phone_number}
+                                {st.dossier_number} • {tr('Tél:', 'الهاتف:')} {st.phone_number}
                               </span>
                             </td>
                             <td className="p-3">
                               <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold border border-slate-200 dark:border-slate-700 whitespace-nowrap">
-                                Cat. {st.requested_category}
+                                {tr(`Cat. ${st.requested_category}`, `صنف ${st.requested_category}`)}
                               </span>
                             </td>
                             <td className="p-3">
@@ -647,16 +660,19 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                                       : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'
                               }`}>
                                 {isBlockedForCirc
-                                  ? `Circulation bloquée (${circCheck.circulationUnlockDate ? `le ${formatDateFR(circCheck.circulationUnlockDate)}` : `prérequis ${circCheck.prerequisite}`})`
+                                  ? tr(
+                                      `Circulation bloquée (${circCheck.circulationUnlockDate ? `le ${formatDateFR(circCheck.circulationUnlockDate)}` : `prérequis ${circCheck.prerequisite}`})`,
+                                      `السياقة مؤجلة (${circCheck.circulationUnlockDate ? `ابتداء من ${formatDateFR(circCheck.circulationUnlockDate)}` : `يتطلب ${circCheck.prerequisite}`})`
+                                    )
                                   : reason}
                               </span>
                             </td>
-                            <td className="p-3 text-right font-mono whitespace-nowrap">
+                            <td className="p-3 text-end font-mono whitespace-nowrap">
                               {remainingOwed === 0 ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs">0 DZD (Soldé)</span>
+                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs">{tr('0 DZD (Soldé)', '0 دج (مسدّد)')}</span>
                               ) : (
                                 <span className="text-amber-600 dark:text-amber-400 font-semibold text-xs">
-                                  {remainingOwed.toLocaleString()} DZD dû
+                                  {tr(`${remainingOwed.toLocaleString()} DZD dû`, `${remainingOwed.toLocaleString()} دج متبقي`)}
                                 </span>
                               )}
                             </td>
@@ -674,11 +690,13 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
           {/* Footer Submit */}
           <div className="px-6 py-4 border-t border-border-subtle bg-slate-50 dark:bg-slate-900 flex items-center justify-between shrink-0">
             <div className="text-xs">
-              <span className="text-slate-600 dark:text-slate-400">Candidats sélectionnés pour le {date} :</span>{' '}
+              <span className="text-slate-600 dark:text-slate-400">
+                {tr(`Candidats sélectionnés pour le ${date} :`, `المترشحون المحددون ليوم ${date} :`)}
+              </span>{' '}
               <strong className="text-blue-600 dark:text-blue-400 font-mono text-sm">{selectedCount}</strong>
               {effectiveExaminer && (
-                <span className="ml-3 text-slate-500 font-medium hidden sm:inline">
-                  • Ingénieur : <strong className="text-slate-800 dark:text-slate-200">{effectiveExaminer}</strong>
+                <span className="ms-3 text-slate-500 font-medium hidden sm:inline">
+                  • {tr('Ingénieur :', 'المهندس :')} <strong className="text-slate-800 dark:text-slate-200">{effectiveExaminer}</strong>
                 </span>
               )}
             </div>
@@ -689,7 +707,7 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 onClick={onClose}
                 className="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="button"
@@ -702,7 +720,12 @@ export function NewExamSessionModal({ isOpen, onClose, editSession }: NewExamSes
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {editSession ? `Enregistrer les Modifications (${selectedCount})` : `Valider la Session & Inscrire ${selectedCount} Candidat${selectedCount > 1 ? 's' : ''}`}
+                {editSession
+                  ? tr(`Enregistrer les Modifications (${selectedCount})`, `حفظ التعديلات (${selectedCount})`)
+                  : tr(
+                      `Valider la Session & Inscrire ${selectedCount} Candidat${selectedCount > 1 ? 's' : ''}`,
+                      `تأكيد الدورة وتسجيل ${selectedCount} مترشح`
+                    )}
               </button>
             </div>
           </div>

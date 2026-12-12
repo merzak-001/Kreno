@@ -24,9 +24,9 @@ import dz.kreno.scanner.*
 import java.util.Calendar
 
 private val MONTH_LABELS = listOf(
-    "01" to "Jan", "02" to "Fév", "03" to "Mar", "04" to "Avr",
-    "05" to "Mai", "06" to "Juin", "07" to "Juil", "08" to "Août",
-    "09" to "Sep", "10" to "Oct", "11" to "Nov", "12" to "Déc",
+    Triple("01", "Jan", "جان"), Triple("02", "Fév", "فيف"), Triple("03", "Mar", "مار"), Triple("04", "Avr", "أفر"),
+    Triple("05", "Mai", "ماي"), Triple("06", "Juin", "جوان"), Triple("07", "Juil", "جوي"), Triple("08", "Août", "أوت"),
+    Triple("09", "Sep", "سبت"), Triple("10", "Oct", "أكت"), Triple("11", "Nov", "نوف"), Triple("12", "Déc", "ديس"),
 )
 
 @Composable
@@ -70,13 +70,13 @@ fun FinancesScreen(
     // Monthly totals for chart (for selectedYear, or currentYear if ALL)
     val chartYear = if (selectedYear == "ALL") currentYear else selectedYear
     val monthlyTotals = remember(bundle.payments, chartYear) {
-        MONTH_LABELS.map { (mm, label) ->
+        MONTH_LABELS.map { (mm, frLabel, arLabel) ->
             val prefix = "$chartYear-$mm"
             val sum = bundle.payments.filter { it.date.startsWith(prefix) }.sumOf { it.amount }
-            Triple(mm, label, sum)
+            Pair(Triple(mm, frLabel, arLabel), sum)
         }
     }
-    val maxMonthSum = (monthlyTotals.maxOfOrNull { it.third } ?: 0.0).coerceAtLeast(1.0)
+    val maxMonthSum = (monthlyTotals.maxOfOrNull { it.second } ?: 0.0).coerceAtLeast(1.0)
 
     val studentMap = remember(bundle.students) { bundle.students.associateBy { it.id } }
 
@@ -89,7 +89,7 @@ fun FinancesScreen(
                     containerColor = KrenoAccent,
                     contentColor = Color.White,
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Nouveau paiement")
+                    Icon(Icons.Default.Add, contentDescription = tr("Nouveau paiement", "دفعة جديدة"))
                 }
             }
         },
@@ -104,7 +104,7 @@ fun FinancesScreen(
             // Year Filter
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Filtre par année", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
+                    Text(tr("Filtre par année", "التصفية حسب السنة"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -112,7 +112,7 @@ fun FinancesScreen(
                         FilterChip(
                             selected = selectedYear == "ALL",
                             onClick = { selectedYear = "ALL"; selectedMonth = "ALL" },
-                            label = { Text("Toutes") },
+                            label = { Text(tr("Toutes", "الكل")) },
                         )
                         availableYears.forEach { yr ->
                             FilterChip(
@@ -123,7 +123,7 @@ fun FinancesScreen(
                         }
                     }
 
-                    Text("Filtre par mois", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
+                    Text(tr("Filtre par mois", "التصفية حسب الشهر"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,20 +131,25 @@ fun FinancesScreen(
                         FilterChip(
                             selected = selectedMonth == "ALL",
                             onClick = { selectedMonth = "ALL" },
-                            label = { Text("Tous") },
+                            label = { Text(tr("Tous", "الكل")) },
                         )
-                        MONTH_LABELS.forEach { (mm, lbl) ->
+                        MONTH_LABELS.forEach { (mm, frLbl, arLbl) ->
                             FilterChip(
                                 selected = selectedMonth == mm,
                                 onClick = { selectedMonth = mm },
-                                label = { Text(lbl) },
+                                label = { Text(tr(frLbl, arLbl)) },
                             )
                         }
                     }
 
-                    Text("Méthode de paiement", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
+                    Text(tr("Méthode de paiement", "طريقة الدفع"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = KrenoMuted)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("ALL" to "Toutes", "especes" to "Espèces", "virement" to "Virement", "cheque" to "Chèque").forEach { (k, lbl) ->
+                        listOf(
+                            "ALL" to tr("Toutes", "الكل"),
+                            "especes" to tr("Espèces", "نقداً"),
+                            "virement" to tr("Virement", "تحويل"),
+                            "cheque" to tr("Chèque", "شيك"),
+                        ).forEach { (k, lbl) ->
                             FilterChip(
                                 selected = selectedMethod == k,
                                 onClick = { selectedMethod = k },
@@ -160,32 +165,32 @@ fun FinancesScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FinanceKpiCard(
-                            title = "Recettes (période)",
-                            value = formatDzd(periodRevenue),
-                            sub = "${filteredPayments.size} versement(s)",
+                            title = tr("Recettes (période)", "المداخيل (الفترة)"),
+                            value = formatDzdLoc(periodRevenue),
+                            sub = tr("${filteredPayments.size} versement(s)", "${filteredPayments.size} دفعة"),
                             valueColor = KrenoAccent,
                             modifier = Modifier.weight(1f),
                         )
                         FinanceKpiCard(
-                            title = "Reste global",
-                            value = formatDzd(totalPending),
-                            sub = "Recouvrement $recoveryRate%",
+                            title = tr("Reste global", "المتبقي الإجمالي"),
+                            value = formatDzdLoc(totalPending),
+                            sub = tr("Recouvrement $recoveryRate%", "نسبة التحصيل $recoveryRate%"),
                             valueColor = KrenoAmber,
                             modifier = Modifier.weight(1f),
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         FinanceKpiCard(
-                            title = "Moyenne / versement",
-                            value = formatDzd(avgPayment),
-                            sub = "Sur la période",
+                            title = tr("Moyenne / versement", "متوسط الدفعة"),
+                            value = formatDzdLoc(avgPayment),
+                            sub = tr("Sur la période", "خلال الفترة"),
                             valueColor = KrenoAccent,
                             modifier = Modifier.weight(1f),
                         )
                         FinanceKpiCard(
-                            title = "Total forfaits",
-                            value = formatDzd(totalContracts),
-                            sub = "${bundle.students.size} dossiers",
+                            title = tr("Total forfaits", "إجمالي العقود"),
+                            value = formatDzdLoc(totalContracts),
+                            sub = tr("${bundle.students.size} dossiers", "${bundle.students.size} ملف"),
                             valueColor = KrenoSlate,
                             modifier = Modifier.weight(1f),
                         )
@@ -197,7 +202,12 @@ fun FinancesScreen(
             item {
                 Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Recettes par mois ($chartYear)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = KrenoSlate)
+                        Text(
+                            tr("Recettes par mois ($chartYear)", "المداخيل الشهرية ($chartYear)"),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            color = KrenoSlate,
+                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -205,7 +215,8 @@ fun FinancesScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.Bottom,
                         ) {
-                            monthlyTotals.forEach { (mm, label, sum) ->
+                            monthlyTotals.forEach { (monthTriple, sum) ->
+                                val (mm, frLabel, arLabel) = monthTriple
                                 val ratio = (sum / maxMonthSum).toFloat().coerceIn(0.05f, 1f)
                                 val isHighlighted = selectedMonth == mm
                                 Column(
@@ -225,7 +236,7 @@ fun FinancesScreen(
                                             ),
                                     )
                                     Spacer(Modifier.height(4.dp))
-                                    Text(label.take(3), fontSize = 11.sp, color = if (isHighlighted) KrenoAccent else KrenoMuted)
+                                    Text(tr(frLabel.take(3), arLabel), fontSize = 10.sp, color = if (isHighlighted) KrenoAccent else KrenoMuted)
                                 }
                             }
                         }
@@ -237,17 +248,17 @@ fun FinancesScreen(
             item {
                 Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Répartition par méthode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = KrenoSlate)
-                        MethodProgressRow("Espèces", especesSum, periodRevenue, KrenoPositive)
-                        MethodProgressRow("Virement", virementSum, periodRevenue, KrenoPositive)
-                        MethodProgressRow("Chèque", chequeSum, periodRevenue, KrenoAmber)
+                        Text(tr("Répartition par méthode", "التوزيع حسب طريقة الدفع"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = KrenoSlate)
+                        MethodProgressRow(paymentMethodLabel("especes"), especesSum, periodRevenue, KrenoPositive)
+                        MethodProgressRow(paymentMethodLabel("virement"), virementSum, periodRevenue, KrenoPositive)
+                        MethodProgressRow(paymentMethodLabel("cheque"), chequeSum, periodRevenue, KrenoAmber)
                     }
                 }
             }
 
             item {
                 Text(
-                    "Versements filtrés (${filteredPayments.size})",
+                    tr("Versements filtrés (${filteredPayments.size})", "الدفعات المصفاة (${filteredPayments.size})"),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     color = KrenoSlate,
@@ -258,7 +269,7 @@ fun FinancesScreen(
                 item {
                     Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Text(
-                            "Aucun versement pour cette période.",
+                            tr("Aucun versement pour cette période.", "لا توجد دفعات لهذه الفترة."),
                             color = KrenoMuted,
                             modifier = Modifier.padding(16.dp),
                         )
@@ -266,7 +277,13 @@ fun FinancesScreen(
                 }
             } else {
                 items(filteredPayments, key = { it.id }) { pay ->
-                    val studentName = studentMap[pay.studentId]?.fullName ?: "Candidat"
+                    val studentName = studentMap[pay.studentId]?.fullName ?: tr("Candidat", "مرشح")
+                    val typeLabel = when (pay.type.lowercase()) {
+                        "tranche" -> tr("Tranche", "قسط")
+                        "inscription" -> tr("Inscription", "تسجيل")
+                        "examen" -> tr("Examen", "امتحان")
+                        else -> pay.type
+                    }
                     Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Row(
                             modifier = Modifier
@@ -277,9 +294,9 @@ fun FinancesScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(studentName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
-                                Text("${pay.date} • ${pay.method} • ${pay.type}", fontSize = 12.sp, color = KrenoMuted)
+                                Text("${pay.date} • ${paymentMethodLabel(pay.method)} • $typeLabel", fontSize = 12.sp, color = KrenoMuted)
                             }
-                            Text(formatDzd(pay.amount), fontWeight = FontWeight.SemiBold, color = KrenoPositive)
+                            Text(formatDzdLoc(pay.amount), fontWeight = FontWeight.SemiBold, color = KrenoPositive)
                         }
                     }
                 }
@@ -296,17 +313,17 @@ fun FinancesScreen(
 
         AlertDialog(
             onDismissRequest = { showAdd = false },
-            title = { Text("Enregistrer un paiement") },
+            title = { Text(tr("Enregistrer un paiement", "تسجيل دفعة")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box {
                         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("${selectedStudent.fullName} (Reste ${formatDzd(selectedStudent.remainingBalance)})")
+                            Text("${selectedStudent.fullName} (${tr("Reste", "المتبقي")} ${formatDzdLoc(selectedStudent.remainingBalance)})")
                         }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             bundle.students.take(25).forEach { st ->
                                 DropdownMenuItem(
-                                    text = { Text("${st.fullName} (${formatDzd(st.remainingBalance)})") },
+                                    text = { Text("${st.fullName} (${formatDzdLoc(st.remainingBalance)})") },
                                     onClick = {
                                         selectedStudent = st
                                         expanded = false
@@ -318,16 +335,16 @@ fun FinancesScreen(
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { amount = it },
-                        label = { Text("Montant (DA)") },
+                        label = { Text(tr("Montant (DA)", "المبلغ (دج)")) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("especes", "virement", "cheque").forEach { m ->
-                            FilterChip(selected = method == m, onClick = { method = m }, label = { Text(m) })
+                            FilterChip(selected = method == m, onClick = { method = m }, label = { Text(paymentMethodLabel(m)) })
                         }
                     }
-                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
+                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(tr("Notes", "ملاحظات")) })
                 }
             },
             confirmButton = {
@@ -337,9 +354,9 @@ fun FinancesScreen(
                         onAddPayment(selectedStudent, v, method, notes)
                         showAdd = false
                     }
-                }) { Text("Valider") }
+                }) { Text(tr("Valider", "تأكيد")) }
             },
-            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text(tr("Annuler", "إلغاء")) } },
         )
     }
 }
@@ -372,7 +389,7 @@ private fun MethodProgressRow(label: String, amount: Double, total: Double, colo
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, fontSize = 12.sp, color = KrenoSlate, fontWeight = FontWeight.Medium)
-            Text("${formatDzd(amount)} (${(pct * 100).toInt()}%)", fontSize = 12.sp, color = KrenoMuted)
+            Text("${formatDzdLoc(amount)} (${(pct * 100).toInt()}%)", fontSize = 12.sp, color = KrenoMuted)
         }
         LinearProgressIndicator(
             progress = { pct },

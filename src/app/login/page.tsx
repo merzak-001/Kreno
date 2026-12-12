@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { KrenoLogo } from '@/components/KrenoLogo';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   Lock,
   Mail,
@@ -13,10 +14,12 @@ import {
   ArrowLeft,
   ShieldCheck,
   CheckCircle2,
+  Languages,
 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { tr, isRtl, lang, toggleLang } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +40,7 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Identifiants invalides.');
+        setError(data.error || tr('Identifiants invalides.', 'بيانات الدخول غير صحيحة.'));
         setIsLoading(false);
         return;
       }
@@ -45,7 +48,7 @@ export default function LoginPage() {
       router.push(data.redirectTo || '/dashboard');
       router.refresh();
     } catch {
-      setError('Impossible de contacter le serveur.');
+      setError(tr('Impossible de contacter le serveur.', 'تعذّر الاتصال بالخادم.'));
       setIsLoading(false);
     }
   };
@@ -53,13 +56,15 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-slate-950 text-slate-100">
       {/* Left Brand & Visual Panel */}
-      <div className="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-10 overflow-hidden border-r border-white/10 bg-slate-900">
+      <div className="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-10 overflow-hidden border-e border-white/10 bg-slate-900">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <KrenoLogo className="w-10 h-10 rounded-lg" />
             <div>
               <span className="font-semibold text-lg text-white block leading-none">Kreno</span>
-              <span className="text-[11px] text-slate-400">Gestion auto-école</span>
+              <span className="text-[11px] text-slate-400">
+                {tr('Gestion auto-école', 'تسيير مدرسة السياقة')}
+              </span>
             </div>
           </Link>
 
@@ -67,8 +72,8 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Retour à l&apos;accueil</span>
+            <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+            <span>{tr("Retour à l'accueil", 'العودة إلى الرئيسية')}</span>
           </Link>
         </div>
 
@@ -84,26 +89,35 @@ export default function LoginPage() {
 
           <div className="space-y-3">
             <h2 className="text-2xl font-medium text-white">
-              Dossiers, planning 30 h et examens de votre auto-école
+              {tr(
+                'Dossiers, planning 30 h et examens de votre auto-école',
+                'ملفات المترشحين، برنامج 30 ساعة وامتحانات مدرستك للسياقة'
+              )}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Connectez-vous avec votre compte gérant ou secrétariat.
+              {tr(
+                'Connectez-vous avec votre compte gérant ou secrétariat.',
+                'سجّل الدخول باستخدام حساب المسير أو السكرتارية.'
+              )}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs text-slate-300">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>Session mémorisée sur ce poste</span>
+                <span>{tr('Session mémorisée sur ce poste', 'الجلسة محفوظة على هذا الجهاز')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>Accès séparés gérant et secrétaire</span>
+                <span>{tr('Accès séparés gérant et secrétaire', 'صلاحيات منفصلة للمسير والسكرتير')}</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="text-xs text-slate-500">
-          Kreno Auto-École • Connexion chiffrée Supabase Auth
+          {tr(
+            'Kreno Auto-École • Connexion chiffrée Supabase Auth',
+            'Kreno • اتصال مشفّر عبر Supabase Auth'
+          )}
         </div>
       </div>
 
@@ -119,28 +133,39 @@ export default function LoginPage() {
               href="/"
               className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Accueil</span>
+              <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+              <span>{tr('Accueil', 'الرئيسية')}</span>
             </Link>
           </div>
 
           <div className="bg-slate-900 rounded-2xl border border-white/10 p-7 sm:p-8 space-y-6">
-            <div className="space-y-1.5">
-              <h1 className="text-2xl font-medium text-white">
-                Connexion
-              </h1>
-              <p className="text-xs text-slate-400">
-                Identifiants fournis par votre auto-école
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1.5">
+                <h1 className="text-2xl font-medium text-white">
+                  {tr('Connexion', 'تسجيل الدخول')}
+                </h1>
+                <p className="text-xs text-slate-400">
+                  {tr('Identifiants fournis par votre auto-école', 'بيانات الدخول المقدّمة من مدرسة السياقة')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition cursor-pointer shrink-0"
+                title={tr('Passer en arabe', 'التبديل إلى الفرنسية')}
+              >
+                <Languages className="w-3.5 h-3.5 text-blue-400" />
+                <span>{lang === 'fr' ? 'العربية' : 'FR'}</span>
+              </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-300 mb-1.5">
-                  Adresse email
+                  {tr('Adresse email', 'البريد الإلكتروني')}
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
@@ -148,30 +173,30 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="gerant@autoecole.dz"
-                    className="w-full pl-10 pr-3.5 py-3 rounded-lg border border-white/10 bg-slate-950/80 text-white font-medium placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
+                    className="w-full ps-10 pe-3.5 py-3 rounded-lg border border-white/10 bg-slate-950/80 text-white font-medium placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-colors"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block font-semibold text-slate-300 mb-1.5">
-                  Mot de passe
+                  {tr('Mot de passe', 'كلمة المرور')}
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-3 rounded-lg border border-white/10 bg-slate-950/80 text-white font-medium placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+                    className="w-full ps-10 pe-10 py-3 rounded-lg border border-white/10 bg-slate-950/80 text-white font-medium placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer"
-                    aria-label={showPassword ? 'Masquer' : 'Afficher'}
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer"
+                    aria-label={showPassword ? tr('Masquer', 'إخفاء') : tr('Afficher', 'إظهار')}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -190,12 +215,15 @@ export default function LoginPage() {
                 className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
-                <span>{isLoading ? 'Connexion en cours' : 'Se connecter'}</span>
+                <span>{isLoading ? tr('Connexion en cours', 'جارٍ تسجيل الدخول...') : tr('Se connecter', 'تسجيل الدخول')}</span>
               </button>
             </form>
 
             <div className="pt-3 border-t border-white/10 text-[11px] text-slate-400 text-center">
-              La première connexion nécessite internet. La session reste ensuite ouverte sur ce poste jusqu’à la déconnexion.
+              {tr(
+                'La première connexion nécessite internet. La session reste ensuite ouverte sur ce poste jusqu’à la déconnexion.',
+                'يتطلب تسجيل الدخول لأول مرة اتصالاً بالإنترنت، ثم تبقى الجلسة مفتوحة على هذا الجهاز حتى تسجيل الخروج.'
+              )}
             </div>
           </div>
         </div>

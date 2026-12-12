@@ -167,17 +167,22 @@ object SupabaseClient {
                             firstNameAr = o.optString("first_name_ar", ""),
                             lastNameAr = o.optString("last_name_ar", ""),
                             gender = o.optString("gender", "Homme"),
-                            birthDate = o.optString("birth_date"),
-                            birthCommune = o.optString("birth_commune", ""),
-                            birthWilaya = o.optString("birth_wilaya", ""),
-                            addressWilaya = o.optString("address_wilaya", ""),
-                            addressCommune = o.optString("address_commune", ""),
-                            addressDetails = o.optString("address_details", ""),
-                            phoneNumber = o.optString("phone_number", ""),
-                            email = o.optString("email", ""),
-                            requestedCategory = o.optString("requested_category", "B"),
+                            birthDate = optClean(o, "birth_date"),
+                            birthCommune = optClean(o, "birth_commune"),
+                            birthWilaya = optClean(o, "birth_wilaya"),
+                            fatherName = optClean(o, "father_name"),
+                            motherFullName = optClean(o, "mother_full_name"),
+                            maritalStatus = optClean(o, "marital_status").ifBlank { "Celibataire" },
+                            addressWilaya = optClean(o, "address_wilaya"),
+                            addressCommune = optClean(o, "address_commune"),
+                            addressDetails = optClean(o, "address_details"),
+                            phoneNumber = optClean(o, "phone_number"),
+                            email = optClean(o, "email"),
+                            requestedCategory = optClean(o, "requested_category").ifBlank { "B" },
                             totalPackagePrice = o.optDouble("total_package_price", 0.0),
                             amountPaid = o.optDouble("amount_paid", 0.0),
+                            photoUrl = optClean(o, "photo_url"),
+                            heldLicenses = parseHeldLicenses(o.optJSONArray("held_licenses")),
                         )
                     )
                 }
@@ -621,6 +626,26 @@ object SupabaseClient {
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private fun parseHeldLicenses(arr: JSONArray?): List<HeldLicenseDraft> {
+        if (arr == null) return emptyList()
+        val list = mutableListOf<HeldLicenseDraft>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val cat = optClean(o, "category")
+            if (cat.isBlank()) continue
+            list.add(
+                HeldLicenseDraft(
+                    category = cat,
+                    licenseNumber = optClean(o, "license_number"),
+                    obtainedDate = optClean(o, "obtained_date"),
+                    expiryDate = optClean(o, "expiry_date"),
+                    issuingAuthority = optClean(o, "issuing_authority"),
+                )
+            )
+        }
+        return list
     }
 
     private fun heldLicensesToJsonArray(licenses: List<HeldLicenseDraft>): JSONArray {

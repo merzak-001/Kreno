@@ -155,6 +155,19 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
+/* Arabic RTL Typography */
+html[lang="ar"] body {
+  font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  line-height: 1.65;
+}
+
+html[dir="rtl"] .font-mono,
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="email"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* Keyboard focus stays visible and inside the palette */
 :focus-visible {
   outline: 2px solid var(--border-focus);
@@ -194,9 +207,18 @@ textarea {
 /* STRICT A4 PRINT STYLESHEET                                 */
 /* ========================================================= */
 @media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: white !important;
     color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   body * {

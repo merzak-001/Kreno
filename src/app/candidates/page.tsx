@@ -18,6 +18,7 @@ import {
   Trash2 
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Student, getCategoryBadgeClass } from '@/types/kreno';
 import { EditStudentModal } from '@/components/EditStudentModal';
 import { ConfirmModal } from '@/components/ConfirmModal';
@@ -25,6 +26,7 @@ import { ConfirmModal } from '@/components/ConfirmModal';
 export default function CandidatesPage() {
   const router = useRouter();
   const { students, searchQuery: globalSearch, setSearchQuery: setGlobalSearch, deleteStudent, userRole } = useKreno();
+  const { tr } = useLanguage();
   const [localSearch, setLocalSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'active' | 'graduated' | 'all'>('active');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -92,9 +94,9 @@ export default function CandidatesPage() {
       <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-xs transition-colors space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Registre Général des Candidats</h1>
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white">{tr('Registre Général des Candidats', 'السجل العام للمترشحين')}</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Suivi administratif, formation 30 heures et épreuves de conduite • Cliquez sur un candidat pour son dossier.
+              {tr('Suivi administratif, formation 30 heures et épreuves de conduite • Cliquez sur un candidat pour son dossier.', 'المتابعة الإدارية، التكوين 30 ساعة واختبارات السياقة • انقر على مترشح لفتح ملفه.')}
             </p>
           </div>
 
@@ -109,7 +111,7 @@ export default function CandidatesPage() {
               }`}
             >
               <Clock className="w-4 h-4 text-blue-500" />
-              <span>En cours de formation</span>
+              <span>{tr('En cours de formation', 'قيد التكوين')}</span>
               <span className={`px-2 py-0.5 rounded-full text-[11px] ${
                 statusFilter === 'active' 
                   ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-semibold' 
@@ -128,7 +130,7 @@ export default function CandidatesPage() {
               }`}
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Permis Obtenu / Terminés</span>
+              <span>{tr('Permis Obtenu / Terminés', 'رخصة محصلة / منتهون')}</span>
               <span className={`px-2 py-0.5 rounded-full text-[11px] ${
                 statusFilter === 'graduated' 
                   ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-semibold' 
@@ -146,7 +148,7 @@ export default function CandidatesPage() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>Tous</span>
+              <span>{tr('Tous', 'الكل')}</span>
               <span className="bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
                 {counts.total}
               </span>
@@ -159,7 +161,7 @@ export default function CandidatesPage() {
           
           {/* Dedicated In-Page Search Box */}
           <div className="relative flex-1 min-w-[280px] max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={localSearch}
@@ -167,13 +169,13 @@ export default function CandidatesPage() {
                 setLocalSearch(e.target.value);
                 if (globalSearch) setGlobalSearch(''); // sync
               }}
-              placeholder="Rechercher"
-              className="w-full pr-8 pl-10 py-2.5 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
+              placeholder={tr('Rechercher', 'بحث...')}
+              className="w-full pe-8 ps-10 py-2.5 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-xs font-normal focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors text-slate-900 dark:text-slate-100 placeholder-slate-400"
             />
             {localSearch && (
               <button 
                 onClick={() => setLocalSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
               >
                 ✕
               </button>
@@ -182,7 +184,7 @@ export default function CandidatesPage() {
 
           {/* Category Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
-            <span className="text-slate-500 dark:text-slate-400 mr-1 text-[11px] font-medium">Catégorie :</span>
+            <span className="text-slate-500 dark:text-slate-400 me-1 text-[11px] font-medium">{tr('Catégorie :', 'الصنف :')}</span>
             {['all', 'B', 'A', 'A1', 'C', 'C1', 'D', 'BE'].map(cat => (
               <button
                 key={cat}
@@ -193,7 +195,7 @@ export default function CandidatesPage() {
                     : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                {cat === 'all' ? 'Toutes' : cat}
+                {cat === 'all' ? tr('Toutes', 'الكل') : cat}
               </button>
             ))}
           </div>
@@ -203,15 +205,15 @@ export default function CandidatesPage() {
       {/* Structured Candidates Table */}
       <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold">
               <tr>
-                <th className="py-3 px-4">Dossier / Identité</th>
-                <th className="py-3 px-4">Catégorie & NIN</th>
-                <th className="py-3 px-4">Épreuve Actuelle</th>
-                <th className="py-3 px-4">Formation 30h</th>
-                <th className="py-3 px-4">Situation Forfait</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{tr('Dossier / Identité', 'الملف / الهوية')}</th>
+                <th className="py-3 px-4">{tr('Catégorie & NIN', 'الصنف ورقم التعريف')}</th>
+                <th className="py-3 px-4">{tr('Épreuve Actuelle', 'الاختبار الحالي')}</th>
+                <th className="py-3 px-4">{tr('Formation 30h', 'تكوين 30 ساعة')}</th>
+                <th className="py-3 px-4">{tr('Situation Forfait', 'وضعية المبلغ الإجمالي')}</th>
+                <th className="py-3 px-4 text-end">{tr('Actions', 'إجراءات')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -253,7 +255,7 @@ export default function CandidatesPage() {
                       {/* 2. Catégorie & NIN */}
                       <td className="py-3.5 px-4">
                         <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
-                          Catégorie {student.requested_category}
+                          {tr('Catégorie', 'صنف')} {student.requested_category}
                         </span>
                         <span className="font-mono text-[11px] text-slate-400 block mt-1">
                           NIN: {student.nin}
@@ -264,19 +266,19 @@ export default function CandidatesPage() {
                       <td className="py-3.5 px-4">
                         {circulationPassed ? (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium text-xs">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Permis Obtenu
+                            <CheckCircle2 className="w-3.5 h-3.5" /> {tr('Permis Obtenu', 'رخصة محصلة')}
                           </span>
                         ) : creneauPassed ? (
                           <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium text-xs">
-                            <Clock className="w-3.5 h-3.5" /> 3. Circulation
+                            <Clock className="w-3.5 h-3.5" /> {tr('3. Circulation', '3. السياقة')}
                           </span>
                         ) : codePassed ? (
                           <span className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 font-medium text-xs">
-                            <Clock className="w-3.5 h-3.5" /> 2. Créneau
+                            <Clock className="w-3.5 h-3.5" /> {tr('2. Créneau', '2. الركن (الكرينو)')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium text-xs">
-                            <Clock className="w-3.5 h-3.5" /> 1. Code
+                            <Clock className="w-3.5 h-3.5" /> {tr('1. Code', '1. قانون المرور')}
                           </span>
                         )}
                       </td>
@@ -284,7 +286,7 @@ export default function CandidatesPage() {
                       {/* 4. Training 30h progress */}
                       <td className="py-3.5 px-4">
                         <span className="font-mono text-slate-800 dark:text-slate-200 font-medium">
-                          {completedHours} / {hoursCount || 30}h
+                          {completedHours} / {hoursCount || 30}{tr('h', 'سا')}
                         </span>
                         <div className="w-24 bg-slate-100 dark:bg-surface-elevated rounded-full h-1.5 mt-1 overflow-hidden border border-border-subtle">
                           <div 
@@ -298,27 +300,27 @@ export default function CandidatesPage() {
                       <td className="py-3.5 px-4 font-mono">
                         {remaining === 0 ? (
                           <span className="text-emerald-600 dark:text-emerald-400 font-medium text-xs">
-                            Soldé
+                            {tr('Soldé', 'مسدد')}
                           </span>
                         ) : (
                           <div>
                             <span className="text-amber-600 dark:text-amber-400 font-medium text-xs">
-                              Reste {remaining.toLocaleString()} DZD
+                              {tr('Reste', 'الباقي')} {remaining.toLocaleString()} {tr('DZD', 'دج')}
                             </span>
                             <span className="text-[11px] text-slate-400 block font-sans">
-                              Versé: {(student.amount_paid || 0).toLocaleString()} DZD
+                              {tr('Versé:', 'المدفوع:')} {(student.amount_paid || 0).toLocaleString()} {tr('DZD', 'دج')}
                             </span>
                           </div>
                         )}
                       </td>
 
                       {/* 6. Actions */}
-                      <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td className="py-3.5 px-4 text-end" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleNavigateToCandidate(student.id)}
                             className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-400 hover:text-blue-600 rounded-lg transition cursor-pointer"
-                            title="Ouvrir le profil"
+                            title={tr('Ouvrir le profil', 'فتح الملف')}
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -326,7 +328,7 @@ export default function CandidatesPage() {
                           <button
                             onClick={() => setEditingStudent(student)}
                             className="p-1.5 hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition cursor-pointer"
-                            title="Modifier les données"
+                            title={tr('Modifier les données', 'تعديل البيانات')}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -335,7 +337,7 @@ export default function CandidatesPage() {
                             <button
                               onClick={() => setConfirmDelete({ isOpen: true, student })}
                               className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 rounded-lg transition cursor-pointer"
-                              title="Supprimer définitivement"
+                              title={tr('Supprimer définitivement', 'حذف نهائي')}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -348,7 +350,7 @@ export default function CandidatesPage() {
               ) : (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400 italic">
-                    Aucun candidat trouvé pour ce filtre de recherche.
+                    {tr('Aucun candidat trouvé pour ce filtre de recherche.', 'لم يتم العثور على أي مترشح وفق معايير البحث.')}
                   </td>
                 </tr>
               )}
@@ -369,10 +371,13 @@ export default function CandidatesPage() {
       {/* Delete Confirmation Modal */}
       <ConfirmModal
         isOpen={confirmDelete.isOpen}
-        title="Supprimer le dossier candidat"
-        message={`Êtes-vous certain de vouloir supprimer le dossier de ${confirmDelete.student?.first_name} ${confirmDelete.student?.last_name} (${confirmDelete.student?.dossier_number}) ?`}
-        warningNote="Tous les examens, versements et séances seront définitivement effacés."
-        confirmText="Supprimer définitivement"
+        title={tr('Supprimer le dossier candidat', 'حذف ملف المترشح')}
+        message={tr(
+          `Êtes-vous certain de vouloir supprimer le dossier de ${confirmDelete.student?.first_name} ${confirmDelete.student?.last_name} (${confirmDelete.student?.dossier_number}) ?`,
+          `هل أنت متأكد من حذف ملف ${confirmDelete.student?.first_name} ${confirmDelete.student?.last_name} (${confirmDelete.student?.dossier_number})؟`
+        )}
+        warningNote={tr('Tous les examens, versements et séances seront définitivement effacés.', 'سيتم مسح جميع الامتحانات والدفعات والحصص نهائياً.')}
+        confirmText={tr('Supprimer définitivement', 'حذف نهائي')}
         onConfirm={() => {
           if (confirmDelete.student) {
             deleteStudent(confirmDelete.student.id);

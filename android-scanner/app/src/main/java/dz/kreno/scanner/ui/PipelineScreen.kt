@@ -42,7 +42,7 @@ fun PipelineScreen(
                 FilterChip(
                     selected = selectedStage == stage,
                     onClick = { selectedStage = stage },
-                    label = { Text("${stage.label} ($count)") },
+                    label = { Text("${stageLabel(stage)} ($count)") },
                 )
             }
         }
@@ -54,13 +54,17 @@ fun PipelineScreen(
         ) {
             if (list.isEmpty()) {
                 item {
+                    val stageName = stageLabel(selectedStage)
                     Card(
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
                         border = androidx.compose.foundation.BorderStroke(1.dp, KrenoHairline),
                     ) {
                         Text(
-                            "Aucun candidat dans l'étape « ${selectedStage.label} ».",
+                            tr(
+                                "Aucun candidat dans l'étape « $stageName ».",
+                                "لا يوجد مرشح في مرحلة « $stageName ».",
+                            ),
                             color = KrenoMuted,
                             modifier = Modifier.padding(16.dp),
                         )
@@ -78,20 +82,24 @@ fun PipelineScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            CandidateAvatar(
+                                fullName = student.fullName,
+                                photoUrl = student.photoUrl,
+                            )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(student.fullName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                 Text(
-                                    "${student.dossierNumber} • Cat. ${student.requestedCategory}",
+                                    "${student.dossierNumber} • ${tr("Cat.", "صنف")} ${student.requestedCategory}",
                                     fontSize = 12.sp,
                                     color = KrenoMuted,
                                 )
                             }
                             if (selectedStage != PipelineStage.PERMIS_OBTENU) {
                                 TextButton(onClick = { onAdvanceStage(student, selectedStage) }) {
-                                    Text("Valider", fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Valider", "تأكيد"), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }

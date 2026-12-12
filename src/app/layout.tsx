@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import './globals.css';
 import { KrenoProvider } from '@/context/KrenoContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { AppLayout } from '@/components/AppLayout';
 
 export const metadata: Metadata = {
@@ -15,15 +16,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" dir="ltr" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-canvas text-[var(--foreground)]">
-        <KrenoProvider>
-          <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
-            <AppLayout>
-              {children}
-            </AppLayout>
-          </Suspense>
-        </KrenoProvider>
+        <LanguageProvider>
+          <KrenoProvider>
+            <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+              <AppLayout>
+                {children}
+              </AppLayout>
+            </Suspense>
+          </KrenoProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

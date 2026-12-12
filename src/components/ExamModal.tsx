@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Award, CheckCircle, XCircle, AlertCircle, Calendar, MapPin, User, DollarSign } from 'lucide-react';
 import { Student, ExamType, ExamResult } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { DateInput } from '@/components/DateInput';
 
@@ -23,6 +24,7 @@ export function ExamModal({
   initialMode = 'program'
 }: ExamModalProps) {
   const { programExam, recordExamResult, settings } = useKreno();
+  const { tr } = useLanguage();
 
   const [mode, setMode] = useState<'program' | 'result'>(initialMode);
   const [examType, setExamType] = useState<ExamType>(initialType);
@@ -85,10 +87,12 @@ export function ExamModal({
             </div>
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-200">
-                {mode === 'program' ? 'Programmer une Épreuve d\'Examen' : 'Enregistrer le Résultat d\'Examen'}
+                {mode === 'program'
+                  ? tr("Programmer une Épreuve d'Examen", 'برمجة امتحان')
+                  : tr("Enregistrer le Résultat d'Examen", 'تسجيل نتيجة الامتحان')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Candidat: <strong className="text-slate-800 dark:text-slate-200">{student.first_name} {student.last_name}</strong> ({student.dossier_number})
+                {tr('Candidat:', 'المترشح:')} <strong className="text-slate-800 dark:text-slate-200">{student.first_name} {student.last_name}</strong> ({student.dossier_number})
               </p>
             </div>
           </div>
@@ -111,7 +115,7 @@ export function ExamModal({
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                 }`}
             >
-              1. Programmer l&apos;Examen & Frais
+              {tr("1. Programmer l'Examen & Frais", '1. برمجة الامتحان والحقوق')}
             </button>
             <button
               type="button"
@@ -121,7 +125,7 @@ export function ExamModal({
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                 }`}
             >
-              2. Saisir le Résultat Officiel
+              {tr('2. Saisir le Résultat Officiel', '2. إدخال النتيجة الرسمية')}
             </button>
           </div>
 
@@ -129,7 +133,7 @@ export function ExamModal({
             {/* Exam Stage Selector */}
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Épreuve d&apos;examen (Cycle séquentiel obligatoire):
+                {tr("Épreuve d'examen (Cycle séquentiel obligatoire):", 'اختبار الامتحان (مسار تسلسلي إلزامي):')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
@@ -140,8 +144,8 @@ export function ExamModal({
                       : 'border-border-subtle bg-surface text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
-                  <span>1. Code</span>
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Théorique</span>
+                  <span>{tr('1. Code', '1. قانون المرور')}</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{tr('Théorique', 'نظري')}</span>
                 </button>
 
                 <button
@@ -155,8 +159,8 @@ export function ExamModal({
                         : 'border-border-subtle bg-surface text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'
                     }`}
                 >
-                  <span>2. Créneau</span>
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Manoeuvres</span>
+                  <span>{tr('2. Créneau', '2. الركن')}</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{tr('Manoeuvres', 'مناورات')}</span>
                 </button>
 
                 <button
@@ -170,8 +174,8 @@ export function ExamModal({
                         : 'border-border-subtle bg-surface text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'
                     }`}
                 >
-                  <span>3. Conduite</span>
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">Circulation</span>
+                  <span>{tr('3. Conduite', '3. السياقة')}</span>
+                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">{tr('Circulation', 'في حركة المرور')}</span>
                 </button>
               </div>
             </div>
@@ -180,7 +184,7 @@ export function ExamModal({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Date de l&apos;examen:
+                  {tr("Date de l'examen:", 'تاريخ الامتحان:')}
                 </label>
                 <DateInput
                   value={examDate}
@@ -192,13 +196,13 @@ export function ExamModal({
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Centre d&apos;examen / Piste:
+                  {tr("Centre d'examen / Piste:", 'مركز الامتحان / المضمار:')}
                 </label>
                 <input
                   type="text"
                   value={examCenter}
                   onChange={(e) => setExamCenter(e.target.value)}
-                  placeholder="ex: Centre Aïn Oulmene"
+                  placeholder={tr('ex: Centre Aïn Oulmene', 'مثال: مركز عين ولمان')}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   required
                 />
@@ -208,13 +212,13 @@ export function ExamModal({
             {/* Examiner */}
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Nom de l&apos;Ingénieur d&apos;État (Examinateur):
+                {tr("Nom de l'Ingénieur d'État (Examinateur):", 'اسم مهندس الدولة (الممتحن):')}
               </label>
               <input
                 type="text"
                 value={examinerName}
                 onChange={(e) => setExaminerName(e.target.value)}
-                placeholder="ex: Ing. Makhloufi"
+                placeholder={tr('ex: Ing. Makhloufi', 'مثال: المهندس مخلوفي')}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
               />
             </div>
@@ -226,16 +230,16 @@ export function ExamModal({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                     <DollarSign className="w-4 h-4 text-primary" />
-                    Frais d&apos;Examen Officiels:
+                    {tr("Frais d'Examen Officiels:", 'حقوق الامتحان الرسمية:')}
                   </span>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
                       value={feeAmount}
                       onChange={(e) => setFeeAmount(Number(e.target.value))}
-                      className="w-24 px-2 py-1 bg-surface border border-border-subtle rounded-lg font-mono text-xs font-semibold text-right text-slate-900 dark:text-slate-200"
+                      className="w-24 px-2 py-1 bg-surface border border-border-subtle rounded-lg font-mono text-xs font-semibold text-end text-slate-900 dark:text-slate-200"
                     />
-                    <span className="text-xs font-semibold text-slate-500">DZD</span>
+                    <span className="text-xs font-semibold text-slate-500">{tr('DZD', 'دج')}</span>
                   </div>
                 </div>
 
@@ -247,7 +251,7 @@ export function ExamModal({
                     className="w-4 h-4 text-primary rounded focus:ring-primary"
                   />
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                    Frais d&apos;examen réglés par le candidat (Encaissés au bureau)
+                    {tr("Frais d'examen réglés par le candidat (Encaissés au bureau)", 'حقوق الامتحان مدفوعة من طرف المترشح (محصّلة في المكتب)')}
                   </span>
                 </label>
               </div>
@@ -256,7 +260,7 @@ export function ExamModal({
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                    Verdict Officiel de la Commission:
+                    {tr('Verdict Officiel de la Commission:', 'القرار الرسمي للجنة الامتحان:')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
@@ -268,7 +272,7 @@ export function ExamModal({
                         }`}
                     >
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      Admis (Succès)
+                      {tr('Admis (Succès)', 'ناجح')}
                     </button>
                     <button
                       type="button"
@@ -279,7 +283,7 @@ export function ExamModal({
                         }`}
                     >
                       <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                      Ajourné (Échec)
+                      {tr('Ajourné (Échec)', 'راسب / مؤجّل')}
                     </button>
                     <button
                       type="button"
@@ -290,20 +294,20 @@ export function ExamModal({
                         }`}
                     >
                       <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                      Absent
+                      {tr('Absent', 'غائب')}
                     </button>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Observations de l&apos;examinateur (facultatif):
+                    {tr("Observations de l'examinateur (facultatif):", 'ملاحظات الممتحن (اختياري):')}
                   </label>
                   <input
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="ex: Faute de priorité au rond-point ou Manoeuvre réussie"
+                    placeholder={tr('ex: Faute de priorité au rond-point ou Manoeuvre réussie', 'مثال: خطأ في الأولوية بمحور الدوران أو مناورة ناجحة')}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                   />
                 </div>
@@ -317,14 +321,14 @@ export function ExamModal({
                 onClick={onClose}
                 className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle className="w-4 h-4" />
-                {mode === 'program' ? 'Valider la Programmation' : 'Enregistrer le Résultat'}
+                {mode === 'program' ? tr('Valider la Programmation', 'تأكيد البرمجة') : tr('Enregistrer le Résultat', 'حفظ النتيجة')}
               </button>
             </div>
           </form>

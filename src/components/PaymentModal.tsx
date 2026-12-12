@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, DollarSign, Calendar, CreditCard, Receipt, FileText, CheckCircle2 } from 'lucide-react';
 import { Student } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { DateInput } from '@/components/DateInput';
 
@@ -16,6 +17,7 @@ interface PaymentModalProps {
 
 export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentModalProps) {
   const { addPayment } = useKreno();
+  const { tr } = useLanguage();
 
   const [amount, setAmount] = useState<number>(10000);
   const [date, setDate] = useState<string>('2026-11-21');
@@ -44,7 +46,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
       type,
       method,
       receipt_number: receiptNumber,
-      notes: notes || (type === 'installment' ? 'Versement tranche formation' : 'Paiement frais d\'examen'),
+      notes: notes || (type === 'installment' ? tr('Versement tranche formation', 'دفعة قسط التكوين') : tr("Paiement frais d'examen", 'دفع حقوق الامتحان')),
     });
 
     if (onSuccess) onSuccess();
@@ -62,10 +64,10 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             </div>
             <div>
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-200">
-                Encaisser un Versement / Règlement
+                {tr('Encaisser un Versement / Règlement', 'تحصيل دفعة / مستحقات')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Candidat: <strong className="text-slate-800 dark:text-slate-200">{student.first_name} {student.last_name}</strong> ({student.dossier_number})
+                {tr('Candidat:', 'المترشح:')} <strong className="text-slate-800 dark:text-slate-200">{student.first_name} {student.last_name}</strong> ({student.dossier_number})
               </p>
             </div>
           </div>
@@ -81,16 +83,16 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
         <div className="p-6 pb-2 space-y-4">
           <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-border-subtle grid grid-cols-3 gap-3 text-center">
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">Total Forfait</span>
-              <strong className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-200">{totalPrice.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">{tr('Total Forfait', 'إجمالي التكلفة')}</span>
+              <strong className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-200">{totalPrice.toLocaleString()} {tr('DZD', 'دج')}</strong>
             </div>
             <div>
-              <span className="text-[11px] text-primary font-semibold block">Déjà Encaissé</span>
-              <strong className="text-xs font-mono font-semibold text-primary">{currentPaid.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-primary font-semibold block">{tr('Déjà Encaissé', 'المبلغ المدفوع')}</span>
+              <strong className="text-xs font-mono font-semibold text-primary">{currentPaid.toLocaleString()} {tr('DZD', 'دج')}</strong>
             </div>
             <div>
-              <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block">Reste Dû</span>
-              <strong className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">{remainingBefore.toLocaleString()} DZD</strong>
+              <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block">{tr('Reste Dû', 'المبلغ المتبقي')}</span>
+              <strong className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">{remainingBefore.toLocaleString()} {tr('DZD', 'دج')}</strong>
             </div>
           </div>
 
@@ -98,7 +100,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             {/* Payment Type */}
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Type de versement:
+                {tr('Type de versement:', 'نوع الدفعة:')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
@@ -113,7 +115,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Tranche Forfait
+                  {tr('Tranche Forfait', 'قسط التكوين')}
                 </button>
                 <button
                   type="button"
@@ -127,7 +129,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Frais d&apos;Examen (2000)
+                  {tr("Frais d'Examen (2000)", 'حقوق الامتحان (2000)')}
                 </button>
                 <button
                   type="button"
@@ -138,7 +140,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                       : 'bg-surface border-border-subtle text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Acompte
+                  {tr('Acompte', 'تسبيق')}
                 </button>
               </div>
             </div>
@@ -147,7 +149,7 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Montant à encaisser (DZD):
+                  {tr('Montant à encaisser (DZD):', 'المبلغ المحصّل (دج):')}
                 </label>
                 <div className="relative">
                   <input
@@ -156,16 +158,16 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                     step="500"
                     value={amount}
                     onChange={(e) => setAmount(Number(e.target.value))}
-                    className="w-full pl-3 pr-12 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg font-mono font-semibold text-sm text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
+                    className="w-full ps-3 pe-12 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg font-mono font-semibold text-sm text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                     required
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">DZD</span>
+                  <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">{tr('DZD', 'دج')}</span>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Date d&apos;encaissement:
+                  {tr("Date d'encaissement:", 'تاريخ التحصيل:')}
                 </label>
                 <DateInput
                   value={date}
@@ -180,29 +182,29 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Mode de règlement:
+                  {tr('Mode de règlement:', 'طريقة الدفع:')}
                 </label>
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value as any)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
                 >
-                  <option value="especes">Espèces (Cash)</option>
-                  <option value="virement">Virement bancaire / CCP</option>
-                  <option value="cheque">Chèque bancaire</option>
+                  <option value="especes">{tr('Espèces (Cash)', 'نقدا')}</option>
+                  <option value="virement">{tr('Virement bancaire / CCP', 'تحويل بنكي / بريدي موب / CCP')}</option>
+                  <option value="cheque">{tr('Chèque bancaire', 'شيك بنكي')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  N° de Reçu / Bon de caisse:
+                  {tr('N° de Reçu / Bon de caisse:', 'رقم الوصل:')}
                 </label>
                 <input
                   type="text"
                   value={receiptNumber}
                   onChange={(e) => setReceiptNumber(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg font-mono text-xs font-medium text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
-                  placeholder="ex: REC-542"
+                  placeholder={tr('ex: REC-542', 'مثال: REC-542')}
                   required
                 />
               </div>
@@ -211,13 +213,13 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             {/* Notes */}
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Observations / Motif (facultatif):
+                {tr('Observations / Motif (facultatif):', 'ملاحظات / السبب (اختياري):')}
               </label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="ex: 2ème versement avant examen de créneau"
+                placeholder={tr('ex: 2ème versement avant examen de créneau', 'مثال: الدفعة الثانية قبل امتحان الركن')}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-border-subtle rounded-lg text-xs text-slate-900 dark:text-slate-200 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none"
               />
             </div>
@@ -225,8 +227,8 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
             {/* Dynamic Forecast info */}
             {type === 'installment' && (
               <div className="p-3 bg-primary-subtle rounded-lg border border-primary-subtle-border text-xs text-primary dark:text-blue-300 flex items-center justify-between">
-                <span>Nouveau solde restant après encaissement :</span>
-                <strong className="font-mono text-sm font-semibold">{remainingAfter.toLocaleString()} DZD</strong>
+                <span>{tr('Nouveau solde restant après encaissement :', 'الرصيد المتبقي بعد التحصيل :')}</span>
+                <strong className="font-mono text-sm font-semibold">{remainingAfter.toLocaleString()} {tr('DZD', 'دج')}</strong>
               </div>
             )}
 
@@ -237,14 +239,14 @@ export function PaymentModal({ isOpen, onClose, student, onSuccess }: PaymentMod
                 onClick={onClose}
                 className="px-4 py-2 border border-border-subtle text-slate-600 dark:text-slate-400 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="submit"
                 className="px-5 py-2.5 bg-primary hover:bg-primary-hover active:scale-[0.98] text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                Valider l&apos;encaissement
+                {tr("Valider l'encaissement", 'تأكيد التحصيل')}
               </button>
             </div>
           </form>

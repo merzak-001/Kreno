@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   LicenseCategory,
   Mentor,
@@ -37,20 +38,23 @@ const ALL_CATEGORIES: LicenseCategory[] = [
   'F',
 ];
 
-const DISCIPLINES: { id: SessionDiscipline; label: string; badgeClass: string }[] = [
+const DISCIPLINES: { id: SessionDiscipline; labelFr: string; labelAr: string; badgeClass: string }[] = [
   {
     id: 'code',
-    label: '1. Code théorique',
+    labelFr: '1. Code théorique',
+    labelAr: '1. قانون المرور (النظري)',
     badgeClass: getDisciplineMeta('code').badgeClass,
   },
   {
     id: 'creneau',
-    label: '2. Créneau / Piste',
+    labelFr: '2. Créneau / Piste',
+    labelAr: '2. المناورة / الحظيرة',
     badgeClass: getDisciplineMeta('creneau').badgeClass,
   },
   {
     id: 'circulation',
-    label: '3. Circulation / Route',
+    labelFr: '3. Circulation / Route',
+    labelAr: '3. السياقة في الطريق',
     badgeClass: getDisciplineMeta('circulation').badgeClass,
   },
 ];
@@ -67,6 +71,7 @@ export default function MentorsPage() {
     getSlotCapacityLimit,
     userRole,
   } = useKreno();
+  const { tr } = useLanguage();
   const isOwner = userRole === 'owner';
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -177,17 +182,20 @@ export default function MentorsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
-              Équipe Pédagogique
+              {tr('Équipe Pédagogique', 'الفريق البيداغوجي')}
             </span>
             <span className="text-xs text-slate-400 font-medium font-mono">
-              • {mentors.filter((m) => m.is_active).length} moniteur(s) actif(s)
+              • {mentors.filter((m) => m.is_active).length} {tr('moniteur(s) actif(s)', 'مدرب(ين) نشط(ين)')}
             </span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Moniteurs &amp; Limites de Capacité Horaire
+            {tr('Moniteurs & Limites de Capacité Horaire', 'المدربون وحدود الطاقة الاستيعابية الساعية')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Chaque moniteur ajouté dispose de son propre onglet dans le planning. Définissez les limites horaires par discipline et par catégorie de permis.
+            {tr(
+              'Chaque moniteur ajouté dispose de son propre onglet dans le planning. Définissez les limites horaires par discipline et par catégorie de permis.',
+              'لكل مدرب مضاف جدول خاص به في التخطيط. حدّد الطاقة الاستيعابية الساعية حسب نوع الحصة وصنف رخصة السياقة.'
+            )}
           </p>
         </div>
 
@@ -197,11 +205,11 @@ export default function MentorsPage() {
             className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Ajouter un moniteur</span>
+            <span>{tr('Ajouter un moniteur', 'إضافة مدرب')}</span>
           </button>
         ) : (
           <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-elevated border border-border-subtle text-[11px] font-semibold text-slate-500">
-            Lecture seule (Gérant requis pour modifier)
+            {tr('Lecture seule (Gérant requis pour modifier)', 'للقراءة فقط (يتطلب صلاحية المسير للتعديل)')}
           </span>
         )}
       </div>
@@ -229,7 +237,7 @@ export default function MentorsPage() {
                       </h3>
                       <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">
                         <Phone className="w-3 h-3" />
-                        <span>{mentor.phone || 'Non renseigné'}</span>
+                        <span>{mentor.phone || tr('Non renseigné', 'غير محدد')}</span>
                       </div>
                     </div>
                   </div>
@@ -241,14 +249,14 @@ export default function MentorsPage() {
                         : 'bg-slate-100 dark:bg-surface-elevated text-slate-500 border-border-subtle'
                     }`}
                   >
-                    {mentor.is_active ? 'Actif' : 'Inactif'}
+                    {mentor.is_active ? tr('Actif', 'نشط') : tr('Inactif', 'غير نشط')}
                   </span>
                 </div>
 
                 {/* Specialties */}
                 <div>
                   <span className="text-[11px] text-slate-400 font-semibold block mb-1.5">
-                    Disciplines enseignées
+                    {tr('Disciplines enseignées', 'التخصصات المُدرَّسة')}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {DISCIPLINES.filter((d) => mentor.specialties.includes(d.id)).map((d) => (
@@ -256,7 +264,7 @@ export default function MentorsPage() {
                         key={d.id}
                         className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${d.badgeClass}`}
                       >
-                        {d.label}
+                        {tr(d.labelFr, d.labelAr)}
                       </span>
                     ))}
                   </div>
@@ -265,7 +273,7 @@ export default function MentorsPage() {
                 {/* License Categories */}
                 <div>
                   <span className="text-[11px] text-slate-400 font-semibold block mb-1.5">
-                    Catégories de permis
+                    {tr('Catégories de permis', 'أصناف رخص السياقة')}
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {mentor.license_categories.map((cat) => (
@@ -281,8 +289,8 @@ export default function MentorsPage() {
 
                 {/* Workload Stats */}
                 <div className="pt-2 border-t border-border-subtle flex items-center justify-between text-xs text-slate-500">
-                  <span>Séances planifiées : <strong className="font-mono text-slate-900 dark:text-white">{stats.scheduled}h</strong></span>
-                  <span>Effectuées : <strong className="font-mono text-emerald-600">{stats.completed}h</strong></span>
+                  <span>{tr('Séances planifiées :', 'الحصص المبرمجة:')} <strong className="font-mono text-slate-900 dark:text-white">{stats.scheduled}{tr('h', ' سا')}</strong></span>
+                  <span>{tr('Effectuées :', 'المنجزة:')} <strong className="font-mono text-emerald-600">{stats.completed}{tr('h', ' سا')}</strong></span>
                 </div>
               </div>
 
@@ -293,21 +301,21 @@ export default function MentorsPage() {
                   className="flex-1 px-3 py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-blue-200 dark:border-blue-800/60"
                 >
                   <CalendarDays className="w-3.5 h-3.5" />
-                  <span>Voir son planning</span>
+                  <span>{tr('Voir son planning', 'عرض جدول أعماله')}</span>
                 </Link>
                 {isOwner && (
                   <>
                     <button
                       onClick={() => openEditModal(mentor)}
                       className="p-2 rounded-lg border border-border-subtle hover:bg-slate-100 dark:hover:bg-surface-elevated text-slate-600 dark:text-slate-300 transition cursor-pointer"
-                      title="Modifier"
+                      title={tr('Modifier', 'تعديل')}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => deleteMentor(mentor.id)}
                       className="p-2 rounded-lg border border-border-subtle hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer"
-                      title="Supprimer"
+                      title={tr('Supprimer', 'حذف')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -328,27 +336,30 @@ export default function MentorsPage() {
             </div>
             <div>
               <h2 className="font-semibold text-sm text-slate-900 dark:text-white">
-                Limites de Capacité par Heure (Type de Séance &amp; Permis)
+                {tr('Limites de Capacité par Heure (Type de Séance & Permis)', 'حدود الطاقة الاستيعابية بالساعة (نوع الحصة وصنف الرخصة)')}
               </h2>
               <p className="text-[11px] text-slate-400">
-                Nombre maximum de candidats qu&apos;un moniteur peut prendre en charge sur une même heure selon la discipline et la catégorie de permis.
+                {tr(
+                  "Nombre maximum de candidats qu'un moniteur peut prendre en charge sur une même heure selon la discipline et la catégorie de permis.",
+                  'العدد الأقصى للمترشحين الذين يمكن للمدرب التكفل بهم في نفس الساعة حسب نوع الحصة وصنف الرخصة.'
+                )}
               </p>
             </div>
           </div>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surface-elevated text-slate-600 dark:text-slate-300">
             <Users className="w-3.5 h-3.5" />
-            <span>Appliqué au générateur automatique et au planning</span>
+            <span>{tr('Appliqué au générateur automatique et au planning', 'مطبّق على المولّد التلقائي وجدول الحصص')}</span>
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold ">
               <tr>
-                <th className="py-2.5 px-4">Catégorie de Permis</th>
-                <th className="py-2.5 px-4 text-sky-600 dark:text-sky-400">1. Code (candidats / h)</th>
-                <th className="py-2.5 px-4 text-orange-600 dark:text-orange-400">2. Créneau (candidats / h)</th>
-                <th className="py-2.5 px-4 text-emerald-600 dark:text-emerald-400">3. Circulation (candidats / h)</th>
+                <th className="py-2.5 px-4 text-start">{tr('Catégorie de Permis', 'صنف الرخصة')}</th>
+                <th className="py-2.5 px-4 text-start text-sky-600 dark:text-sky-400">{tr('1. Code (candidats / h)', '1. قانون المرور (مترشح / سا)')}</th>
+                <th className="py-2.5 px-4 text-start text-orange-600 dark:text-orange-400">{tr('2. Créneau (candidats / h)', '2. المناورة (مترشح / سا)')}</th>
+                <th className="py-2.5 px-4 text-start text-emerald-600 dark:text-emerald-400">{tr('3. Circulation (candidats / h)', '3. السياقة (مترشح / سا)')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -356,7 +367,7 @@ export default function MentorsPage() {
                 <tr key={cat} className="hover:bg-slate-50/70 dark:hover:bg-surface-elevated/40">
                   <td className="py-2.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-xs border ${getCategoryBadgeClass(cat)}`}>
-                      Permis {cat}
+                      {tr('Permis', 'صنف')} {cat}
                     </span>
                   </td>
                   {(['code', 'creneau', 'circulation'] as SessionDiscipline[]).map((disc) => (
@@ -385,7 +396,7 @@ export default function MentorsPage() {
           <div className="bg-surface w-full max-w-lg rounded-2xl border border-border-subtle shadow-xl overflow-hidden">
             <div className="p-5 border-b border-border-subtle flex items-center justify-between">
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                {editingMentor ? `Modifier ${editingMentor.name}` : 'Nouveau Moniteur'}
+                {editingMentor ? `${tr('Modifier', 'تعديل')} ${editingMentor.name}` : tr('Nouveau Moniteur', 'مدرب جديد')}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -398,21 +409,21 @@ export default function MentorsPage() {
             <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-500 text-[11px] mb-1 font-medium">Nom du moniteur *</label>
+                  <label className="block text-slate-500 text-[11px] mb-1 font-medium">{tr('Nom du moniteur *', 'اسم المدرب *')}</label>
                   <input
                     type="text"
                     required
-                    placeholder="Ex: M. Karim"
+                    placeholder={tr('Ex: M. Karim', 'مثال: السيد كريم')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-medium"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-500 text-[11px] mb-1 font-medium">Téléphone</label>
+                  <label className="block text-slate-500 text-[11px] mb-1 font-medium">{tr('Téléphone', 'رقم الهاتف')}</label>
                   <input
                     type="text"
-                    placeholder="Ex: 0550 12 34 56"
+                    placeholder="0550 12 34 56"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg font-mono"
@@ -422,7 +433,7 @@ export default function MentorsPage() {
 
               <div>
                 <label className="block text-slate-500 text-[11px] mb-1.5 font-medium">
-                  Spécialités (Disciplines enseignées) *
+                  {tr('Spécialités (Disciplines enseignées) *', 'التخصصات (الحصص المُدرَّسة) *')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {DISCIPLINES.map((d) => {
@@ -439,7 +450,7 @@ export default function MentorsPage() {
                         }`}
                       >
                         {selected && <Check className="w-3 h-3" />}
-                        <span>{d.label}</span>
+                        <span>{tr(d.labelFr, d.labelAr)}</span>
                       </button>
                     );
                   })}
@@ -448,7 +459,7 @@ export default function MentorsPage() {
 
               <div>
                 <label className="block text-slate-500 text-[11px] mb-1.5 font-medium">
-                  Catégories de permis autorisées *
+                  {tr('Catégories de permis autorisées *', 'أصناف الرخص المسموح بتدريسها *')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {ALL_CATEGORIES.map((cat) => {
@@ -479,7 +490,10 @@ export default function MentorsPage() {
                   className="rounded border-border-subtle"
                 />
                 <span className="font-medium text-slate-700 dark:text-slate-200">
-                  Moniteur actif (disponible dans la génération automatique du planning)
+                  {tr(
+                    'Moniteur actif (disponible dans la génération automatique du planning)',
+                    'مدرب نشط (متاح في التوليد التلقائي لجدول الحصص)'
+                  )}
                 </span>
               </label>
 
@@ -489,13 +503,13 @@ export default function MentorsPage() {
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 rounded-lg border border-border-subtle text-slate-600 hover:bg-slate-100 dark:hover:bg-surface-elevated font-medium cursor-pointer"
                 >
-                  Annuler
+                  {tr('Annuler', 'إلغاء')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer shadow-xs"
                 >
-                  {editingMentor ? 'Enregistrer' : 'Ajouter le moniteur'}
+                  {editingMentor ? tr('Enregistrer', 'حفظ') : tr('Ajouter le moniteur', 'إضافة المدرب')}
                 </button>
               </div>
             </form>

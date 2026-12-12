@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -28,8 +29,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -41,13 +44,16 @@ import dz.kreno.scanner.ui.*
 import java.util.Calendar
 import java.util.concurrent.Executors
 
-private enum class MainTab(val label: String) {
-    DASHBOARD("Accueil"),
-    CANDIDATES("Candidats"),
-    PIPELINE("Pipeline"),
-    SCHEDULE("Planning"),
-    FINANCES("Finances"),
+private enum class MainTab(val labelFr: String, val labelAr: String) {
+    DASHBOARD("Accueil", "الرئيسية"),
+    CANDIDATES("Candidats", "المترشحون"),
+    PIPELINE("Pipeline", "الامتحانات"),
+    SCHEDULE("Planning", "جدول الحصص"),
+    FINANCES("Finances", "المالية"),
 }
+
+@Composable
+private fun MainTab.localizedLabel(): String = tr(labelFr, labelAr)
 
 private sealed interface SubScreen {
     data object None : SubScreen
@@ -72,6 +78,8 @@ class MainActivity : ComponentActivity() {
 
     private var activeTabState = mutableStateOf(MainTab.DASHBOARD)
     private var subScreenState = mutableStateOf<SubScreen>(SubScreen.None)
+    private var appLangState = mutableStateOf(AppLang.FR)
+    private var lastBackPressMs: Long = 0L
 
     // Scanner state for NewCandidateScreen
     private var mrzBacKey: MrzBacKey? = null
@@ -102,34 +110,59 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            KrenoTheme {
-                val session = sessionState.value
-                val bundle = bundleState.value
-                val isLoading = isLoadingState.value
-                val isBusy = isBusyState.value
+            val appLang = appLangState.value
+            val layoutDir = if (appLang == AppLang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-                if (session == null) {
-                    LoginScreen(
-                        isLoading = isLoading,
-                        errorMessage = loginErrorState.value,
-                        onLogin = { email, password -> performLogin(email, password) },
-                    )
-                } else if (bundle == null) {
-                    val loadErr = loadErrorState.value
-                    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (loadErr == null) {
-                                CircularProgressIndicator(color = KrenoAccent)
-                                Text("Chargement des données", color = KrenoMuted)
+            BackHandler(enabled = true) {
+                when (subScreenState.value) {
+                    SubScreen.LiveMrzScanner, SubScreen.FrontCardScanner -> {
+                        subScreenState.value = SubScreen.NewCandidate
+                    }
+                    SubScreen.NewCandidate, is SubScreen.CandidateDetail, SubScreen.FleetMentors -> {
+                        subScreenState.value = SubScreen.None
+                    }
+                    SubScreen.None -> {
+                        if (sessionState.value != null && activeTabState.value != MainTab.DASHBOARD) {
+                            activeTabState.value = MainTab.DASHBOARD
+                        } else {
+                            val now = System.currentTimeMillis()
+                            if (now - lastBackPressMs < 2000L) {
+                                finish()
                             } else {
-                                Text("Impossible de charger les données", fontWeight = FontWeight.SemiBold, color = KrenoRose)
-                                Text(loadErr, color = KrenoMuted, style = MaterialTheme.typography.bodySmall)
-                                Button(onClick = { refreshBundle() }) { Text("Réessayer") }
+                                lastBackPressMs = now
+                                toast(trSync(appLang, "Appuyez encore une fois pour quitter", "اضغط مرة أخرى للخروج"))
                             }
-                            TextButton(onClick = { logout() }) { Text("Se reconnecter / Changer de compte") }
                         }
                     }
-                } else {
+                }
+            }
+
+            CompositionLocalProvider(
+                LocalAppLang provides appLang,
+                LocalLayoutDirection provides layoutDir,
+            ) {
+                KrenoTheme {
+                    val session = sessionState.value
+                    val bundle = bundleState.value
+                    val isLoading = isLoadingState.value
+                    val isBusy = isBusyState.value
+
+                    if (session == null) {
+                        LoginScreen(
+                            isLoading = isLoading,
+                            errorMessage = loginErrorState.value,
+                            onToggleLang = { toggleAppLang() },
+                            onLogin = { email, password -> performLogin(email, password) },
+                        )
+                    } else if (bundle == null) {
+                        SplashLoadingScreen(
+                            userEmail = session.email,
+                            errorMessage = loadErrorState.value,
+                            onRetry = { refreshBundle() },
+                            onLogout = { logout() },
+                            onToggleLang = { toggleAppLang() },
+                        )
+                    } else {
                     when (val sub = subScreenState.value) {
                         SubScreen.LiveMrzScanner -> {
                             LiveMrzScannerScreen(
@@ -310,6 +343,7 @@ class MainActivity : ComponentActivity() {
                                 onSelectTab = { activeTabState.value = it },
                                 onNewCandidate = { openNewCandidate() },
                                 onOpenFleetMentors = { subScreenState.value = SubScreen.FleetMentors },
+                                onToggleLang = { toggleAppLang() },
                                 onRefresh = { refreshBundle() },
                                 onLogout = { logout() },
                             ) { innerPadding ->
@@ -383,7 +417,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            }
         }
+    }
+
+    private fun toggleAppLang() {
+        val next = if (appLangState.value == AppLang.FR) AppLang.AR else AppLang.FR
+        appLangState.value = next
+        getSharedPreferences("kreno_prefs", MODE_PRIVATE).edit()
+            .putString("app_lang", next.code)
+            .apply()
     }
 
     private fun openNewCandidate() {
@@ -771,6 +814,8 @@ class MainActivity : ComponentActivity() {
 
     private fun restoreSession() {
         val prefs = getSharedPreferences("kreno_prefs", MODE_PRIVATE)
+        val savedLang = prefs.getString("app_lang", "fr")
+        appLangState.value = if (savedLang == "ar") AppLang.AR else AppLang.FR
         val token = prefs.getString("access_token", null)
         val refresh = prefs.getString("refresh_token", "") ?: ""
         val email = prefs.getString("email", null)
@@ -804,12 +849,14 @@ private fun MainScaffold(
     onSelectTab: (MainTab) -> Unit,
     onNewCandidate: () -> Unit,
     onOpenFleetMentors: () -> Unit,
+    onToggleLang: () -> Unit,
     onRefresh: () -> Unit,
     onLogout: () -> Unit,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val isAr = LocalAppLang.current == AppLang.AR
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWideScreen = maxWidth >= 700.dp
@@ -817,6 +864,16 @@ private fun MainScaffold(
         val scaffoldBody: @Composable (showMenuButton: Boolean) -> Unit = { showMenuButton ->
             Scaffold(
                 containerColor = KrenoBg,
+                floatingActionButton = {
+                    ExtendedFloatingActionButton(
+                        onClick = onNewCandidate,
+                        containerColor = KrenoAccent,
+                        contentColor = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        text = { Text(tr("Nouveau candidat", "مترشح جديد"), fontWeight = FontWeight.SemiBold) },
+                    )
+                },
                 topBar = {
                     Column {
                         TopAppBar(
@@ -832,20 +889,20 @@ private fun MainScaffold(
                                         onClick = { scope.launch { drawerState.open() } },
                                         modifier = Modifier.size(48.dp),
                                     ) {
-                                        Icon(Icons.Default.Menu, contentDescription = "Ouvrir le menu")
+                                        Icon(Icons.Default.Menu, contentDescription = tr("Ouvrir le menu", "فتح القائمة"))
                                     }
                                 }
                             },
                             title = {
                                 Column {
                                     Text(
-                                        activeTab.label,
+                                        activeTab.localizedLabel(),
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 17.sp,
                                         color = KrenoSlate,
                                     )
                                     Text(
-                                        schoolName.ifBlank { "Kreno Auto-École" },
+                                        schoolName.ifBlank { tr("Kreno Auto-École", "كرينو لتعليم السياقة") },
                                         fontSize = 12.sp,
                                         color = KrenoMuted,
                                         maxLines = 1,
@@ -854,14 +911,12 @@ private fun MainScaffold(
                                 }
                             },
                             actions = {
-                                IconButton(
-                                    onClick = onNewCandidate,
-                                    modifier = Modifier.size(48.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Default.AddCircle,
-                                        contentDescription = "Scanner une carte",
-                                        tint = KrenoAccent,
+                                TextButton(onClick = onToggleLang) {
+                                    Text(
+                                        if (isAr) "FR" else "العربية",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        color = KrenoAccent,
                                     )
                                 }
                                 if (isBusy) {
@@ -877,7 +932,7 @@ private fun MainScaffold(
                                         onClick = onRefresh,
                                         modifier = Modifier.size(48.dp),
                                     ) {
-                                        Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                                        Icon(Icons.Default.Refresh, contentDescription = tr("Actualiser", "تحديث"))
                                     }
                                 }
                             },
@@ -895,7 +950,7 @@ private fun MainScaffold(
                     PermanentDrawerSheet(
                         modifier = Modifier.width(256.dp),
                         drawerContainerColor = KrenoSidebarBg,
-                        drawerContentColor = Color.White,
+                        drawerContentColor = KrenoSidebarText,
                     ) {
                         KrenoSidebarContent(
                             activeTab = activeTab,
@@ -905,6 +960,7 @@ private fun MainScaffold(
                             onSelectTab = onSelectTab,
                             onNewCandidate = onNewCandidate,
                             onOpenFleetMentors = onOpenFleetMentors,
+                            onToggleLang = onToggleLang,
                             onLogout = onLogout,
                         )
                     }
@@ -914,12 +970,12 @@ private fun MainScaffold(
         } else {
             ModalNavigationDrawer(
                 drawerState = drawerState,
-                scrimColor = Color(0x99020617),
+                scrimColor = Color(0x800F172A),
                 drawerContent = {
                     ModalDrawerSheet(
                         modifier = Modifier.width(288.dp),
                         drawerContainerColor = KrenoSidebarBg,
-                        drawerContentColor = Color.White,
+                        drawerContentColor = KrenoSidebarText,
                         drawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
                     ) {
                         KrenoSidebarContent(
@@ -938,6 +994,10 @@ private fun MainScaffold(
                             onOpenFleetMentors = {
                                 scope.launch { drawerState.close() }
                                 onOpenFleetMentors()
+                            },
+                            onToggleLang = {
+                                scope.launch { drawerState.close() }
+                                onToggleLang()
                             },
                             onLogout = {
                                 scope.launch { drawerState.close() }
@@ -961,9 +1021,11 @@ private fun KrenoSidebarContent(
     onSelectTab: (MainTab) -> Unit,
     onNewCandidate: () -> Unit,
     onOpenFleetMentors: () -> Unit,
+    onToggleLang: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val isOwner = userRole.equals("owner", ignoreCase = true)
+    val isAr = LocalAppLang.current == AppLang.AR
     val navItems = listOf(
         MainTab.DASHBOARD to Icons.Default.Home,
         MainTab.CANDIDATES to Icons.Default.Person,
@@ -980,7 +1042,6 @@ private fun KrenoSidebarContent(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            // Brand header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1004,37 +1065,39 @@ private fun KrenoSidebarContent(
                     ) {
                         Text(
                             schoolName.ifBlank { "Kreno" },
-                            color = Color.White,
+                            color = KrenoSlate,
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Surface(
-                            color = KrenoAccent.copy(alpha = 0.22f),
+                            color = KrenoAccentSoft,
                             shape = RoundedCornerShape(5.dp),
-                            border = BorderStroke(1.dp, KrenoAccent.copy(alpha = 0.45f)),
+                            border = BorderStroke(1.dp, KrenoAccent.copy(alpha = 0.25f)),
                         ) {
                             Text(
                                 "DZ",
-                                color = Color(0xFF93C5FD),
+                                color = KrenoOnAccentSoft,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                             )
                         }
                     }
-                    Text("Gestion Auto-École", color = KrenoSidebarMuted, fontSize = 12.sp)
+                    Text(tr("Gestion Auto-École", "تسيير مدرسة السياقة"), color = KrenoSidebarMuted, fontSize = 12.sp)
                 }
             }
 
             HorizontalDivider(color = KrenoSidebarBorder, modifier = Modifier.padding(vertical = 4.dp))
 
-            // Primary Scanner CTA inside Sidebar
             Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
                 Button(
                     onClick = onNewCandidate,
-                    colors = ButtonDefaults.buttonColors(containerColor = KrenoAccent),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = KrenoAccent,
+                        contentColor = Color.White,
+                    ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1042,17 +1105,17 @@ private fun KrenoSidebarContent(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Scanner une carte", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text(tr("Nouveau candidat", "مترشح جديد"), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 }
             }
 
             Text(
-                "GESTION QUOTIDIENNE",
+                tr("MENU PRINCIPAL", "القائمة الرئيسية"),
                 color = KrenoSidebarMuted,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
             )
 
             navItems.forEach { (tab, icon) ->
@@ -1063,7 +1126,7 @@ private fun KrenoSidebarContent(
                     icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     label = {
                         Text(
-                            tab.label,
+                            tab.localizedLabel(),
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             fontSize = 14.sp,
                         )
@@ -1075,7 +1138,7 @@ private fun KrenoSidebarContent(
                         selectedTextColor = Color.White,
                         unselectedContainerColor = Color.Transparent,
                         unselectedIconColor = KrenoSidebarMuted,
-                        unselectedTextColor = Color(0xFFCBD5E1),
+                        unselectedTextColor = KrenoSlate,
                     ),
                     modifier = Modifier.padding(horizontal = 10.dp),
                 )
@@ -1085,12 +1148,12 @@ private fun KrenoSidebarContent(
                 selected = false,
                 onClick = onOpenFleetMentors,
                 icon = { Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                label = { Text("Flotte & Moniteurs", fontWeight = FontWeight.Medium, fontSize = 14.sp) },
+                label = { Text(tr("Flotte & Moniteurs", "المركبات والمدربون"), fontWeight = FontWeight.Medium, fontSize = 14.sp) },
                 shape = RoundedCornerShape(12.dp),
                 colors = NavigationDrawerItemDefaults.colors(
                     unselectedContainerColor = Color.Transparent,
                     unselectedIconColor = KrenoSidebarMuted,
-                    unselectedTextColor = Color(0xFFCBD5E1),
+                    unselectedTextColor = KrenoSlate,
                 ),
                 modifier = Modifier.padding(horizontal = 10.dp),
             )
@@ -1098,16 +1161,34 @@ private fun KrenoSidebarContent(
 
         Spacer(Modifier.height(16.dp))
 
-        // Footer: Session & Logout
+        // Footer: Language Toggle, Session & Logout
         Column(
             modifier = Modifier.padding(horizontal = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HorizontalDivider(color = KrenoSidebarBorder)
+            OutlinedButton(
+                onClick = onToggleLang,
+                border = BorderStroke(1.dp, KrenoHairline),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = KrenoSidebarSurface,
+                    contentColor = KrenoSlate,
+                ),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+            ) {
+                Text(
+                    if (isAr) "Langue : Français (FR)" else "اللغة : العربية (AR)",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             Surface(
                 color = KrenoSidebarSurface,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFF334155)),
+                border = BorderStroke(1.dp, KrenoHairline),
             ) {
                 Column(
                     modifier = Modifier
@@ -1121,21 +1202,22 @@ private fun KrenoSidebarContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            userEmail.ifBlank { "Session active" },
-                            color = Color(0xFFCBD5E1),
+                            userEmail.ifBlank { tr("Session active", "جلسة نشطة") },
+                            color = KrenoSlate,
                             fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(8.dp))
                         Surface(
-                            color = if (isOwner) Color(0x26F59E0B) else Color(0x2610B981),
+                            color = if (isOwner) KrenoAmberSoft else KrenoPositiveSoft,
                             shape = RoundedCornerShape(6.dp),
                         ) {
                             Text(
-                                if (isOwner) "Gérant" else "Secrétariat",
-                                color = if (isOwner) Color(0xFFFCD34D) else Color(0xFF6EE7B7),
+                                if (isOwner) tr("Gérant", "المسير") else tr("Secrétariat", "السكرتارية"),
+                                color = if (isOwner) KrenoAmber else KrenoPositive,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
@@ -1144,10 +1226,10 @@ private fun KrenoSidebarContent(
                     }
                     OutlinedButton(
                         onClick = onLogout,
-                        border = BorderStroke(1.dp, Color(0x4DF43F5E)),
+                        border = BorderStroke(1.dp, KrenoRose.copy(alpha = 0.35f)),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color(0x1AF43F5E),
-                            contentColor = Color(0xFFFDA4AF),
+                            containerColor = KrenoRoseSoft,
+                            contentColor = KrenoRose,
                         ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
@@ -1160,7 +1242,7 @@ private fun KrenoSidebarContent(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Déconnexion", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(tr("Déconnexion", "تسجيل الخروج"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

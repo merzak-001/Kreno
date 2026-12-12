@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Car } from 'lucide-react';
 import { Vehicle, LicenseCategory } from '@/types/kreno';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { DateInput } from '@/components/DateInput';
 
@@ -14,6 +15,7 @@ interface VehicleModalProps {
 }
 
 export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: VehicleModalProps) {
+  const { tr } = useLanguage();
   const [brand, setBrand] = useState(vehicleToEdit?.brand || '');
   const [model, setModel] = useState(vehicleToEdit?.model || '');
   const [plateNumber, setPlateNumber] = useState(vehicleToEdit?.plate_number || '');
@@ -72,10 +74,10 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
             </div>
             <div>
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                {vehicleToEdit ? 'Modifier le Véhicule' : 'Ajouter un Véhicule'}
+                {vehicleToEdit ? tr('Modifier le Véhicule', 'تعديل المركبة') : tr('Ajouter un Véhicule', 'إضافة مركبة')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Parc automobile et dates d&apos;échéance
+                {tr("Parc automobile et dates d'échéance", 'حظيرة المركبات وتواريخ انتهاء الصلاحية')}
               </p>
             </div>
           </div>
@@ -92,28 +94,28 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Marque (ex: Renault, Peugeot) *
+                {tr('Marque (ex: Renault, Peugeot) *', 'العلامة (مثال: Renault, Peugeot) *')}
               </label>
               <input
                 type="text"
                 required
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                placeholder="ex: Renault"
+                placeholder={tr('ex: Renault', 'مثال: Renault')}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
 
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Modèle (ex: Clio 4, 208) *
+                {tr('Modèle (ex: Clio 4, 208) *', 'الطراز (مثال: Clio 4, 208) *')}
               </label>
               <input
                 type="text"
                 required
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
-                placeholder="ex: Clio 4"
+                placeholder={tr('ex: Clio 4', 'مثال: Clio 4')}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               />
             </div>
@@ -122,7 +124,7 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Matricule / Immatriculation *
+                {tr('Matricule / Immatriculation *', 'رقم الترقيم (اللوحة) *')}
               </label>
               <input
                 type="text"
@@ -136,22 +138,22 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
 
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Catégorie de Permis *
+                {tr('Catégorie de Permis *', 'صنف رخصة السياقة *')}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as LicenseCategory)}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-surface-elevated border border-border-subtle rounded-lg text-slate-900 dark:text-white font-semibold"
               >
-                <option value="B">Catégorie B (Tourisme)</option>
-                <option value="A">Catégorie A (Moto)</option>
-                <option value="A1">Catégorie A1</option>
-                <option value="BE">Catégorie BE (Remorque)</option>
-                <option value="C">Catégorie C (Poids Lourd)</option>
-                <option value="C1">Catégorie C1</option>
-                <option value="CE">Catégorie CE</option>
-                <option value="D">Catégorie D (Transport en commun)</option>
-                <option value="F">Catégorie F</option>
+                <option value="B">{tr('Catégorie B (Tourisme)', 'صنف B (سياحي)')}</option>
+                <option value="A">{tr('Catégorie A (Moto)', 'صنف A (دراجة نارية)')}</option>
+                <option value="A1">{tr('Catégorie A1', 'صنف A1')}</option>
+                <option value="BE">{tr('Catégorie BE (Remorque)', 'صنف BE (مقطورة)')}</option>
+                <option value="C">{tr('Catégorie C (Poids Lourd)', 'صنف C (وزن ثقيل)')}</option>
+                <option value="C1">{tr('Catégorie C1', 'صنف C1')}</option>
+                <option value="CE">{tr('Catégorie CE', 'صنف CE')}</option>
+                <option value="D">{tr('Catégorie D (Transport en commun)', 'صنف D (نقل جماعي)')}</option>
+                <option value="F">{tr('Catégorie F', 'صنف F')}</option>
               </select>
             </div>
           </div>
@@ -159,7 +161,7 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border-subtle">
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Validité Assurance :
+                {tr('Validité Assurance :', 'صلاحية التأمين :')}
               </label>
               <DateInput
                 value={insuranceExpiry}
@@ -170,7 +172,7 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
 
             <div>
               <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                Contrôle Technique :
+                {tr('Contrôle Technique :', 'المراقبة التقنية :')}
               </label>
               <DateInput
                 value={technicalControlExpiry}
@@ -187,13 +189,13 @@ export function VehicleModal({ isOpen, onClose, onSave, vehicleToEdit }: Vehicle
               onClick={onClose}
               className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-surface-elevated rounded-lg font-semibold transition cursor-pointer"
             >
-              Annuler
+              {tr('Annuler', 'إلغاء')}
             </button>
             <button
               type="submit"
               className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition shadow-md cursor-pointer"
             >
-              {vehicleToEdit ? 'Mettre à jour' : 'Enregistrer le véhicule'}
+              {vehicleToEdit ? tr('Mettre à jour', 'تحديث') : tr('Enregistrer le véhicule', 'حفظ المركبة')}
             </button>
           </div>
         </form>

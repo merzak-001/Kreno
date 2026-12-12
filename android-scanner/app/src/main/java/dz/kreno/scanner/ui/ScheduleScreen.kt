@@ -39,7 +39,7 @@ fun ScheduleScreen(
                     containerColor = KrenoAccent,
                     contentColor = Color.White,
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Nouvelle séance")
+                    Icon(Icons.Default.Add, contentDescription = tr("Nouvelle séance", "حصة جديدة"))
                 }
             }
         },
@@ -53,7 +53,11 @@ fun ScheduleScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("scheduled" to "Planifiées", "completed" to "Terminées", "all" to "Toutes").forEach { (k, lbl) ->
+                listOf(
+                    "scheduled" to tr("Planifiées", "مبرمجة"),
+                    "completed" to tr("Terminées", "مكتملة"),
+                    "all" to tr("Toutes", "الكل"),
+                ).forEach { (k, lbl) ->
                     FilterChip(selected = filterStatus == k, onClick = { filterStatus = k }, label = { Text(lbl) })
                 }
             }
@@ -72,7 +76,7 @@ fun ScheduleScreen(
                             ) {
                                 Text(slot.studentName, fontWeight = FontWeight.SemiBold, color = KrenoSlate)
                                 Text(
-                                    slot.type.replaceFirstChar { it.uppercase() },
+                                    disciplineLabel(slot.type),
                                     fontSize = 11.sp,
                                     color = KrenoAccent,
                                     fontWeight = FontWeight.SemiBold,
@@ -86,17 +90,23 @@ fun ScheduleScreen(
                             if (slot.status == "scheduled") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(onClick = { onUpdateSlotStatus(slot.id, "completed") }) {
-                                        Text("Terminer", color = KrenoAccent)
+                                        Text(tr("Terminer", "إنهاء"), color = KrenoAccent)
                                     }
                                     TextButton(onClick = { onUpdateSlotStatus(slot.id, "absent") }) {
-                                        Text("Absent", color = KrenoAmber)
+                                        Text(tr("Absent", "غائب"), color = KrenoAmber)
                                     }
                                     TextButton(onClick = { onUpdateSlotStatus(slot.id, "cancelled") }) {
-                                        Text("Annuler", color = KrenoRose)
+                                        Text(tr("Annuler", "إلغاء"), color = KrenoRose)
                                     }
                                 }
                             } else {
-                                Text("Statut: ${slot.status}", fontSize = 12.sp, color = KrenoMuted)
+                                val statusLabel = when (slot.status.lowercase()) {
+                                    "completed" -> tr("Terminée", "مكتملة")
+                                    "absent" -> tr("Absent", "غائب")
+                                    "cancelled" -> tr("Annulée", "ملغاة")
+                                    else -> slot.status
+                                }
+                                Text("${tr("Statut", "الحالة")}: $statusLabel", fontSize = 12.sp, color = KrenoMuted)
                             }
                         }
                     }
@@ -111,17 +121,18 @@ fun ScheduleScreen(
         var start by remember { mutableStateOf("09:00") }
         var end by remember { mutableStateOf("10:00") }
         var type by remember { mutableStateOf("creneau") }
-        var instructor by remember { mutableStateOf(bundle.mentors.firstOrNull()?.name ?: "Moniteur") }
+        val defaultInstructor = tr("Moniteur", "مدرب")
+        var instructor by remember { mutableStateOf(bundle.mentors.firstOrNull()?.name ?: defaultInstructor) }
         var expanded by remember { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = { showCreate = false },
-            title = { Text("Planifier une séance") },
+            title = { Text(tr("Planifier une séance", "برمجة حصة")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box {
                         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Candidat: ${selectedStudent.fullName}")
+                            Text("${tr("Candidat", "المرشح")}: ${selectedStudent.fullName}")
                         }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             bundle.students.take(25).forEach { st ->
@@ -135,26 +146,26 @@ fun ScheduleScreen(
                             }
                         }
                     }
-                    OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Date (AAAA-MM-JJ)") }, singleLine = true)
+                    OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text(tr("Date (AAAA-MM-JJ)", "التاريخ (YYYY-MM-DD)")) }, singleLine = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text("Début") }, modifier = Modifier.weight(1f), singleLine = true)
-                        OutlinedTextField(value = end, onValueChange = { end = it }, label = { Text("Fin") }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text(tr("Début", "البداية")) }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(value = end, onValueChange = { end = it }, label = { Text(tr("Fin", "النهاية")) }, modifier = Modifier.weight(1f), singleLine = true)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("code", "creneau", "circulation").forEach { t ->
-                            FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t) })
+                            FilterChip(selected = type == t, onClick = { type = t }, label = { Text(disciplineLabel(t)) })
                         }
                     }
-                    OutlinedTextField(value = instructor, onValueChange = { instructor = it }, label = { Text("Moniteur") }, singleLine = true)
+                    OutlinedTextField(value = instructor, onValueChange = { instructor = it }, label = { Text(tr("Moniteur", "المدرب")) }, singleLine = true)
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     onCreateSlot(selectedStudent, date, start, end, type, instructor)
                     showCreate = false
-                }) { Text("Créer") }
+                }) { Text(tr("Créer", "إنشاء")) }
             },
-            dismissButton = { TextButton(onClick = { showCreate = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { showCreate = false }) { Text(tr("Annuler", "إلغاء")) } },
         )
     }
 }

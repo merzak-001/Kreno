@@ -21,6 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   DayOfWeek,
   Mentor,
@@ -34,14 +35,14 @@ import { DateInput } from '@/components/DateInput';
 
 type SlotWithStudent = ScheduleSlot & { studentId: string };
 
-const DAY_LABELS: Record<DayOfWeek, string> = {
-  saturday: 'Samedi',
-  sunday: 'Dimanche',
-  monday: 'Lundi',
-  tuesday: 'Mardi',
-  wednesday: 'Mercredi',
-  thursday: 'Jeudi',
-  friday: 'Vendredi',
+const DAY_LABELS: Record<DayOfWeek, { fr: string; ar: string }> = {
+  saturday: { fr: 'Samedi', ar: 'السبت' },
+  sunday: { fr: 'Dimanche', ar: 'الأحد' },
+  monday: { fr: 'Lundi', ar: 'الإثنين' },
+  tuesday: { fr: 'Mardi', ar: 'الثلاثاء' },
+  wednesday: { fr: 'Mercredi', ar: 'الأربعاء' },
+  thursday: { fr: 'Jeudi', ar: 'الخميس' },
+  friday: { fr: 'Vendredi', ar: 'الجمعة' },
 };
 
 const JS_DAY_INDEX: Record<DayOfWeek, number> = {
@@ -93,7 +94,22 @@ function SchedulePageContent() {
     deleteScheduleSlot,
     getSlotCapacityLimit,
   } = useKreno();
+  const { tr, isRtl } = useLanguage();
   const isOwner = userRole === 'owner';
+
+  const getDisciplineLabel = (type: SessionDiscipline) =>
+    type === 'code'
+      ? tr('Code', 'قانون المرور')
+      : type === 'creneau'
+      ? tr('Créneau', 'الركن')
+      : tr('Route', 'السياقة');
+
+  const getDisciplineFullLabel = (type: SessionDiscipline) =>
+    type === 'code'
+      ? tr('Code de la route', 'قانون المرور')
+      : type === 'creneau'
+      ? tr('Créneau / Piste', 'الركن (الكرينو)')
+      : tr('Circulation routière', 'السياقة في الطريق');
 
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
 
@@ -172,13 +188,13 @@ function SchedulePageContent() {
       const iso = toIsoDate(d);
       return {
         day,
-        label: DAY_LABELS[day],
+        label: tr(DAY_LABELS[day].fr, DAY_LABELS[day].ar),
         iso,
         shortDate: formatShortFR(iso),
         isToday: iso === todayIso,
       };
     });
-  }, [settings.working_days, agendaAnchorDate, todayIso]);
+  }, [settings.working_days, agendaAnchorDate, todayIso, tr]);
 
   const shiftWeek = (deltaWeeks: number) => {
     const d = parseLocalIso(agendaAnchorDate);
@@ -233,26 +249,50 @@ function SchedulePageContent() {
   const executeStatusChange = (slot: SlotWithStudent, newStatus: ScheduleSlot['status']) => {
     if (newStatus === 'completed') {
       resolveScheduleSlot(slot.studentId, slot.id, 'completed');
-      setNotice({ type: 'success', text: `Séance de ${slot.student_name} marquée Effectuée.` });
+      setNotice({
+        type: 'success',
+        text: tr(
+          `Séance de ${slot.student_name} marquée Effectuée.`,
+          `تم تحديد حصة ${slot.student_name} كمنجزة.`
+        ),
+      });
     } else if (newStatus === 'absent') {
       const res = resolveScheduleSlot(slot.studentId, slot.id, 'absent_student');
       setNotice({
         type: 'error',
         text: res?.addedSlot
-          ? `Absence enregistrée (${slot.student_name}) : +1h payante (+${res.extraFee} DZD) programmée le ${res.addedSlot.date} à ${res.addedSlot.time_start}.`
-          : `Absence enregistrée pour ${slot.student_name}.`,
+          ? tr(
+              `Absence enregistrée (${slot.student_name}) : +1h payante (+${res.extraFee} DZD) programmée le ${res.addedSlot.date} à ${res.addedSlot.time_start}.`,
+              `تم تسجيل الغياب (${slot.student_name}): تمت برمجة +1 سا مدفوعة (+${res.extraFee} دج) يوم ${res.addedSlot.date} على الساعة ${res.addedSlot.time_start}.`
+            )
+          : tr(
+              `Absence enregistrée pour ${slot.student_name}.`,
+              `تم تسجيل الغياب للمترشح ${slot.student_name}.`
+            ),
       });
     } else if (newStatus === 'cancelled') {
       const res = resolveScheduleSlot(slot.studentId, slot.id, 'cancelled_school');
       setNotice({
         type: 'success',
         text: res?.addedSlot
-          ? `Annulation école (${slot.student_name}) : +1h gratuite ajoutée le ${res.addedSlot.date} à ${res.addedSlot.time_start}.`
-          : `Séance annulée pour ${slot.student_name}.`,
+          ? tr(
+              `Annulation école (${slot.student_name}) : +1h gratuite ajoutée le ${res.addedSlot.date} à ${res.addedSlot.time_start}.`,
+              `إلغاء من المدرسة (${slot.student_name}): تمت إضافة +1 سا مجانية يوم ${res.addedSlot.date} على الساعة ${res.addedSlot.time_start}.`
+            )
+          : tr(
+              `Séance annulée pour ${slot.student_name}.`,
+              `تم إلغاء الحصة للمترشح ${slot.student_name}.`
+            ),
       });
     } else {
       resolveScheduleSlot(slot.studentId, slot.id, 'scheduled');
-      setNotice({ type: 'success', text: `Séance de ${slot.student_name} remise en Planifiée.` });
+      setNotice({
+        type: 'success',
+        text: tr(
+          `Séance de ${slot.student_name} remise en Planifiée.`,
+          `تمت إعادة حصة ${slot.student_name} إلى مبرمجة.`
+        ),
+      });
     }
   };
 
@@ -271,7 +311,10 @@ function SchedulePageContent() {
     if (!targetMentor || !isMentorEligibleForSlot(targetMentor, slot.type, slot.category)) {
       setNotice({
         type: 'error',
-        text: `${newMentorName} n'est pas habilité pour ${getDisciplineMeta(slot.type).fullLabel} (Permis ${slot.category}).`,
+        text: tr(
+          `${newMentorName} n'est pas habilité pour ${getDisciplineFullLabel(slot.type)} (Permis ${slot.category}).`,
+          `${newMentorName} غير مؤهل لمادة ${getDisciplineFullLabel(slot.type)} (صنف ${slot.category}).`
+        ),
       });
       return;
     }
@@ -295,7 +338,10 @@ function SchedulePageContent() {
     if (hasIncompatibleActivity) {
       setNotice({
         type: 'error',
-        text: `${newMentorName} encadre déjà une autre catégorie ou discipline à ${slot.time_start} le ${slot.date}.`,
+        text: tr(
+          `${newMentorName} encadre déjà une autre catégorie ou discipline à ${slot.time_start} le ${slot.date}.`,
+          `${newMentorName} يشرف بالفعل على صنف أو مادة أخرى يوم ${slot.date} على الساعة ${slot.time_start}.`
+        ),
       });
       return;
     }
@@ -303,7 +349,10 @@ function SchedulePageContent() {
     if (existingWithTarget.length >= targetLimit) {
       setNotice({
         type: 'error',
-        text: `${newMentorName} est complet (${existingWithTarget.length}/${targetLimit}) le ${slot.date} à ${slot.time_start}.`,
+        text: tr(
+          `${newMentorName} est complet (${existingWithTarget.length}/${targetLimit}) le ${slot.date} à ${slot.time_start}.`,
+          `جدول ${newMentorName} مكتمل (${existingWithTarget.length}/${targetLimit}) يوم ${slot.date} على الساعة ${slot.time_start}.`
+        ),
       });
       return;
     }
@@ -311,7 +360,10 @@ function SchedulePageContent() {
     updateScheduleSlot(slot.studentId, slot.id, { instructor_name: newMentorName });
     setNotice({
       type: 'success',
-      text: `Séance de ${slot.student_name} transférée à ${newMentorName}.`,
+      text: tr(
+        `Séance de ${slot.student_name} transférée à ${newMentorName}.`,
+        `تم تحويل حصة ${slot.student_name} إلى المدرب ${newMentorName}.`
+      ),
     });
   };
 
@@ -330,7 +382,10 @@ function SchedulePageContent() {
       if (samePersonBusy) {
         setNotice({
           type: 'error',
-          text: `${draggedSlot.student_name} a déjà une séance à ${targetTime} le ${targetIso}.`,
+          text: tr(
+            `${draggedSlot.student_name} a déjà une séance à ${targetTime} le ${targetIso}.`,
+            `لدى ${draggedSlot.student_name} حصة بالفعل يوم ${targetIso} على الساعة ${targetTime}.`
+          ),
         });
         setDraggedSlot(null);
         setDropTargetKey(null);
@@ -353,7 +408,10 @@ function SchedulePageContent() {
       if (hasIncompatible) {
         setNotice({
           type: 'error',
-          text: `${draggedSlot.instructor_name} encadre déjà une autre discipline ou catégorie à ${targetTime} le ${targetIso}.`,
+          text: tr(
+            `${draggedSlot.instructor_name} encadre déjà une autre discipline ou catégorie à ${targetTime} le ${targetIso}.`,
+            `${draggedSlot.instructor_name} يشرف بالفعل على مادة أو صنف آخر يوم ${targetIso} على الساعة ${targetTime}.`
+          ),
         });
         setDraggedSlot(null);
         setDropTargetKey(null);
@@ -364,7 +422,10 @@ function SchedulePageContent() {
       if (mentorSlotsAtTarget.length >= targetCap) {
         setNotice({
           type: 'error',
-          text: `${draggedSlot.instructor_name} est complet (${mentorSlotsAtTarget.length}/${targetCap}) à ${targetTime} le ${targetIso}.`,
+          text: tr(
+            `${draggedSlot.instructor_name} est complet (${mentorSlotsAtTarget.length}/${targetCap}) à ${targetTime} le ${targetIso}.`,
+            `جدول ${draggedSlot.instructor_name} مكتمل (${mentorSlotsAtTarget.length}/${targetCap}) يوم ${targetIso} على الساعة ${targetTime}.`
+          ),
         });
         setDraggedSlot(null);
         setDropTargetKey(null);
@@ -378,7 +439,10 @@ function SchedulePageContent() {
       });
       setNotice({
         type: 'success',
-        text: `Séance de ${draggedSlot.student_name} déplacée au ${formatShortFR(targetIso)} à ${targetTime}.`,
+        text: tr(
+          `Séance de ${draggedSlot.student_name} déplacée au ${formatShortFR(targetIso)} à ${targetTime}.`,
+          `تم نقل حصة ${draggedSlot.student_name} إلى ${formatShortFR(targetIso)} على الساعة ${targetTime}.`
+        ),
       });
     }
     setDraggedSlot(null);
@@ -409,12 +473,15 @@ function SchedulePageContent() {
       quickAddMentor
     );
     if (!res.ok) {
-      setNotice({ type: 'error', text: res.error || 'Impossible d’ajouter la séance.' });
+      setNotice({ type: 'error', text: res.error || tr("Impossible d'ajouter la séance.", 'تعذر إضافة الحصة.') });
       return;
     }
     setNotice({
       type: 'success',
-      text: `Séance ajoutée le ${formatShortFR(quickAddCell.date)} à ${quickAddCell.timeStart}.`,
+      text: tr(
+        `Séance ajoutée le ${formatShortFR(quickAddCell.date)} à ${quickAddCell.timeStart}.`,
+        `تمت إضافة الحصة يوم ${formatShortFR(quickAddCell.date)} على الساعة ${quickAddCell.timeStart}.`
+      ),
     });
     setQuickAddCell(null);
   };
@@ -423,27 +490,27 @@ function SchedulePageContent() {
     if (status === 'completed') {
       return (
         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800">
-          Effectuée
+          {tr('Effectuée', 'منجزة')}
         </span>
       );
     }
     if (status === 'absent') {
       return (
         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800">
-          Absent
+          {tr('Absent', 'غائب')}
         </span>
       );
     }
     if (status === 'cancelled') {
       return (
         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-slate-100 dark:bg-surface-elevated text-slate-500 border-border-subtle">
-          Annulée
+          {tr('Annulée', 'ملغاة')}
         </span>
       );
     }
     return (
       <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800">
-        Planifiée
+        {tr('Planifiée', 'مبرمجة')}
       </span>
     );
   };
@@ -460,10 +527,10 @@ function SchedulePageContent() {
         <div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-blue-600" />
-            <span>Planning des Séances</span>
+            <span>{tr('Planning des Séances', 'برنامج الحصص')}</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Pointez les présences du jour ou organisez la semaine simplement.
+            {tr('Pointez les présences du jour ou organisez la semaine simplement.', 'سجل حضور اليوم أو نظم جدول الأسبوع بسهولة.')}
           </p>
         </div>
 
@@ -478,7 +545,7 @@ function SchedulePageContent() {
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>Aujourd&apos;hui</span>
+              <span>{tr("Aujourd'hui", 'اليوم')}</span>
             </button>
             <button
               onClick={() => setViewMode('agenda')}
@@ -489,7 +556,7 @@ function SchedulePageContent() {
               }`}
             >
               <CalendarIcon className="w-3.5 h-3.5" />
-              <span>Semaine</span>
+              <span>{tr('Semaine', 'الأسبوع')}</span>
             </button>
             <button
               onClick={() => setViewMode('history')}
@@ -500,7 +567,7 @@ function SchedulePageContent() {
               }`}
             >
               <History className="w-3.5 h-3.5" />
-              <span>Historique</span>
+              <span>{tr('Historique', 'السجل')}</span>
             </button>
           </div>
 
@@ -509,7 +576,7 @@ function SchedulePageContent() {
             className="px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition"
           >
             <Users className="w-3.5 h-3.5 text-blue-600" />
-            <span>Moniteurs</span>
+            <span>{tr('Moniteurs', 'المدربون')}</span>
           </Link>
         </div>
       </div>
@@ -518,10 +585,10 @@ function SchedulePageContent() {
       <div className="bg-surface px-4 py-3 rounded-lg border border-border-subtle shadow-xs flex items-center justify-between flex-wrap gap-3 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
           {[
-            { id: 'all', label: 'Toutes', dot: '' },
-            { id: 'code', label: '1. Code', dot: getDisciplineMeta('code').dotClass },
-            { id: 'creneau', label: '2. Créneau', dot: getDisciplineMeta('creneau').dotClass },
-            { id: 'circulation', label: '3. Route', dot: getDisciplineMeta('circulation').dotClass },
+            { id: 'all', label: tr('Toutes', 'الكل'), dot: '' },
+            { id: 'code', label: tr('1. Code', '1. قانون المرور'), dot: getDisciplineMeta('code').dotClass },
+            { id: 'creneau', label: tr('2. Créneau', '2. الركن (الكرينو)'), dot: getDisciplineMeta('creneau').dotClass },
+            { id: 'circulation', label: tr('3. Route', '3. السياقة'), dot: getDisciplineMeta('circulation').dotClass },
           ].map((f) => (
             <button
               key={f.id}
@@ -544,12 +611,12 @@ function SchedulePageContent() {
             onChange={(e) => setSelectedMentor(e.target.value)}
             className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
           >
-            <option value="all">Tous les moniteurs</option>
+            <option value="all">{tr('Tous les moniteurs', 'جميع المدربين')}</option>
             {mentors
               .filter((m) => m.is_active)
               .map((m) => (
                 <option key={m.id} value={m.name}>
-                  {m.name} ({mentorCounts.get(m.name) || 0}h)
+                  {m.name} ({mentorCounts.get(m.name) || 0}{tr('h', 'سا')})
                 </option>
               ))}
           </select>
@@ -561,22 +628,22 @@ function SchedulePageContent() {
             <button
               onClick={() => shiftDay(-1)}
               className="p-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Jour précédent"
+              title={tr('Jour précédent', 'اليوم السابق')}
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </button>
             <button
               onClick={() => setDayViewDate(todayIso)}
               className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold cursor-pointer"
             >
-              Aujourd&apos;hui
+              {tr("Aujourd'hui", 'اليوم')}
             </button>
             <button
               onClick={() => shiftDay(1)}
               className="p-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Jour suivant"
+              title={tr('Jour suivant', 'اليوم التالي')}
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </button>
             <div className="w-36">
               <DateInput
@@ -593,22 +660,22 @@ function SchedulePageContent() {
             <button
               onClick={() => shiftWeek(-1)}
               className="p-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Semaine précédente"
+              title={tr('Semaine précédente', 'الأسبوع السابق')}
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </button>
             <button
               onClick={() => setAgendaAnchorDate(todayIso)}
               className="px-3 py-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold cursor-pointer"
             >
-              Cette semaine
+              {tr('Cette semaine', 'هذا الأسبوع')}
             </button>
             <button
               onClick={() => shiftWeek(1)}
               className="p-1.5 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Semaine suivante"
+              title={tr('Semaine suivante', 'الأسبوع القادم')}
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </button>
             <div className="w-36">
               <DateInput
@@ -632,7 +699,7 @@ function SchedulePageContent() {
                     : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle'
                 }`}
               >
-                {hf === 'all' ? 'Tout' : hf === 'completed' ? 'Effectuées' : hf === 'absent' ? 'Absents' : 'Annulées'}
+                {hf === 'all' ? tr('Tout', 'الكل') : hf === 'completed' ? tr('Effectuées', 'منجزة') : hf === 'absent' ? tr('Absents', 'غائبون') : tr('Annulées', 'ملغاة')}
               </button>
             ))}
           </div>
@@ -656,7 +723,7 @@ function SchedulePageContent() {
             onClick={() => setNotice(null)}
             className="text-[11px] font-semibold opacity-70 hover:opacity-100 cursor-pointer"
           >
-            Fermer
+            {tr('Fermer', 'إغلاق')}
           </button>
         </div>
       )}
@@ -666,9 +733,9 @@ function SchedulePageContent() {
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs space-y-3">
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <h2 className="font-semibold text-sm text-slate-900 dark:text-white">
-              Séances du {formatShortFR(dayViewDate)} {dayViewDate === todayIso ? '(Aujourd’hui)' : ''}
+              {tr(`Séances du ${formatShortFR(dayViewDate)}`, `حصص يوم ${formatShortFR(dayViewDate)}`)} {dayViewDate === todayIso ? tr("(Aujourd'hui)", '(اليوم)') : ''}
             </h2>
-            <span className="text-xs font-mono text-slate-400">{dayViewSlots.length} séance(s)</span>
+            <span className="text-xs font-mono text-slate-400">{dayViewSlots.length} {tr('séance(s)', 'حصة')}</span>
           </div>
 
           {dayViewSlots.length > 0 ? (
@@ -678,7 +745,7 @@ function SchedulePageContent() {
                 return (
                   <div
                     key={slot.id}
-                    className={`p-3.5 rounded-lg border border-l-4 flex items-center justify-between flex-wrap gap-3 text-xs ${disc.borderLeftClass} ${
+                    className={`p-3.5 rounded-lg border border-s-4 flex items-center justify-between flex-wrap gap-3 text-xs ${disc.borderLeftClass} ${
                       slot.status === 'cancelled'
                         ? 'bg-slate-50 dark:bg-surface-elevated/40 border-border-subtle opacity-60'
                         : 'bg-surface border-border-subtle hover:border-slate-300 dark:hover:border-slate-700'
@@ -689,7 +756,7 @@ function SchedulePageContent() {
                         {slot.time_start}
                       </span>
                       <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${disc.pillClass}`}>
-                        {disc.label}
+                        {getDisciplineLabel(slot.type)}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] border ${getCategoryBadgeClass(slot.category)}`}
@@ -705,7 +772,7 @@ function SchedulePageContent() {
                           {slot.student_name}
                         </Link>
                         <span className="block text-[11px] text-slate-500">
-                          Moniteur : <strong>{slot.instructor_name}</strong>
+                          {tr('Moniteur :', 'المدرب :')} <strong>{slot.instructor_name}</strong>
                         </span>
                       </div>
                     </div>
@@ -718,21 +785,21 @@ function SchedulePageContent() {
                             className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Présent</span>
+                            <span>{tr('Présent', 'حاضر')}</span>
                           </button>
                           <button
                             onClick={() => requestStatusChange(slot, 'absent')}
                             className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5"
                           >
                             <UserX className="w-3.5 h-3.5" />
-                            <span>Absent</span>
+                            <span>{tr('Absent', 'غائب')}</span>
                           </button>
                           <button
                             onClick={() => requestStatusChange(slot, 'cancelled')}
                             className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated text-slate-700 dark:text-slate-200 border border-border-subtle rounded-lg font-semibold transition cursor-pointer flex items-center gap-1.5"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Annulé</span>
+                            <span>{tr('Annulé', 'ملغى')}</span>
                           </button>
                         </>
                       ) : (
@@ -743,7 +810,7 @@ function SchedulePageContent() {
                             className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 rounded-lg font-medium transition cursor-pointer flex items-center gap-1"
                           >
                             <RotateCcw className="w-3 h-3" />
-                            <span>Annuler</span>
+                            <span>{tr('Annuler', 'تراجع')}</span>
                           </button>
                         </>
                       )}
@@ -754,7 +821,7 @@ function SchedulePageContent() {
             </div>
           ) : (
             <p className="text-xs text-slate-400 py-10 text-center italic">
-              Aucune séance prévue le {formatShortFR(dayViewDate)}.
+              {tr(`Aucune séance prévue le ${formatShortFR(dayViewDate)}.`, `لا توجد حصة مبرمجة يوم ${formatShortFR(dayViewDate)}.`)}
             </p>
           )}
         </div>
@@ -767,13 +834,13 @@ function SchedulePageContent() {
             <table className="w-full border-collapse min-w-[920px] text-xs">
               <thead>
                 <tr className="bg-slate-50 dark:bg-surface-elevated/70 border-b border-border-subtle">
-                  <th className="py-3 px-3 text-left font-semibold text-slate-500 w-20 border-r border-border-subtle">
-                    Heure
+                  <th className="py-3 px-3 text-start font-semibold text-slate-500 w-20 border-e border-border-subtle">
+                    {tr('Heure', 'الساعة')}
                   </th>
                   {weekDays.map((wd) => (
                     <th
                       key={wd.iso}
-                      className={`py-2.5 px-2 text-center border-r border-border-subtle last:border-r-0 ${
+                      className={`py-2.5 px-2 text-center border-e border-border-subtle last:border-e-0 ${
                         wd.isToday ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''
                       }`}
                     >
@@ -795,7 +862,7 @@ function SchedulePageContent() {
                         : ''
                     }
                   >
-                    <td className="py-2 px-3 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 border-r border-border-subtle align-top">
+                    <td className="py-2 px-3 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 border-e border-border-subtle align-top">
                       <div>{row.time}</div>
                       <div className="text-[11px] text-slate-400">{row.endTime}</div>
                     </td>
@@ -805,7 +872,7 @@ function SchedulePageContent() {
                         colSpan={weekDays.length}
                         className="py-2 text-center text-[11px] font-medium text-slate-400 italic"
                       >
-                        Pause déjeuner ({settings.lunch_break_start} – {settings.lunch_break_end})
+                        {tr('Pause déjeuner', 'استراحة الغداء')} ({settings.lunch_break_start} – {settings.lunch_break_end})
                       </td>
                     ) : (
                       weekDays.map((wd) => {
@@ -827,7 +894,7 @@ function SchedulePageContent() {
                               e.preventDefault();
                               handleDropOnCell(wd.iso, row.time, row.endTime);
                             }}
-                            className={`p-1.5 border-r border-border-subtle last:border-r-0 align-top min-h-[76px] w-[150px] group transition-colors ${
+                            className={`p-1.5 border-e border-border-subtle last:border-e-0 align-top min-h-[76px] w-[150px] group transition-colors ${
                               isDropHere ? 'bg-sky-100/70 dark:bg-sky-900/40 ring-2 ring-inset ring-sky-500' : ''
                             }`}
                           >
@@ -848,7 +915,7 @@ function SchedulePageContent() {
                                       setDropTargetKey(null);
                                     }}
                                     onClick={() => setActiveSlotId(slot.id)}
-                                    className={`p-2 rounded-lg border border-l-4 text-[11px] space-y-1 transition cursor-pointer ${disc.borderLeftClass} ${
+                                    className={`p-2 rounded-lg border border-s-4 text-[11px] space-y-1 transition cursor-pointer ${disc.borderLeftClass} ${
                                       slot.status === 'absent'
                                         ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300'
                                         : slot.status === 'cancelled'
@@ -870,7 +937,7 @@ function SchedulePageContent() {
 
                                     <div className="flex items-center justify-between gap-1">
                                       <span className={`px-1.5 py-0.2 rounded text-[9px] font-semibold ${disc.pillClass}`}>
-                                        {disc.label}
+                                        {getDisciplineLabel(slot.type)}
                                       </span>
                                       <span className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
                                         {slot.instructor_name}
@@ -888,10 +955,10 @@ function SchedulePageContent() {
                                 type="button"
                                 onClick={() => openQuickAdd(wd.iso, row.time, row.endTime)}
                                 className="w-full py-1 rounded-md border border-dashed border-transparent group-hover:border-slate-300 dark:group-hover:border-slate-700 text-[11px] font-medium text-transparent group-hover:text-slate-400 hover:!text-blue-600 hover:!border-blue-400 transition flex items-center justify-center gap-1 cursor-pointer"
-                                title="Ajouter une séance sur ce créneau"
+                                title={tr('Ajouter une séance sur ce créneau', 'إضافة حصة في هذا التوقيت')}
                               >
                                 <Plus className="w-3 h-3" />
-                                <span>Ajouter</span>
+                                <span>{tr('Ajouter', 'إضافة')}</span>
                               </button>
                             </div>
                           </td>
@@ -910,14 +977,14 @@ function SchedulePageContent() {
       {viewMode === 'history' && (
         <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 border-b border-border-subtle text-[11px] font-semibold">
                 <tr>
-                  <th className="py-3 px-4">Date &amp; Heure</th>
-                  <th className="py-3 px-4">Candidat</th>
-                  <th className="py-3 px-4">Discipline</th>
-                  <th className="py-3 px-4">Statut</th>
-                  <th className="py-3 px-4 text-right">Action</th>
+                  <th className="py-3 px-4">{tr('Date & Heure', 'التاريخ والساعة')}</th>
+                  <th className="py-3 px-4">{tr('Candidat', 'المترشح')}</th>
+                  <th className="py-3 px-4">{tr('Discipline', 'المادة')}</th>
+                  <th className="py-3 px-4">{tr('Statut', 'الحالة')}</th>
+                  <th className="py-3 px-4 text-end">{tr('Action', 'إجراء')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
@@ -931,21 +998,21 @@ function SchedulePageContent() {
                       <Link href={`/candidates/${slot.studentId}`} className="font-semibold hover:text-blue-600">
                         {slot.student_name}
                       </Link>
-                      <span className="text-[11px] text-slate-400 block">Cat. {slot.category}</span>
+                      <span className="text-[11px] text-slate-400 block">{tr('Cat.', 'صنف')} {slot.category}</span>
                     </td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${getDisciplineMeta(slot.type).pillClass}`}>
-                        {getDisciplineMeta(slot.type).fullLabel}
+                        {getDisciplineFullLabel(slot.type)}
                       </span>
                     </td>
                     <td className="py-3 px-4">{statusBadge(slot.status)}</td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-end">
                       <button
                         onClick={() => requestStatusChange(slot, 'scheduled')}
                         className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg text-[11px] font-semibold border border-border-subtle cursor-pointer inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        <span>Reprogrammer</span>
+                        <span>{tr('Reprogrammer', 'إعادة برمجة')}</span>
                       </button>
                     </td>
                   </tr>
@@ -953,7 +1020,7 @@ function SchedulePageContent() {
                 {historySlots.length === 0 && (
                   <tr>
                     <td colSpan={5} className="py-10 text-center text-slate-400 italic">
-                      Aucune séance clôturée.
+                      {tr('Aucune séance clôturée.', 'لا توجد حصة منتهية.')}
                     </td>
                   </tr>
                 )}
@@ -971,7 +1038,7 @@ function SchedulePageContent() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${getDisciplineMeta(activeSlot.type).pillClass}`}>
-                    {getDisciplineMeta(activeSlot.type).fullLabel}
+                    {getDisciplineFullLabel(activeSlot.type)}
                   </span>
                   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border ${getCategoryBadgeClass(activeSlot.category)}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${getCategoryDotClass(activeSlot.category)}`} />
@@ -995,7 +1062,7 @@ function SchedulePageContent() {
 
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Moniteur assigné :
+                {tr('Moniteur assigné :', 'المدرب المعين :')}
               </label>
               <select
                 value={activeSlot.instructor_name}
@@ -1021,7 +1088,7 @@ function SchedulePageContent() {
                 }}
                 className="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
               >
-                Présent
+                {tr('Présent', 'حاضر')}
               </button>
               <button
                 onClick={() => {
@@ -1031,7 +1098,7 @@ function SchedulePageContent() {
                 }}
                 className="py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-semibold cursor-pointer"
               >
-                Absent
+                {tr('Absent', 'غائب')}
               </button>
               <button
                 onClick={() => {
@@ -1041,7 +1108,7 @@ function SchedulePageContent() {
                 }}
                 className="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-surface-elevated text-slate-700 dark:text-slate-200 border border-border-subtle font-semibold cursor-pointer"
               >
-                Annulé
+                {tr('Annulé', 'ملغى')}
               </button>
             </div>
 
@@ -1050,19 +1117,19 @@ function SchedulePageContent() {
                 href={`/candidates/${activeSlot.studentId}`}
                 className="text-blue-600 font-semibold hover:underline"
               >
-                Ouvrir le dossier candidat →
+                {tr('Ouvrir le dossier candidat →', 'فتح ملف المترشح ←')}
               </Link>
               {isOwner && (
                 <button
                   onClick={() => {
                     deleteScheduleSlot(activeSlot.studentId, activeSlot.id);
                     setActiveSlotId(null);
-                    setNotice({ type: 'success', text: 'Séance supprimée.' });
+                    setNotice({ type: 'success', text: tr('Séance supprimée.', 'تم حذف الحصة.') });
                   }}
                   className="text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Supprimer</span>
+                  <span>{tr('Supprimer', 'حذف')}</span>
                 </button>
               )}
             </div>
@@ -1076,20 +1143,26 @@ function SchedulePageContent() {
           <div className="bg-surface rounded-2xl w-full max-w-sm border border-border-subtle shadow-2xl p-5 space-y-4 text-xs">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               {pendingResolution.action === 'absent'
-                ? `Marquer ${pendingResolution.slot.student_name} absent ?`
-                : `Annuler la séance de ${pendingResolution.slot.student_name} ?`}
+                ? tr(`Marquer ${pendingResolution.slot.student_name} absent ?`, `تسجيل غياب ${pendingResolution.slot.student_name}؟`)
+                : tr(`Annuler la séance de ${pendingResolution.slot.student_name} ?`, `إلغاء حصة ${pendingResolution.slot.student_name}؟`)}
             </h3>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
               {pendingResolution.action === 'absent'
-                ? 'Le système va compter cette heure comme absente et ajouter automatiquement 1h de rattrapage payante au prochain créneau libre.'
-                : 'Annulation par l’auto-école : le système va ajouter automatiquement 1h gratuite (0 DZD) au prochain créneau libre.'}
+                ? tr(
+                    'Le système va compter cette heure comme absente et ajouter automatiquement 1h de rattrapage payante au prochain créneau libre.',
+                    'سيحتسب النظام هذه الحصة كغياب ويضيف تلقائياً ساعة تعويضية مدفوعة في أقرب وقت متاح.'
+                  )
+                : tr(
+                    "Annulation par l'auto-école : le système va ajouter automatiquement 1h gratuite (0 DZD) au prochain créneau libre.",
+                    'إلغاء من مدرسة السياقة: سيضيف النظام تلقائياً ساعة مجانية (0 دج) في أقرب وقت متاح.'
+                  )}
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
                 onClick={() => setPendingResolution(null)}
                 className="px-3.5 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-semibold cursor-pointer"
               >
-                Retour
+                {tr('Retour', 'رجوع')}
               </button>
               <button
                 onClick={() => {
@@ -1102,7 +1175,7 @@ function SchedulePageContent() {
                     : 'bg-blue-600 hover:bg-blue-700'
                 }`}
               >
-                Confirmer
+                {tr('Confirmer', 'تأكيد')}
               </button>
             </div>
           </div>
@@ -1119,7 +1192,7 @@ function SchedulePageContent() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Ajouter une séance (1h)
+                  {tr('Ajouter une séance (1h)', 'إضافة حصة (1 سا)')}
                 </h3>
                 <p className="text-[11px] text-slate-500 font-mono">
                   {formatShortFR(quickAddCell.date)} • {quickAddCell.timeStart} – {quickAddCell.timeEnd}
@@ -1135,7 +1208,7 @@ function SchedulePageContent() {
             </div>
 
             <div>
-              <label className="block font-semibold mb-1">1. Candidat</label>
+              <label className="block font-semibold mb-1">{tr('1. Candidat', '1. المترشح')}</label>
               <select
                 required
                 value={quickAddStudentId}
@@ -1152,14 +1225,14 @@ function SchedulePageContent() {
               >
                 {students.map((st) => (
                   <option key={st.id} value={st.id}>
-                    {st.first_name} {st.last_name} (Cat. {st.requested_category})
+                    {st.first_name} {st.last_name} ({tr('Cat.', 'صنف')} {st.requested_category})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block font-semibold mb-1">2. Discipline</label>
+              <label className="block font-semibold mb-1">{tr('2. Discipline', '2. المادة')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {(['code', 'creneau', 'circulation'] as SessionDiscipline[]).map((t) => {
                   const meta = getDisciplineMeta(t);
@@ -1182,7 +1255,7 @@ function SchedulePageContent() {
                           : 'bg-slate-50 dark:bg-surface-elevated border-border-subtle text-slate-600'
                       }`}
                     >
-                      {meta.label}
+                      {getDisciplineLabel(t)}
                     </button>
                   );
                 })}
@@ -1190,7 +1263,7 @@ function SchedulePageContent() {
             </div>
 
             <div>
-              <label className="block font-semibold mb-1">3. Moniteur</label>
+              <label className="block font-semibold mb-1">{tr('3. Moniteur', '3. المدرب')}</label>
               <select
                 required
                 value={quickAddMentor}
@@ -1198,7 +1271,7 @@ function SchedulePageContent() {
                 className="w-full px-3 py-2 rounded-lg border border-border-subtle bg-slate-50 dark:bg-surface-elevated font-semibold"
               >
                 {quickAddEligibleMentors.length === 0 && (
-                  <option value="">Aucun moniteur habilité</option>
+                  <option value="">{tr('Aucun moniteur habilité', 'لا يوجد مدرب مؤهل')}</option>
                 )}
                 {quickAddEligibleMentors.map((m) => (
                   <option key={m.id} value={m.name}>
@@ -1214,14 +1287,14 @@ function SchedulePageContent() {
                 onClick={() => setQuickAddCell(null)}
                 className="px-4 py-2 rounded-lg border border-border-subtle bg-slate-50 font-semibold cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="submit"
                 disabled={!quickAddStudentId || !quickAddMentor}
                 className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-semibold cursor-pointer"
               >
-                Ajouter la séance
+                {tr('Ajouter la séance', 'إضافة الحصة')}
               </button>
             </div>
           </form>
@@ -1232,8 +1305,9 @@ function SchedulePageContent() {
 }
 
 export default function SchedulePage() {
+  const { tr } = useLanguage();
   return (
-    <Suspense fallback={<div className="p-8 text-xs text-slate-400">Chargement du planning...</div>}>
+    <Suspense fallback={<div className="p-8 text-xs text-slate-400">{tr('Chargement du planning...', 'جاري تحميل البرنامج...')}</div>}>
       <SchedulePageContent />
     </Suspense>
   );

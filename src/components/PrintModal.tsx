@@ -68,13 +68,13 @@ export function PrintModal({ isOpen, onClose, student }: PrintModalProps) {
 
   return (
     <>
-      {/* Strict Print Styles (A3 Landscape for Dossier Booklet, A4 Portrait for others) */}
+      {/* Strict Print Styles (A3 Landscape for Dossier, A5 Portrait for Livret/Progress Card, A4 Portrait for Medical & Contract) */}
       <style dangerouslySetInnerHTML={{
         __html: `
           @media print {
             @page {
-              size: ${selectedDoc === 'dossier' ? 'A3 landscape' : 'A4 portrait'};
-              margin: ${selectedDoc === 'dossier' ? '0' : '8mm 10mm'};
+              size: ${selectedDoc === 'dossier' ? 'A3 landscape' : selectedDoc === 'livret' ? 'A5 portrait' : 'A4 portrait'};
+              margin: 0;
             }
             html, body {
               margin: 0 !important;
@@ -100,11 +100,12 @@ export function PrintModal({ isOpen, onClose, student }: PrintModalProps) {
               zoom: 1 !important;
             }
             .a4-page-sheet {
-              width: ${selectedDoc === 'dossier' ? '420mm' : '190mm'} !important;
-              min-height: ${selectedDoc === 'dossier' ? '297mm' : '277mm'} !important;
-              max-height: ${selectedDoc === 'dossier' ? '297mm' : '277mm'} !important;
+              width: ${selectedDoc === 'dossier' ? '420mm' : selectedDoc === 'livret' ? '148mm' : '210mm'} !important;
+              min-height: ${selectedDoc === 'dossier' ? '297mm' : selectedDoc === 'livret' ? '210mm' : '297mm'} !important;
+              max-height: ${selectedDoc === 'dossier' ? '297mm' : selectedDoc === 'livret' ? '210mm' : '297mm'} !important;
               margin: 0 auto !important;
-              padding: 0 !important;
+              padding: ${selectedDoc === 'dossier' ? '0' : selectedDoc === 'livret' ? '8mm' : '8mm 10mm'} !important;
+              box-sizing: border-box !important;
               box-shadow: none !important;
               border: none !important;
               page-break-after: always !important;

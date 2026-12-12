@@ -19,14 +19,23 @@ import {
   UserCheck
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { ExamType, Student, getCategoryBadgeClass } from '@/types/kreno';
 import { checkCirculationEligibility } from '@/lib/licenseRules';
 
 export default function DashboardPage() {
   const router = useRouter();
   const { students, vehicles, userRole, school } = useKreno();
+  const { tr } = useLanguage();
   const isOwner = userRole === 'owner';
   const currentYear = new Date().getFullYear();
+
+  const getStageLabel = (stage: ExamType) =>
+    stage === 'code'
+      ? tr('Code', 'قانون المرور')
+      : stage === 'creneau'
+      ? tr('Créneau', 'الركن (الكرينو)')
+      : tr('Circulation', 'السياقة');
 
   // Operational alerts: expiring vehicle docs, unpaid exam fees, exam-ready candidates
   const alerts = useMemo(() => {
@@ -43,7 +52,7 @@ export default function DashboardPage() {
         if (techDate <= in30Days) {
           items.push({
             id: `${v.id}-tech`,
-            label: `${v.brand} ${v.model} (${v.plate_number}) — Contrôle technique`,
+            label: `${v.brand} ${v.model} (${v.plate_number}) — ${tr('Contrôle technique', 'المراقبة التقنية')}`,
             date: v.technical_control_expiry,
             expired: techDate < today,
           });
@@ -52,7 +61,7 @@ export default function DashboardPage() {
         if (insDate <= in30Days) {
           items.push({
             id: `${v.id}-ins`,
-            label: `${v.brand} ${v.model} (${v.plate_number}) — Assurance`,
+            label: `${v.brand} ${v.model} (${v.plate_number}) — ${tr('Assurance', 'التأمين')}`,
             date: v.insurance_expiry,
             expired: insDate < today,
           });
@@ -114,7 +123,7 @@ export default function DashboardPage() {
       readyForExam,
       totalCount: expiringVehicles.length + unpaidExamFees.length + readyForExam.length,
     };
-  }, [students, vehicles]);
+  }, [students, vehicles, tr]);
 
   // Statistics calculation
   const stats = useMemo(() => {
@@ -179,15 +188,15 @@ export default function DashboardPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
-              Session {currentYear}
+              {tr(`Session ${currentYear}`, `دورة ${currentYear}`)}
             </span>
             <span className="text-xs text-slate-400 font-medium font-mono">• {school.commune}, {school.wilaya}</span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Tableau de Bord — {school.commercial_name || school.name}
+            {tr('Tableau de Bord', 'لوحة التحكم')} — {school.commercial_name || school.name}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Suivi temps réel des dossiers candidats, des 3 étapes d&apos;examen et des leçons de conduite.
+            {tr("Suivi temps réel des dossiers candidats, des 3 étapes d'examen et des leçons de conduite.", 'متابعة فورية لملفات المترشحين ومراحل الامتحان الثلاث وحصص السياقة.')}
           </p>
         </div>
 
@@ -197,14 +206,14 @@ export default function DashboardPage() {
             className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition shadow-xs "
           >
             <Users className="w-4 h-4" />
-            <span>Tous les candidats</span>
+            <span>{tr('Tous les candidats', 'جميع المترشحين')}</span>
           </Link>
           <Link
             href="/pipeline"
             className="flex items-center gap-2 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
           >
             <Award className="w-4 h-4" />
-            <span>Sessions d&apos;examen</span>
+            <span>{tr("Sessions d'examen", 'دورات الامتحان')}</span>
           </Link>
         </div>
       </div>
@@ -215,17 +224,17 @@ export default function DashboardPage() {
         {/* Total Dossiers */}
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-slate-500 ">Candidats inscrits</span>
+            <span className="text-[11px] font-medium text-slate-500 ">{tr('Candidats inscrits', 'المترشحون المسجلون')}</span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{stats.total}</span>
-            <span className="text-xs text-slate-400 ml-2">dossiers actifs</span>
+            <span className="text-xs text-slate-400 ms-2">{tr('dossiers actifs', 'ملف نشط')}</span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-border-subtle pt-2">
-            <span>En cours de formation</span>
+            <span>{tr('En cours de formation', 'قيد التكوين')}</span>
             <strong className="text-slate-800 dark:text-slate-200 font-mono font-medium">{stats.total - stats.graduated}</strong>
           </div>
         </div>
@@ -233,52 +242,52 @@ export default function DashboardPage() {
         {/* Étape Code */}
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 ">1. Code de la route</span>
+            <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 ">{tr('1. Code de la route', '1. قانون المرور')}</span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Award className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{stats.codeReady}</span>
-            <span className="text-xs text-slate-400 ml-2">en apprentissage</span>
+            <span className="text-xs text-slate-400 ms-2">{tr('en apprentissage', 'في طور التعلم')}</span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-border-subtle pt-2">
-            <span>Quota minimum légal</span>
-            <span className="text-slate-800 dark:text-slate-200 font-mono font-medium">10 heures</span>
+            <span>{tr('Quota minimum légal', 'الحد الأدنى القانوني')}</span>
+            <span className="text-slate-800 dark:text-slate-200 font-mono font-medium">{tr('10 heures', '10 ساعات')}</span>
           </div>
         </div>
 
         {/* Étape Créneau & Conduite */}
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400 ">2. Créneau et route</span>
+            <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400 ">{tr('2. Créneau et route', '2. الركن والسياقة')}</span>
             <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
               <Car className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <span className="text-2xl font-semibold text-slate-900 dark:text-white font-mono">{stats.creneauReady + stats.circulationReady}</span>
-            <span className="text-xs text-slate-400 ml-2">en conduite</span>
+            <span className="text-xs text-slate-400 ms-2">{tr('en conduite', 'في السياقة')}</span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-border-subtle pt-2">
-            <span>Créneau ({stats.creneauReady}) • Circuit ({stats.circulationReady})</span>
+            <span>{tr(`Créneau (${stats.creneauReady}) • Circuit (${stats.circulationReady})`, `الركن (${stats.creneauReady}) • السياقة (${stats.circulationReady})`)}</span>
           </div>
         </div>
 
         {/* Permis Délivrés */}
         <div className="bg-surface p-5 rounded-2xl border border-border-subtle shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 ">Permis obtenus</span>
+            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 ">{tr('Permis obtenus', 'الرخص المحصلة')}</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 font-mono">{stats.graduated}</span>
-            <span className="text-xs text-slate-400 ml-2">admis aux 3 étapes</span>
+            <span className="text-xs text-slate-400 ms-2">{tr('admis aux 3 étapes', 'ناجحون في المراحل الثلاث')}</span>
           </div>
           <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between border-t border-border-subtle pt-2">
-            <span>Taux de réussite global</span>
+            <span>{tr('Taux de réussite global', 'نسبة النجاح الإجمالية')}</span>
             <strong className="text-emerald-600 font-mono font-medium">
               {stats.total > 0 ? Math.round((stats.graduated / stats.total) * 100) : 0}%
             </strong>
@@ -296,10 +305,10 @@ export default function DashboardPage() {
                 <AlertCircle className="w-4 h-4" />
               </div>
               <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                Priorités &amp; Alertes ({alerts.totalCount})
+                {tr('Priorités & Alertes', 'الأولويات والتنبيهات')} ({alerts.totalCount})
               </h3>
             </div>
-            <span className="text-[11px] text-slate-400">Actions recommandées</span>
+            <span className="text-[11px] text-slate-400">{tr('Actions recommandées', 'إجراءات موصى بها')}</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -309,7 +318,7 @@ export default function DashboardPage() {
                 className="p-3.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 hover:border-rose-300 transition flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-rose-800 dark:text-rose-300">Documents Véhicules</span>
+                  <span className="font-semibold text-rose-800 dark:text-rose-300">{tr('Documents Véhicules', 'وثائق المركبات')}</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200">
                     {alerts.expiringVehicles.length}
                   </span>
@@ -326,13 +335,13 @@ export default function DashboardPage() {
                 className="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 hover:border-amber-300 transition flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-amber-800 dark:text-amber-300">Droits d&apos;Examen Impayés</span>
+                  <span className="font-semibold text-amber-800 dark:text-amber-300">{tr("Droits d'Examen Impayés", 'حقوق الامتحان غير المدفوعة')}</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-200">
                     {alerts.unpaidExamFees.length}
                   </span>
                 </div>
                 <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80 truncate">
-                  {alerts.unpaidExamFees[0].studentName} • {alerts.unpaidExamFees[0].amount.toLocaleString()} DZD
+                  {alerts.unpaidExamFees[0].studentName} • {alerts.unpaidExamFees[0].amount.toLocaleString()} {tr('DZD', 'دج')}
                 </p>
               </Link>
             )}
@@ -343,13 +352,13 @@ export default function DashboardPage() {
                 className="p-3.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 hover:border-blue-300 transition flex flex-col justify-between gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-blue-800 dark:text-blue-300">Prêts pour l&apos;Examen (10h+)</span>
+                  <span className="font-semibold text-blue-800 dark:text-blue-300">{tr("Prêts pour l'Examen (10h+)", 'جاهزون للامتحان (10 سا+)')}</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-200">
                     {alerts.readyForExam.length}
                   </span>
                 </div>
                 <p className="text-[11px] text-blue-700/80 dark:text-blue-300/80 truncate">
-                  {alerts.readyForExam[0].name} ({alerts.readyForExam[0].stage})
+                  {alerts.readyForExam[0].name} ({getStageLabel(alerts.readyForExam[0].stage)})
                 </p>
               </Link>
             )}
@@ -363,32 +372,32 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between border-b border-border-subtle pb-3 mb-4">
             <div className="flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-emerald-600" />
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Aperçu Comptable & Recettes Forfaits</h3>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{tr('Aperçu Comptable & Recettes Forfaits', 'نظرة محاسبية وإيرادات المبالغ الإجمالية')}</h3>
             </div>
             <Link href="/finances" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
-              Registre détaillé →
+              {tr('Registre détaillé →', 'السجل التفصيلي ←')}
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono">
             <div className="p-3.5 bg-slate-50/70 dark:bg-surface-elevated/60 rounded-lg border border-border-subtle">
-              <span className="text-[11px] text-slate-400 font-sans block font-medium">Contrats signés</span>
+              <span className="text-[11px] text-slate-400 font-sans block font-medium">{tr('Contrats signés', 'العقود الموقعة')}</span>
               <strong className="text-base font-semibold text-slate-900 dark:text-white mt-1 block">
-                {stats.totalRevenue.toLocaleString()} DZD
+                {stats.totalRevenue.toLocaleString()} {tr('DZD', 'دج')}
               </strong>
             </div>
 
             <div className="p-3.5 bg-emerald-50/60 dark:bg-emerald-950/40 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
-              <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-sans block font-medium">Encaissé</span>
+              <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-sans block font-medium">{tr('Encaissé', 'المحصل')}</span>
               <strong className="text-base font-semibold text-emerald-700 dark:text-emerald-300 mt-1 block">
-                +{stats.totalPaid.toLocaleString()} DZD
+                +{stats.totalPaid.toLocaleString()} {tr('DZD', 'دج')}
               </strong>
             </div>
 
             <div className="p-3.5 bg-amber-50/60 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-800/60">
-              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-sans block font-medium">Reste à recouvrer</span>
+              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-sans block font-medium">{tr('Reste à recouvrer', 'الباقي للتحصيل')}</span>
               <strong className="text-base font-semibold text-amber-700 dark:text-amber-300 mt-1 block">
-                {stats.outstanding.toLocaleString()} DZD
+                {stats.outstanding.toLocaleString()} {tr('DZD', 'دج')}
               </strong>
             </div>
           </div>
@@ -403,10 +412,10 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-blue-600" />
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Prochaines Séances de Conduite (1h)</h3>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{tr('Prochaines Séances de Conduite (1h)', 'حصص السياقة القادمة (1 سا)')}</h3>
             </div>
             <Link href="/schedule" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
-              Planning complet →
+              {tr('Planning complet →', 'البرنامج الكامل ←')}
             </Link>
           </div>
 
@@ -420,19 +429,19 @@ export default function DashboardPage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-mono font-medium flex items-center justify-center text-xs">
-                      1h
+                      {tr('1h', '1سا')}
                     </span>
                     <div>
                       <strong className="text-slate-900 dark:text-white font-medium block">
                         {slot.studentName}
                       </strong>
                       <span className="text-[11px] text-slate-500 capitalize">
-                        {slot.type === 'code' ? 'Code théorique' : slot.type === 'creneau' ? 'Créneau sur piste' : 'Circulation routière'}
+                        {slot.type === 'code' ? tr('Code théorique', 'قانون المرور النظري') : slot.type === 'creneau' ? tr('Créneau sur piste', 'الركن (الكرينو)') : tr('Circulation routière', 'السياقة في الطريق')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <span className="font-mono text-slate-800 dark:text-slate-200 font-medium block">
                       {slot.time_start} - {slot.time_end}
                     </span>
@@ -442,7 +451,7 @@ export default function DashboardPage() {
               ))
             ) : (
               <p className="text-xs text-slate-400 py-6 text-center italic">
-                Aucune séance programmée aujourd&apos;hui.
+                {tr("Aucune séance programmée aujourd'hui.", 'لا توجد حصة مبرمجة اليوم.')}
               </p>
             )}
           </div>
@@ -453,10 +462,10 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between border-b border-border-subtle pb-3">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-600" />
-              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">Examens en Attente de Résultat</h3>
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white">{tr('Examens en Attente de Résultat', 'امتحانات في انتظار النتائج')}</h3>
             </div>
             <Link href="/pipeline" className="text-xs text-blue-600 hover:text-blue-700 font-medium">
-              Sessions d&apos;examen →
+              {tr("Sessions d'examen →", 'دورات الامتحان ←')}
             </Link>
           </div>
 
@@ -472,7 +481,7 @@ export default function DashboardPage() {
                   >
                     <div className="flex items-center gap-3">
                       <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${getCategoryBadgeClass(st.requested_category)}`}>
-                        Cat. {st.requested_category}
+                        {tr('Cat.', 'صنف')} {st.requested_category}
                       </span>
                       <div>
                         <strong className="text-slate-900 dark:text-white font-medium block">
@@ -484,12 +493,12 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-end">
                       <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-medium text-[11px] border border-amber-200 dark:border-amber-800/60 inline-block">
-                        {pendingExam?.exam_type === 'code' ? 'Examen Code' : pendingExam?.exam_type === 'creneau' ? 'Examen Créneau' : 'Examen Circulation'}
+                        {pendingExam?.exam_type === 'code' ? tr('Examen Code', 'امتحان قانون المرور') : pendingExam?.exam_type === 'creneau' ? tr('Examen Créneau', 'امتحان الركن (الكرينو)') : tr('Examen Circulation', 'امتحان السياقة')}
                       </span>
                       <span className="text-[11px] text-slate-400 font-mono block mt-0.5">
-                        {pendingExam?.exam_date || 'Date non fixée'}
+                        {pendingExam?.exam_date || tr('Date non fixée', 'تاريخ غير محدد')}
                       </span>
                     </div>
                   </div>
@@ -497,7 +506,7 @@ export default function DashboardPage() {
               })
             ) : (
               <p className="text-xs text-slate-400 py-6 text-center italic">
-                Tous les examens enregistrés ont été notés.
+                {tr('Tous les examens enregistrés ont été notés.', 'تم تقييم جميع الامتحانات المسجلة.')}
               </p>
             )}
           </div>

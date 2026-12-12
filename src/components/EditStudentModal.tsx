@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, User, Save, FileText, ChevronDown, ChevronUp, AlertTriangle, CheckCircle } from 'lucide-react';
 import { Student, LicenseCategory, ContractDetails, HeldLicense } from '@/types/kreno';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { LICENSE_RULES, checkCirculationEligibility, formatDateFR } from '@/lib/licenseRules';
 import { DateInput } from '@/components/DateInput';
@@ -17,6 +18,7 @@ interface EditStudentModalProps {
 
 export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalProps) {
   const { updateStudent } = useKreno();
+  const { tr } = useLanguage();
   const [showContractSection, setShowContractSection] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -127,15 +129,22 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
   const validateForm = (): Record<string, string> => {
     const next: Record<string, string> = {};
     const ninDigits = formData.nin.replace(/\D/g, '');
-    if (!ninDigits) next.nin = 'NIN obligatoire';
-    else if (ninDigits.length !== 18) next.nin = `Le NIN doit contenir 18 chiffres (${ninDigits.length}/18)`;
-    if (!formData.last_name.trim()) next.last_name = 'Nom obligatoire';
-    if (!formData.first_name.trim()) next.first_name = 'Prénom obligatoire';
-    if (!formData.birth_date.trim()) next.birth_date = 'Date de naissance obligatoire';
+    if (!ninDigits) next.nin = tr('NIN obligatoire', 'رقم التعريف الوطني (NIN) إجباري');
+    else if (ninDigits.length !== 18) {
+      next.nin = tr(
+        `Le NIN doit contenir 18 chiffres (${ninDigits.length}/18)`,
+        `يجب أن يتكون رقم التعريف الوطني من 18 رقماً (${ninDigits.length}/18)`
+      );
+    }
+    if (!formData.last_name.trim()) next.last_name = tr('Nom obligatoire', 'اللقب إجباري');
+    if (!formData.first_name.trim()) next.first_name = tr('Prénom obligatoire', 'الاسم إجباري');
+    if (!formData.birth_date.trim()) next.birth_date = tr('Date de naissance obligatoire', 'تاريخ الميلاد إجباري');
     const phoneDigits = formData.phone_number.replace(/\D/g, '');
-    if (!phoneDigits) next.phone_number = 'Téléphone obligatoire';
-    else if (phoneDigits.length < 9) next.phone_number = 'Téléphone invalide (min. 9 chiffres)';
-    if (Number(formData.total_package_price) <= 0) next.total_package_price = 'Tarif forfait invalide';
+    if (!phoneDigits) next.phone_number = tr('Téléphone obligatoire', 'رقم الهاتف إجباري');
+    else if (phoneDigits.length < 9) {
+      next.phone_number = tr('Téléphone invalide (min. 9 chiffres)', 'رقم الهاتف غير صالح (9 أرقام على الأقل)');
+    }
+    if (Number(formData.total_package_price) <= 0) next.total_package_price = tr('Tarif forfait invalide', 'مبلغ التسجيل غير صالح');
     return next;
   };
 
@@ -193,7 +202,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={student.photo_url}
-                alt="Photo candidat"
+                alt={tr('Photo candidat', 'صورة المترشح')}
                 className="w-10 h-11 rounded-lg object-cover border border-border-subtle shrink-0"
               />
             ) : (
@@ -204,14 +213,14 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Modifier le Dossier Candidat
+                  {tr('Modifier le Dossier Candidat', 'تعديل ملف المترشح')}
                 </h2>
                 <span className="px-2 py-0.5 rounded-md bg-primary-subtle text-primary border border-primary-subtle-border text-[11px] font-mono font-semibold">
                   {student.dossier_number}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {student.first_name} {student.last_name} • Toutes les informations du dossier sont synchronisées
+                {student.first_name} {student.last_name} • {tr('Toutes les informations du dossier sont synchronisées', 'جميع بيانات الملف متزامنة تلقائياً')}
               </p>
             </div>
           </div>
@@ -219,7 +228,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer la fenêtre"
+            aria-label={tr('Fermer la fenêtre', 'إغلاق النافذة')}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
@@ -232,7 +241,7 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
             <div className="px-3 py-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200 rounded-lg text-[11px] flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <div className="flex items-center gap-1.5 font-semibold">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                <span>Champs à corriger :</span>
+                <span>{tr('Champs à corriger :', 'حقول يجب تصحيحها:')}</span>
               </div>
               {errorList.map((err, i) => (
                 <span key={i}>• {err}</span>
@@ -244,13 +253,21 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
             <div className="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-300 text-[11px] flex items-center gap-2 font-medium">
               <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>
-                Code &amp; Créneau autorisés • Circulation bloquée jusqu&apos;au {formatDateFR(eligibility.circulationUnlockDate || '') || 'conditions remplies'}
+                {tr(
+                  `Code & Créneau autorisés • Circulation bloquée jusqu'au ${formatDateFR(eligibility.circulationUnlockDate || '') || 'conditions remplies'}`,
+                  `القانون والمناورة مسموح بهما • امتحان السياقة مؤجّل إلى غاية ${formatDateFR(eligibility.circulationUnlockDate || '') || 'استيفاء الشروط'}`
+                )}
               </span>
             </div>
           ) : rule.prerequisite && heldLicensesDraft.some((l) => l.category === rule.prerequisite) ? (
             <div className="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-300 text-[11px] flex items-center gap-2 font-medium">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Conditions légales validées ({eligibility.age} ans) — Éligible Code, Créneau et Circulation.</span>
+              <span>
+                {tr(
+                  `Conditions légales validées (${eligibility.age} ans) — Éligible Code, Créneau et Circulation.`,
+                  `الشروط القانونية مستوفاة (${eligibility.age} سنة) — مؤهّل للقانون والمناورة والسياقة.`
+                )}
+              </span>
             </div>
           ) : null}
 
@@ -258,13 +275,15 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
           <div>
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 pb-1 border-b border-border-subtle flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Identité, État Civil et Coordonnées
+              {tr('Identité, État Civil et Coordonnées', 'الهوية، الحالة المدنية ومعلومات الاتصال')}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2">
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">NIN (18 chiffres) *</label>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    {tr('NIN (18 chiffres) *', 'رقم التعريف الوطني (18 رقماً) *')}
+                  </label>
                   <span className="text-[10px] font-mono text-slate-400">{formData.nin.length}/18</span>
                 </div>
                 <input
@@ -277,7 +296,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Nom (Français) *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Nom (Français) *', 'اللقب (باللاتينية) *')}
+                </label>
                 <input
                   type="text"
                   value={formData.last_name}
@@ -287,7 +308,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Prénom (Français) *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Prénom (Français) *', 'الاسم (باللاتينية) *')}
+                </label>
                 <input
                   type="text"
                   value={formData.first_name}
@@ -297,7 +320,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Téléphone *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Téléphone *', 'رقم الهاتف *')}
+                </label>
                 <input
                   type="tel"
                   value={formData.phone_number}
@@ -329,21 +354,25 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Genre</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Genre', 'الجنس')}
+                </label>
                 <select
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value as 'Homme' | 'Femme' })}
                   className={inputCls()}
                 >
-                  <option value="Homme">Homme</option>
-                  <option value="Femme">Femme</option>
+                  <option value="Homme">{tr('Homme', 'ذكر')}</option>
+                  <option value="Femme">{tr('Femme', 'أنثى')}</option>
                 </select>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-0.5">
-                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Date de Naissance *</label>
-                  <span className="text-[10px] font-medium text-primary">{eligibility.age} ans</span>
+                  <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    {tr('Date de Naissance *', 'تاريخ الميلاد *')}
+                  </label>
+                  <span className="text-[10px] font-medium text-primary">{eligibility.age} {tr('ans', 'سنة')}</span>
                 </div>
                 <DateInput
                   value={formData.birth_date}
@@ -353,7 +382,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Commune de Naissance</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Commune de Naissance', 'بلدية الميلاد')}
+                </label>
                 <input
                   type="text"
                   value={formData.birth_commune}
@@ -363,7 +394,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Wilaya de Naissance</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Wilaya de Naissance', 'ولاية الميلاد')}
+                </label>
                 <input
                   type="text"
                   value={formData.birth_wilaya}
@@ -373,13 +406,15 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Groupe Sanguin</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Groupe Sanguin', 'فصيلة الدم')}
+                </label>
                 <select
                   value={formData.blood_type}
                   onChange={(e) => setFormData({ ...formData, blood_type: e.target.value })}
                   className={`${inputCls()} font-semibold font-mono`}
                 >
-                  <option value="">Non renseigné</option>
+                  <option value="">{tr('Non renseigné', 'غير محدد')}</option>
                   <option value="O+">O+</option>
                   <option value="A+">A+</option>
                   <option value="B+">B+</option>
@@ -392,21 +427,25 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Situation Familiale</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Situation Familiale', 'الحالة العائلية')}
+                </label>
                 <select
                   value={formData.marital_status}
                   onChange={(e) => setFormData({ ...formData, marital_status: e.target.value as 'Celibataire' | 'Marie' | 'Divorce' | 'Veuf' })}
                   className={inputCls()}
                 >
-                  <option value="Celibataire">Célibataire</option>
-                  <option value="Marie">Marié(e)</option>
-                  <option value="Divorce">Divorcé(e)</option>
-                  <option value="Veuf">Veuf / Veuve</option>
+                  <option value="Celibataire">{tr('Célibataire', 'أعزب / عزباء')}</option>
+                  <option value="Marie">{tr('Marié(e)', 'متزوج(ة)')}</option>
+                  <option value="Divorce">{tr('Divorcé(e)', 'مطلق(ة)')}</option>
+                  <option value="Veuf">{tr('Veuf / Veuve', 'أرمل(ة)')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Prénom du Père</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Prénom du Père', 'اسم الأب')}
+                </label>
                 <input
                   type="text"
                   value={formData.father_name}
@@ -416,7 +455,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Nom &amp; Prénom de la Mère</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Nom & Prénom de la Mère', 'لقب واسم الأم')}
+                </label>
                 <input
                   type="text"
                   value={formData.mother_full_name}
@@ -426,32 +467,36 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Commune / Wilaya Résidence</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Commune / Wilaya Résidence', 'بلدية / ولاية الإقامة')}
+                </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
                     value={formData.address_commune}
                     onChange={(e) => setFormData({ ...formData, address_commune: e.target.value })}
-                    placeholder="Commune"
+                    placeholder={tr('Commune', 'البلدية')}
                     className={inputCls()}
                   />
                   <input
                     type="text"
                     value={formData.address_wilaya}
                     onChange={(e) => setFormData({ ...formData, address_wilaya: e.target.value })}
-                    placeholder="Wilaya"
+                    placeholder={tr('Wilaya', 'الولاية')}
                     className={inputCls()}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Adresse Détaillée</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Adresse Détaillée', 'العنوان التفصيلي')}
+                </label>
                 <input
                   type="text"
                   value={formData.address_details}
                   onChange={(e) => setFormData({ ...formData, address_details: e.target.value })}
-                  placeholder="Cité, rue, N°..."
+                  placeholder={tr('Cité, rue, N°...', 'الحي، الشارع، الرقم...')}
                   className={inputCls()}
                 />
               </div>
@@ -462,33 +507,37 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
           <div>
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 pb-1 border-b border-border-subtle flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Permis Sollicité, Email &amp; Tarification
+              {tr('Permis Sollicité, Email & Tarification', 'صنف الرخصة، البريد الإلكتروني والتسعيرة')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Catégorie du Permis *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Catégorie du Permis *', 'صنف الرخصة *')}
+                </label>
                 <select
                   value={formData.requested_category}
                   onChange={(e) => setFormData({ ...formData, requested_category: e.target.value as LicenseCategory })}
                   className={`${inputCls()} font-semibold`}
                 >
-                  <option value="A1">Catégorie A1 (Moto légère)</option>
-                  <option value="A">Catégorie A (Moto)</option>
-                  <option value="B">Catégorie B (Tourisme)</option>
-                  <option value="BE">Catégorie BE (Remorque)</option>
-                  <option value="C1">Catégorie C1 (Poids moyen)</option>
-                  <option value="C1E">Catégorie C1E</option>
-                  <option value="C">Catégorie C (Poids lourd)</option>
-                  <option value="CE">Catégorie CE (Semi-remorque)</option>
-                  <option value="D">Catégorie D (Transport en commun)</option>
-                  <option value="DE">Catégorie DE</option>
-                  <option value="F">Catégorie F (Handicap)</option>
+                  <option value="A1">{tr('Catégorie A1 (Moto légère)', 'صنف A1 (دراجة نارية خفيفة)')}</option>
+                  <option value="A">{tr('Catégorie A (Moto)', 'صنف A (دراجة نارية)')}</option>
+                  <option value="B">{tr('Catégorie B (Tourisme)', 'صنف B (سيارة سياحية)')}</option>
+                  <option value="BE">{tr('Catégorie BE (Remorque)', 'صنف BE (مقطورة)')}</option>
+                  <option value="C1">{tr('Catégorie C1 (Poids moyen)', 'صنف C1 (وزن متوسط)')}</option>
+                  <option value="C1E">{tr('Catégorie C1E', 'صنف C1E')}</option>
+                  <option value="C">{tr('Catégorie C (Poids lourd)', 'صنف C (وزن ثقيل)')}</option>
+                  <option value="CE">{tr('Catégorie CE (Semi-remorque)', 'صنف CE (نصف مقطورة)')}</option>
+                  <option value="D">{tr('Catégorie D (Transport en commun)', 'صنف D (نقل المسافرين)')}</option>
+                  <option value="DE">{tr('Catégorie DE', 'صنف DE')}</option>
+                  <option value="F">{tr('Catégorie F (Handicap)', 'صنف F (مركبة مهيأة)')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Email (Optionnel)</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Email (Optionnel)', 'البريد الإلكتروني (اختياري)')}
+                </label>
                 <input
                   type="email"
                   value={formData.email}
@@ -499,7 +548,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">Tarif Forfait (DZD) *</label>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-0.5">
+                  {tr('Tarif Forfait (DZD) *', 'المبلغ الإجمالي (دج) *')}
+                </label>
                 <input
                   type="number"
                   value={formData.total_package_price}
@@ -522,15 +573,15 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
             <button
               type="button"
               onClick={() => setShowContractSection(!showContractSection)}
-              className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-100/60 dark:hover:bg-slate-800/40 transition cursor-pointer"
+              className="w-full px-4 py-2.5 flex items-center justify-between text-start hover:bg-slate-100/60 dark:hover:bg-slate-800/40 transition cursor-pointer"
             >
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-primary" />
                 <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Paramètres Spécifiques du Contrat (Page 1 &amp; Page 2)
+                  {tr('Paramètres Spécifiques du Contrat (Page 1 & Page 2)', 'إعدادات عقد التكوين الخاصة (الصفحة 1 و 2)')}
                 </span>
                 <span className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
-                  Tarification &amp; Tuteur
+                  {tr('Tarification & Tuteur', 'التسعيرة والولي الشرعي')}
                 </span>
               </div>
               {showContractSection ? (
@@ -544,7 +595,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               <div className="p-4 pt-2 border-t border-border-subtle space-y-3 text-xs">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white dark:bg-slate-900/50 p-3 rounded-lg border border-border-subtle">
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Heures Théoriques (Code)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('Heures Théoriques (Code)', 'ساعات النظري (القانون)')}
+                    </label>
                     <input
                       type="number"
                       value={contractData.theory_hours ?? 15}
@@ -553,7 +606,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Prix Heure Théorie (DZD)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('Prix Heure Théorie (DZD)', 'سعر ساعة النظري (دج)')}
+                    </label>
                     <input
                       type="number"
                       value={contractData.theory_hour_rate ?? 800}
@@ -562,7 +617,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Heures Pratiques (Conduite)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('Heures Pratiques (Conduite)', 'ساعات التطبيقي (السياقة)')}
+                    </label>
                     <input
                       type="number"
                       value={contractData.practical_hours ?? 20}
@@ -571,7 +628,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">Prix Heure Pratique (DZD)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('Prix Heure Pratique (DZD)', 'سعر ساعة التطبيقي (دج)')}
+                    </label>
                     <input
                       type="number"
                       value={contractData.practical_hour_rate ?? 1500}
@@ -583,17 +642,21 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Lieu de Signature (حرر بـ)</label>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {tr('Lieu de Signature (حرر بـ)', 'مكان التحرير (حرر بـ)')}
+                    </label>
                     <input
                       type="text"
-                      placeholder="Ex: Sétif / سطيف"
+                      placeholder={tr('Ex: Sétif / سطيف', 'مثال: سطيف')}
                       value={contractData.contract_city || ''}
                       onChange={(e) => setContractData({ ...contractData, contract_city: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-border-subtle bg-white dark:bg-slate-900/50 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Date de Signature (بتاريخ)</label>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {tr('Date de Signature (بتاريخ)', 'تاريخ التوقيع (بتاريخ)')}
+                    </label>
                     <DateInput
                       value={contractData.contract_date || ''}
                       onChange={(val) => setContractData({ ...contractData, contract_date: val })}
@@ -604,7 +667,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white dark:bg-slate-900/50 p-3 rounded-lg border border-border-subtle">
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">اللقب (Nom du Tuteur)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('اللقب (Nom du Tuteur)', 'لقب الولي الشرعي')}
+                    </label>
                     <input
                       type="text"
                       value={contractData.guardian_surname || ''}
@@ -613,7 +678,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">الاسم (Prénom du Tuteur)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('الاسم (Prénom du Tuteur)', 'اسم الولي الشرعي')}
+                    </label>
                     <input
                       type="text"
                       value={contractData.guardian_name || ''}
@@ -622,7 +689,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">الهاتف (Téléphone Tuteur)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('الهاتف (Téléphone Tuteur)', 'هاتف الولي الشرعي')}
+                    </label>
                     <input
                       type="text"
                       value={contractData.guardian_phone || ''}
@@ -631,7 +700,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">المولود في (Date naissance)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('المولود في (Date naissance)', 'تاريخ ميلاد الولي')}
+                    </label>
                     <input
                       type="text"
                       placeholder="JJ/MM/AAAA"
@@ -641,7 +712,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">بـ (Lieu de naissance)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('بـ (Lieu de naissance)', 'مكان ميلاد الولي')}
+                    </label>
                     <input
                       type="text"
                       value={contractData.guardian_birth_place || ''}
@@ -650,7 +723,9 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">العنوان (Adresse Tuteur)</label>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      {tr('العنوان (Adresse Tuteur)', 'عنوان الولي الشرعي')}
+                    </label>
                     <input
                       type="text"
                       value={contractData.guardian_address || ''}
@@ -670,14 +745,14 @@ export function EditStudentModal({ isOpen, onClose, student }: EditStudentModalP
               onClick={onClose}
               className="px-4 py-2 rounded-lg border border-border-subtle bg-surface text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             >
-              Annuler
+              {tr('Annuler', 'إلغاء')}
             </button>
             <button
               type="submit"
               className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition cursor-pointer flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              <span>Enregistrer les modifications</span>
+              <span>{tr('Enregistrer les modifications', 'حفظ التعديلات')}</span>
             </button>
           </div>
         </form>

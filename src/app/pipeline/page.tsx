@@ -24,6 +24,7 @@ import {
   Edit
 } from 'lucide-react';
 import { useKreno } from '@/context/KrenoContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { Student, ExamType, ExamResult, ExamRecord, getCategoryBadgeClass } from '@/types/kreno';
 import { NewExamSessionModal } from '@/components/NewExamSessionModal';
 import { ExamSessionPrintModal } from '@/components/ExamSessionPrintModal';
@@ -49,6 +50,7 @@ interface ExamSessionGroup {
 
 export default function PipelinePage() {
   const { students, updateExamResultById, toggleExamFeePayment, deleteExamSession, deleteExamRecord, userRole } = useKreno();
+  const { tr } = useLanguage();
 
   // Modals state
   const [isNewSessionOpen, setIsNewSessionOpen] = useState(false);
@@ -149,15 +151,15 @@ export default function PipelinePage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
-              Ingénieurs d&apos;État
+              {tr("Ingénieurs d'État", 'مهندسو الدولة')}
             </span>
-            <span className="text-xs text-slate-400 font-medium font-mono">• Sessions Officielles Daïra</span>
+            <span className="text-xs text-slate-400 font-medium font-mono">{tr('• Sessions Officielles Daïra', '• الدورات الرسمية للدائرة')}</span>
           </div>
           <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-            Sessions d&apos;Examen & Bordereaux
+            {tr("Sessions d'Examen & Bordereaux", 'دورات الامتحان والكشوف')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Organisation des journées d&apos;examen, saisie des résultats officiels et impression des listes d&apos;émargement A4.
+            {tr("Organisation des journées d'examen, saisie des résultats officiels et impression des listes d'émargement A4.", 'تنظيم أيام الامتحان، إدخال النتائج الرسمية وطباعة قوائم الحضور A4.')}
           </p>
         </div>
 
@@ -169,7 +171,7 @@ export default function PipelinePage() {
           className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-lg text-xs font-medium transition shadow-xs cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Nouvelle Session d&apos;Examen</span>
+          <span>{tr("Nouvelle Session d'Examen", 'دورة امتحان جديدة')}</span>
         </button>
       </div>
 
@@ -204,7 +206,7 @@ export default function PipelinePage() {
                             ? 'bg-slate-100 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle' 
                             : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                         }`}>
-                          {session.isPast ? 'Session Clôturée' : 'Session À Venir'}
+                          {session.isPast ? tr('Session Clôturée', 'دورة منتهية') : tr('Session À Venir', 'دورة قادمة')}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
@@ -212,7 +214,7 @@ export default function PipelinePage() {
                         <span>{session.center}</span>
                         <span>•</span>
                         <User className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Examinateur : {session.examiner}</span>
+                        <span>{tr('Examinateur :', 'الممتحن :')} {session.examiner}</span>
                       </p>
                     </div>
                   </div>
@@ -221,14 +223,14 @@ export default function PipelinePage() {
                   <div className="flex items-center gap-4 text-xs" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center gap-2 text-[11px] font-mono">
                       <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-medium">
-                        {session.passedCount} Admis
+                        {session.passedCount} {tr('Admis', 'ناجح')}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-medium">
-                        {session.failedCount} Ajournés
+                        {session.failedCount} {tr('Ajournés', 'مؤجل')}
                       </span>
                       {session.pendingCount > 0 && (
                         <span className="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-medium">
-                          {session.pendingCount} En attente
+                          {session.pendingCount} {tr('En attente', 'قيد الانتظار')}
                         </span>
                       )}
                     </div>
@@ -236,10 +238,10 @@ export default function PipelinePage() {
                     <button
                       onClick={() => handlePrintSession(session)}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition cursor-pointer shadow-xs"
-                      title="Imprimer le bordereau officiel A4"
+                      title={tr('Imprimer le bordereau officiel A4', 'طباعة الكشف الرسمي A4')}
                     >
                       <Printer className="w-3.5 h-3.5" />
-                      <span>Bordereau A4</span>
+                      <span>{tr('Bordereau A4', 'كشف A4')}</span>
                     </button>
 
                     <button
@@ -254,15 +256,15 @@ export default function PipelinePage() {
                 {/* Candidate Entries Table */}
                 {isExpanded && (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full text-start text-xs">
                       <thead className="bg-slate-50 dark:bg-surface-elevated/70 text-slate-500 dark:text-slate-400 border-b border-border-subtle text-[11px] font-semibold ">
                         <tr>
-                          <th className="py-2.5 px-4">Candidat</th>
-                          <th className="py-2.5 px-4">Épreuve</th>
-                          <th className="py-2.5 px-4">Tentative</th>
-                          <th className="py-2.5 px-4">Frais D&apos;examen</th>
-                          <th className="py-2.5 px-4">Résultat Examen</th>
-                          <th className="py-2.5 px-4 text-right">Fiche</th>
+                          <th className="py-2.5 px-4">{tr('Candidat', 'المترشح')}</th>
+                          <th className="py-2.5 px-4">{tr('Épreuve', 'الاختبار')}</th>
+                          <th className="py-2.5 px-4">{tr('Tentative', 'المحاولة')}</th>
+                          <th className="py-2.5 px-4">{tr("Frais D'examen", 'حقوق الامتحان')}</th>
+                          <th className="py-2.5 px-4">{tr('Résultat Examen', 'نتيجة الامتحان')}</th>
+                          <th className="py-2.5 px-4 text-end">{tr('Fiche', 'الملف')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-subtle">
@@ -273,7 +275,7 @@ export default function PipelinePage() {
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-2.5">
                                 <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${getCategoryBadgeClass(student.requested_category)}`}>
-                                  Cat. {student.requested_category}
+                                  {tr('Cat.', 'صنف')} {student.requested_category}
                                 </span>
                                 <div>
                                   <Link 
@@ -292,7 +294,7 @@ export default function PipelinePage() {
                             {/* Exam Type */}
                             <td className="py-3 px-4">
                               <span className="font-medium text-slate-800 dark:text-slate-200 capitalize">
-                                {exam.exam_type === 'code' ? 'Code théorique' : exam.exam_type === 'creneau' ? 'Créneau sur piste' : 'Circulation routière'}
+                                {exam.exam_type === 'code' ? tr('Code théorique', 'قانون المرور النظري') : exam.exam_type === 'creneau' ? tr('Créneau sur piste', 'الركن (الكرينو)') : tr('Circulation routière', 'السياقة في الطريق')}
                               </span>
                             </td>
 
@@ -311,7 +313,7 @@ export default function PipelinePage() {
                                     : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                                 }`}
                               >
-                                {exam.fee_paid ? 'Payé (2,000 DZD)' : 'À Encaisser'}
+                                {exam.fee_paid ? tr('Payé (2,000 DZD)', 'مدفوع (2,000 دج)') : tr('À Encaisser', 'للتحصيل')}
                               </button>
                             </td>
 
@@ -326,7 +328,7 @@ export default function PipelinePage() {
                                       : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
                                   }`}
                                 >
-                                  Admis
+                                  {tr('Admis', 'ناجح')}
                                 </button>
 
                                 <button
@@ -337,17 +339,17 @@ export default function PipelinePage() {
                                       : 'bg-slate-50 dark:bg-surface-elevated text-slate-600 dark:text-slate-300 border-border-subtle hover:bg-rose-50 dark:hover:bg-rose-950/30'
                                   }`}
                                 >
-                                  Ajourné
+                                  {tr('Ajourné', 'مؤجل')}
                                 </button>
                               </div>
                             </td>
 
                             {/* Actions */}
-                            <td className="py-3 px-4 text-right">
+                            <td className="py-3 px-4 text-end">
                               <Link
                                 href={`/candidates/${student.id}`}
                                 className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-400 hover:text-blue-600 rounded-lg transition inline-block"
-                                title="Voir le profil"
+                                title={tr('Voir le profil', 'عرض الملف')}
                               >
                                 <Eye className="w-4 h-4" />
                               </Link>
@@ -366,9 +368,9 @@ export default function PipelinePage() {
         ) : (
           <div className="bg-surface p-12 rounded-2xl border border-border-subtle text-center space-y-3">
             <Award className="w-8 h-8 text-slate-400 mx-auto" />
-            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Aucune session programmée</h3>
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{tr('Aucune session programmée', 'لا توجد دورة مبرمجة')}</h3>
             <p className="text-xs text-slate-400">
-              Cliquez sur &quot;Nouvelle Session d&apos;Examen&quot; pour convoquer des élèves avec l&apos;ingénieur d&apos;État.
+              {tr('Cliquez sur "Nouvelle Session d\'Examen" pour convoquer des élèves avec l\'ingénieur d\'État.', 'انقر على "دورة امتحان جديدة" لاستدعاء المترشحين مع مهندس الدولة.')}
             </p>
           </div>
         )}

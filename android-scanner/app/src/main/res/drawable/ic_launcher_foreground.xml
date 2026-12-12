@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer sleek steering wheel ring -->
+    <path
+        android:pathData="M54,24a30,30 0,1 0,0.01 0z"
+        android:strokeWidth="5.2"
+        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000" />
+
+    <!-- Subtle inner road arc highlight (top) -->
+    <path
+        android:pathData="M34,42 A23,23 0 0,1 74,42"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeColor="#38BDF8"
+        android:fillColor="#00000000" />
+
+    <!-- Stylized K + steering hub fusion -->
+    <!-- Vertical pillar of K -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,38 h5.6 v32 h-5.6 z" />
+
+    <!-- Upper diagonal road spoke of K -->
+    <path
+        android:pathData="M48,54 L65,39"
+        android:strokeWidth="5.6"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFF" />
+
+    <!-- Lower diagonal road spoke of K -->
+    <path
+        android:pathData="M50,53 L66,69"
+        android:strokeWidth="5.6"
+        android:strokeLineCap="round"
+        android:strokeColor="#38BDF8" />
+
+    <!-- Center steering hub accent dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M44.8,54m-3.4,0a3.4,3.4 0,1 1,6.8 0a3.4,3.4 0,1 1,-6.8 0" />
+</vector>
